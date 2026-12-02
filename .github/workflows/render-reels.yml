@@ -1,0 +1,65 @@
+name: Render Instagram Reels
+
+# Renders MP4 Reels from Reel JSON files in reels/inbox/.
+# Trigger: push that adds/changes a JSON in reels/inbox/, or a manual run.
+on:
+  push:
+    paths:
+      - 'reels/inbox/**.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install FFmpeg and Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install pillow
+
+      - name: Pick JSON files to render
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            # only files added/changed in this push
+            FILES=$(git diff --name-only --diff-filter=AM "${{ github.event.before }}" "${{ github.sha }}" -- 'reels/inbox/*.json' || true)
+          else
+            # manual run: render every JSON in inbox
+            FILES=$(ls reels/inbox/*.json 2>/dev/null || true)
+          fi
+          echo "files<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$FILES" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+          echo "Will render:"; echo "$FILES"
+
+      - name: Render MP4
+        if: steps.pick.outputs.files != ''
+        run: |
+          set -e
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            name=$(basename "$f" .json)
+            echo "Rendering $f -> reels/out/$name.mp4"
+            python reels/question_reel.py "$f" "reels/out/$name.mp4"
+          done <<< "${{ steps.pick.outputs.files }}"
+          ls -la reels/out
+
+      - name: Upload MP4 artifacts
+        if: steps.pick.outputs.files != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-mp4-${{ github.run_number }}
+          path: reels/out/*.mp4
+          retention-days: 14
