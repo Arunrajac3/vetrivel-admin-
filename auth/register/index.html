@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ta"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Register — Vetrivel Exams</title>
+<meta name="description" content="Create a Vetrivel Exams account.">
+<link rel="icon" href="/assets/img/logo/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/components.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head><body>
+<a class="ve-sr-only" href="#main">Skip to content</a>
+<div id="ve-header"></div>
+<main id="main"><div class="ve-container"><section class="ve-auth" aria-labelledby="reg-title"><h1 id="reg-title">Create account</h1><p>Save your practice results and track your progress.</p><div id="reg-error" class="ve-alert ve-alert--error" role="alert" hidden></div><div id="reg-ok" class="ve-alert ve-alert--success" role="status" hidden></div><form id="reg-form" novalidate><div class="ve-field"><label for="name">Name · பெயர்</label><input class="ve-input" id="name" name="name" type="text" autocomplete="name" required><div id="name-error" class="ve-field-error" aria-live="polite"></div></div><div class="ve-field"><label for="email">Email · மின்னஞ்சல்</label><input class="ve-input" id="email" name="email" type="email" autocomplete="email" inputmode="email" required><div id="email-error" class="ve-field-error" aria-live="polite"></div></div><div class="ve-field"><label for="password">Password · கடவுச்சொல்</label><div class="ve-input-wrap"><input class="ve-input" id="password" name="password" type="password" autocomplete="new-password" required><button class="ve-toggle" id="pw-toggle" type="button">Show</button></div><div class="ve-help">Minimum 6 characters.</div><div id="pw-error" class="ve-field-error" aria-live="polite"></div></div><button class="ve-btn ve-btn--primary ve-btn--block" id="reg-btn" type="submit">Create account</button></form><p class="ve-auth__switch">Already have an account? <a href="/auth/login/">Login</a></p></section></div></main>
+<div id="ve-footer"></div>
+<script src="/assets/js/layout.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/assets/js/firebase.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script>
+(function(){
+  var form = document.getElementById('reg-form');
+  var err = document.getElementById('reg-error');
+  var ok = document.getElementById('reg-ok');
+  var btn = document.getElementById('reg-btn');
+  var pw = document.getElementById('password');
+  var toggle = document.getElementById('pw-toggle');
+  toggle.addEventListener('click', function(){ var show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; toggle.textContent = show ? 'Hide' : 'Show'; });
+  function setErr(id, msg){ document.getElementById(id).textContent = msg || ''; }
+  form.addEventListener('submit', function(e){
+    e.preventDefault(); err.hidden = true; ok.hidden = true;
+    ['name-error','email-error','pw-error'].forEach(function(i){ setErr(i, ''); });
+    var name = document.getElementById('name').value.trim();
+    var email = document.getElementById('email').value.trim();
+    var password = pw.value;
+    var valid = true;
+    if (name.length < 2) { setErr('name-error', 'பெயர் உள்ளிடவும் · Enter your name.'); valid = false; }
+    if (!email || email.indexOf('@') < 1) { setErr('email-error', 'சரியான மின்னஞ்சல் உள்ளிடவும் · Enter a valid email address.'); valid = false; }
+    if (password.length < 6) { setErr('pw-error', 'கடவுச்சொல் குறைந்தது 6 எழுத்துகள் · At least 6 characters.'); valid = false; }
+    if (!valid) return;
+    btn.disabled = true; btn.textContent = 'Creating account…';
+    VE.auth.createUserWithEmailAndPassword(email, password).then(function(cred){
+      return cred.user.updateProfile({ displayName: name }).then(function(){
+        return VE.db.collection('users').doc(cred.user.uid).set({
+          name: name, email: email.toLowerCase(),
+          createdAt: VE.FieldValue.serverTimestamp(), hasGroup4Series: false
+        });
+      });
+    }).then(function(){
+      ok.hidden = false; ok.textContent = 'கணக்கு உருவாக்கப்பட்டது · Account created. Taking you to your dashboard…';
+      setTimeout(function(){ location.replace('/dashboard/'); }, 800);
+    }).catch(function(e){
+      err.textContent = VE.errorText(e); err.hidden = false;
+      btn.disabled = false; btn.textContent = 'Create account';
+    });
+  });
+})();
+</script></body></html>

@@ -1,0 +1,104 @@
+/* Vetrivel Exams — page-level styles (load after components.css). Prefix: ve- */
+
+/* ---------- Hero (deep navy band) ---------- */
+.ve-hero { background: var(--brand-ink); color: #fff; padding: var(--s7) 0 var(--s7); }
+.ve-hero__grid { display: grid; gap: var(--s6); align-items: center; }
+@media (min-width: 900px) { .ve-hero__grid { grid-template-columns: 1.2fr 1fr; } }
+.ve-hero__eyebrow { color: var(--brand-gold-on-dark); font-size: var(--fs-sm); font-weight: var(--fw-semibold); letter-spacing: .02em; margin: 0 0 var(--s3); }
+.ve-hero h1 { font-size: clamp(28px, 5vw, var(--fs-4xl)); line-height: 1.2; margin: 0 0 var(--s4); font-weight: var(--fw-bold); }
+.ve-hero p.lead { color: var(--text-on-dark-muted); font-size: var(--fs-lg); margin: 0 0 var(--s5); max-width: 36em; }
+.ve-hero__actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.ve-hero .ve-btn--secondary { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+.ve-hero .ve-btn--secondary:hover { background: rgba(255,255,255,.08); color: #fff; }
+.ve-hero__tagline { color: var(--brand-gold-on-dark); font-size: var(--fs-md); margin-top: var(--s5); }
+.ve-hero__panel { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); border-radius: var(--r-lg); padding: var(--s5); }
+.ve-hero__panel img { width: 100%; max-width: 260px; display: block; margin: 0 auto; background: #fff; border-radius: 50%; padding: var(--s3); }
+
+/* ---------- Exam cards ---------- */
+.ve-exam-grid { display: grid; gap: var(--s4); grid-template-columns: 1fr; }
+@media (min-width: 700px) { .ve-exam-grid { grid-template-columns: repeat(3, 1fr); } }
+.ve-exam { display: flex; flex-direction: column; gap: var(--s3); background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--s5); border-top: 3px solid var(--brand-blue); box-shadow: var(--shadow-1); transition: box-shadow var(--t-base), border-color var(--t-base); }
+.ve-exam:hover { box-shadow: var(--shadow-2); }
+.ve-exam--gold { border-top-color: var(--brand-gold); }
+.ve-exam h3 { margin: 0; font-size: var(--fs-xl); color: var(--brand-navy); }
+.ve-exam p { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
+.ve-exam ul { margin: 0; padding-left: var(--s5); color: var(--text); font-size: var(--fs-sm); display: grid; gap: var(--s1); }
+.ve-exam__foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: var(--s2); padding-top: var(--s2); flex-wrap: wrap; }
+
+/* ---------- Feature & why grids ---------- */
+.ve-features { display: grid; gap: var(--s4); grid-template-columns: 1fr 1fr; }
+@media (min-width: 900px) { .ve-features { grid-template-columns: repeat(3, 1fr); } }
+.ve-feature { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s5); }
+.ve-feature h3 { margin: 0 0 var(--s2); font-size: var(--fs-md); color: var(--brand-navy); font-weight: var(--fw-semibold); }
+.ve-feature p { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+.ve-feature .ve-badge { margin-bottom: var(--s3); }
+.ve-why { display: grid; gap: var(--s5); grid-template-columns: 1fr; }
+@media (min-width: 700px) { .ve-why { grid-template-columns: repeat(2, 1fr); } }
+.ve-why__item { border-left: 3px solid var(--brand-gold); padding-left: var(--s4); }
+.ve-why__item h3 { margin: 0 0 var(--s1); font-size: var(--fs-md); color: var(--brand-navy); }
+.ve-why__item p { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
+
+/* ---------- Banner (single calm notice) ---------- */
+.ve-notice { display: flex; flex-wrap: wrap; gap: var(--s4); align-items: center; justify-content: space-between; background: var(--brand-gold-soft); border: 1px solid #E9D9B0; border-radius: var(--r-md); padding: var(--s5); }
+.ve-notice h3 { margin: 0 0 var(--s1); font-size: var(--fs-lg); color: var(--brand-navy); }
+.ve-notice p { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
+
+/* ---------- Breadcrumbs & page head ---------- */
+.ve-crumbs { font-size: var(--fs-sm); color: var(--text-muted); padding: var(--s4) 0 0; }
+.ve-crumbs a { color: var(--text-muted); }
+.ve-pagehead { padding: var(--s5) 0 var(--s4); border-bottom: 1px solid var(--border); margin-bottom: var(--s5); }
+.ve-pagehead h1 { margin: 0 0 var(--s2); font-size: var(--fs-3xl); color: var(--brand-navy); line-height: 1.25; }
+.ve-pagehead p { margin: 0; color: var(--text-muted); max-width: 42em; }
+
+/* ---------- Tiles (sub-exams, subjects, sections) ---------- */
+.ve-tiles { display: grid; gap: var(--s3); grid-template-columns: 1fr 1fr; }
+@media (min-width: 700px) { .ve-tiles { grid-template-columns: repeat(3, 1fr); } }
+.ve-tile { display: flex; flex-direction: column; gap: var(--s2); background: #fff; border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s4); text-decoration: none; color: var(--text); min-height: 96px; }
+.ve-tile:hover { border-color: var(--brand-blue); }
+.ve-tile strong { color: var(--brand-navy); font-size: var(--fs-md); }
+.ve-tile span { color: var(--text-muted); font-size: var(--fs-sm); }
+.ve-tile--static { cursor: default; background: var(--surface); }
+
+/* ---------- Forms & auth ---------- */
+.ve-auth { max-width: 420px; margin: var(--s7) auto 0; background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--s6) var(--s5); box-shadow: var(--shadow-1); }
+.ve-auth h1 { margin: 0 0 var(--s2); font-size: var(--fs-2xl); color: var(--brand-navy); }
+.ve-auth > p { margin: 0 0 var(--s5); color: var(--text-muted); font-size: var(--fs-sm); }
+.ve-field { display: grid; gap: var(--s2); margin-bottom: var(--s4); }
+.ve-field label { font-size: var(--fs-sm); font-weight: var(--fw-medium); }
+.ve-input { min-height: var(--tap-min); padding: 0 var(--s4); border: 1px solid var(--border-strong); border-radius: var(--r-sm); font: inherit; color: var(--text); background: #fff; width: 100%; }
+.ve-input:focus { outline: 3px solid var(--brand-blue); outline-offset: 1px; border-color: var(--brand-blue); }
+.ve-input-wrap { position: relative; }
+.ve-input-wrap .ve-input { padding-right: 88px; }
+.ve-toggle { position: absolute; right: 4px; top: 4px; min-height: 36px; padding: 0 var(--s3); background: none; border: 0; color: var(--brand-blue); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semibold); cursor: pointer; }
+.ve-help { font-size: var(--fs-xs); color: var(--text-muted); }
+.ve-field-error { font-size: var(--fs-xs); color: var(--danger); }
+.ve-auth__links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); font-size: var(--fs-sm); }
+.ve-auth__switch { text-align: center; margin-top: var(--s5); font-size: var(--fs-sm); color: var(--text-muted); }
+
+/* ---------- Dashboard ---------- */
+.ve-stats { display: grid; gap: var(--s3); grid-template-columns: 1fr 1fr; }
+@media (min-width: 700px) { .ve-stats { grid-template-columns: repeat(4, 1fr); } }
+.ve-stat { background: #fff; border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s4); }
+.ve-stat b { display: block; font-size: var(--fs-2xl); color: var(--brand-navy); }
+.ve-stat span { font-size: var(--fs-sm); color: var(--text-muted); }
+.ve-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-md); background: #fff; }
+.ve-list li { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: var(--s3); font-size: var(--fs-sm); }
+.ve-list li:last-child { border-bottom: 0; }
+.ve-grid-2 { display: grid; gap: var(--s5); grid-template-columns: 1fr; }
+@media (min-width: 900px) { .ve-grid-2 { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Legal text ---------- */
+.ve-prose { max-width: 680px; }
+.ve-prose h2 { font-size: var(--fs-xl); color: var(--brand-navy); margin: var(--s6) 0 var(--s2); }
+.ve-prose p, .ve-prose li { color: var(--text); }
+.ve-prose li { margin-bottom: var(--s1); }
+.ve-draft { background: var(--brand-gold-soft); border: 1px solid #E9D9B0; border-radius: var(--r-sm); padding: var(--s3) var(--s4); font-size: var(--fs-sm); color: var(--warning); margin-bottom: var(--s5); }
+
+/* ---------- 404 ---------- */
+.ve-404 { text-align: center; padding: var(--s8) 0; }
+.ve-404 h1 { font-size: var(--fs-4xl); color: var(--brand-navy); margin: 0 0 var(--s2); }
+
+/* Long legal text, emails and badges must wrap on small screens (no horizontal scroll). */
+.ve-prose, .ve-prose p, .ve-prose li, .ve-draft, .ve-badge, .ve-pagehead p { overflow-wrap: anywhere; min-width: 0; }
+.ve-prose a { word-break: break-word; }
+.ve-prose .ve-badge { white-space: normal; line-height: 1.5; }

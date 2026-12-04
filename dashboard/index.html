@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ta"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dashboard — Vetrivel Exams</title>
+<meta name="description" content="Your Vetrivel Exams dashboard.">
+<link rel="icon" href="/assets/img/logo/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/components.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head><body>
+<a class="ve-sr-only" href="#main">Skip to content</a>
+<div id="ve-header"></div>
+<main id="main"><nav class="ve-crumbs ve-container" aria-label="Breadcrumb"><a href="/">Home</a> › <span>Dashboard</span></nav><div class="ve-container">
+<header class="ve-pagehead" style="border-bottom:0;margin-bottom:var(--s3)"><h1 id="welcome">Dashboard</h1><p>Your practice, results and progress.</p></header>
+<div id="dash-error" class="ve-alert ve-alert--error" role="alert" hidden></div>
+<div id="dash-content" hidden>
+  <div class="ve-stats" style="margin-bottom:var(--s5)">
+    <div class="ve-stat"><b id="st-tests">—</b><span>Tests taken</span></div>
+    <div class="ve-stat"><b id="st-attempted">—</b><span>Questions attempted</span></div>
+    <div class="ve-stat"><b id="st-accuracy">—</b><span>Accuracy</span></div>
+    <div class="ve-stat"><b id="st-last">—</b><span>Last practice</span></div>
+  </div>
+  <div class="ve-grid-2">
+    <section>
+      <h2 class="ve-section__title" style="font-size:var(--fs-xl)">Continue practising</h2>
+      <div id="continue" class="ve-card" hidden><p style="margin:0 0 var(--s3)">Pick up where you left off in TNPSC practice.</p><a class="ve-btn ve-btn--primary" href="/practice/tnpsc/">Open TNPSC practice</a></div>
+      <div id="continue-none" class="ve-empty"><span class="ve-empty__title">Start your first practice</span><p class="ve-empty__text">Your recent quizzes will appear here.</p><div style="margin-top:var(--s4)"><a class="ve-btn ve-btn--primary" href="/practice/">Start Practicing</a></div></div>
+    </section>
+    <section>
+      <h2 class="ve-section__title" style="font-size:var(--fs-xl)">Selected examination</h2>
+      <div class="ve-card"><strong>TNPSC</strong><p style="margin:var(--s2) 0 var(--s3);color:var(--text-muted);font-size:var(--fs-sm)">Group 4 practice is available.</p><a class="ve-btn ve-btn--secondary" href="/exams/">Change examination</a></div>
+    </section>
+  </div>
+  <section style="margin-top:var(--s6)">
+    <h2 class="ve-section__title" style="font-size:var(--fs-xl)">Practice history</h2>
+    <ul id="history" class="ve-list"></ul>
+    <div id="history-empty" class="ve-empty" hidden><span class="ve-empty__title">No practice history yet</span><p class="ve-empty__text">Results are saved after you submit a quiz.</p></div>
+  </section>
+  <section style="margin-top:var(--s6)">
+    <h2 class="ve-section__title" style="font-size:var(--fs-xl)">Mock test history</h2>
+    <div class="ve-empty"><span class="ve-empty__title">Mock tests coming soon</span><p class="ve-empty__text">Your mock test results will appear here.</p></div>
+  </section>
+  <div style="margin-top:var(--s6);display:flex;gap:var(--s3);flex-wrap:wrap"><a class="ve-btn ve-btn--secondary" href="/practice/tnpsc/">Bookmarks &amp; review</a><button class="ve-btn ve-btn--ghost" id="signout" type="button">Sign out</button></div>
+</div>
+</div></main>
+<div id="ve-footer"></div>
+<script src="/assets/js/layout.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/assets/js/firebase.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script>
+(function(){
+  function pct(n, d){ return d ? Math.round((n / d) * 100) : 0; }
+  function fmtDate(ts){ try { var d = ts && ts.toDate ? ts.toDate() : null; return d ? d.toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}) : '—'; } catch(e){ return '—'; } }
+  VE.requireAuth().then(function(user){
+    document.getElementById('welcome').textContent = 'வணக்கம், ' + (user.displayName || (user.email || '').split('@')[0]) + ' · Welcome back';
+    document.getElementById('dash-content').hidden = false;
+    // One query, capped at 50 results, sorted in the browser (avoids a composite index).
+    return VE.db.collection('results').where('userId', '==', user.uid).limit(50).get().then(function(snap){
+      var rows = [];
+      snap.forEach(function(d){ rows.push(d.data()); });
+      rows.sort(function(a, b){ var ta = a.submittedAt && a.submittedAt.toMillis ? a.submittedAt.toMillis() : 0; var tb = b.submittedAt && b.submittedAt.toMillis ? b.submittedAt.toMillis() : 0; return tb - ta; });
+      var attempted = 0, correct = 0;
+      rows.forEach(function(r){ attempted += (r.correctCount || 0) + (r.wrongCount || 0); correct += (r.correctCount || 0); });
+      document.getElementById('st-tests').textContent = rows.length;
+      document.getElementById('st-attempted').textContent = attempted;
+      document.getElementById('st-accuracy').textContent = attempted ? pct(correct, attempted) + '%' : '—';
+      document.getElementById('st-last').textContent = rows.length ? fmtDate(rows[0].submittedAt) : '—';
+      var list = document.getElementById('history');
+      if (!rows.length) { document.getElementById('history-empty').hidden = false; document.getElementById('continue').hidden = true; return; }
+      document.getElementById('continue').hidden = false;
+      rows.slice(0, 10).forEach(function(r){
+        var li = document.createElement('li');
+        var left = document.createElement('span'); left.textContent = (r.subject || 'Quiz') + (r.class ? ' · ' + r.class : '');
+        var right = document.createElement('span'); right.textContent = (r.scorePercent != null ? r.scorePercent + '%' : '—') + ' · ' + fmtDate(r.submittedAt);
+        li.appendChild(left); li.appendChild(right); list.appendChild(li);
+      });
+    });
+  }).catch(function(e){
+    var el = document.getElementById('dash-error'); el.textContent = VE.errorText(e); el.hidden = false;
+  });
+  document.getElementById('signout').addEventListener('click', function(){ VE.signOut(); });
+})();
+</script></body></html>

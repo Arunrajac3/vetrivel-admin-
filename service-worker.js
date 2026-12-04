@@ -1,54 +1,28 @@
-// Vetrivel TNPSC — Service Worker
-// NETWORK-FIRST strategy: every load tries the live GitHub-hosted file first,
-// so any update you push (like the ADMIN_EMAILS change) shows up immediately.
-// The cache is only a fallback for offline use — never the primary source.
-// Firestore/Firebase calls always go straight to the network (untouched).
-
-const CACHE_NAME = 'vetrivel-tnpsc-v2'; // bumped: v1 used cache-first and served stale files
+// Vetrivel Exams — Service Worker (v4, complete site)
+// NETWORK-FIRST: live files first; cache is only the offline fallback.
+// Firebase / Google / formsubmit requests are never intercepted.
+const CACHE_NAME = 'vetrivel-exams-v4';
 const APP_SHELL = [
-  './quiz.html',
-  './manifest.json',
-  './assets/logo.png'
+  '/', '/practice/tnpsc/', '/exams/', '/practice/', '/mock/', '/current-affairs/', '/about/',
+  '/dashboard/', '/auth/login/', '/auth/register/', '/404.html', '/quiz.html', '/manifest.json',
+  '/assets/css/tokens.css', '/assets/css/components.css', '/assets/css/pages.css',
+  '/assets/js/layout.js', '/assets/img/logo/logo.png', '/assets/logo.png'
 ];
-
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
-      .catch(err => console.error('SW cache addAll failed:', err))
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then(cache =>
+    Promise.all(APP_SHELL.map(u => cache.add(u).catch(err => console.warn('SW: skip', u, err))))));
   self.skipWaiting();
 });
-
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
+  event.waitUntil(caches.keys().then(keys =>
+    Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
   const url = event.request.url;
-
-  // Never touch Firebase/Firestore/Auth calls — always straight to network.
-  if(url.includes('googleapis.com') || url.includes('gstatic.com/firebasejs') || url.includes('firebaseio.com')){
-    return;
-  }
-
-  event.respondWith(
-    fetch(event.request)
-      .then(response => {
-        // Got a fresh copy from the network — use it, and update the cache
-        // for next time we're offline.
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-        return response;
-      })
-      .catch(() => {
-        // Offline / network failed — fall back to whatever we have cached.
-        return caches.match(event.request);
-      })
-  );
+  if (/googleapis\.com|gstatic\.com|firebaseio\.com|formsubmit\.co/.test(url)) return;
+  event.respondWith(fetch(event.request).then(res => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then(c => c.put(event.request, copy)); }
+    return res;
+  }).catch(() => caches.match(event.request)));
 });

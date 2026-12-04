@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ta"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Forgot password — Vetrivel Exams</title>
+<meta name="description" content="Reset your Vetrivel Exams password.">
+<link rel="icon" href="/assets/img/logo/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/components.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head><body>
+<a class="ve-sr-only" href="#main">Skip to content</a>
+<div id="ve-header"></div>
+<main id="main"><div class="ve-container"><section class="ve-auth" aria-labelledby="fp-title"><h1 id="fp-title">Forgot password</h1><p>Enter your email and we will send a reset link.</p><div id="forgot-error" class="ve-alert ve-alert--error" role="alert" hidden></div><div id="forgot-ok" class="ve-alert ve-alert--success" role="status" hidden></div><form id="forgot-form" novalidate><div class="ve-field"><label for="email">Email · மின்னஞ்சல்</label><input class="ve-input" id="email" name="email" type="email" autocomplete="email" inputmode="email" required></div><button class="ve-btn ve-btn--primary ve-btn--block" id="forgot-btn" type="submit">Send reset link</button></form><p class="ve-auth__switch"><a href="/auth/login/">Back to login</a></p></section></div></main>
+<div id="ve-footer"></div>
+<script src="/assets/js/layout.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/assets/js/firebase.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script>
+(function(){
+  var form = document.getElementById('forgot-form');
+  var err = document.getElementById('forgot-error');
+  var ok = document.getElementById('forgot-ok');
+  var btn = document.getElementById('forgot-btn');
+  form.addEventListener('submit', function(e){
+    e.preventDefault(); err.hidden = true; ok.hidden = true;
+    var email = document.getElementById('email').value.trim();
+    if (!email || email.indexOf('@') < 1) { err.textContent = 'சரியான மின்னஞ்சல் உள்ளிடவும் · Enter a valid email address.'; err.hidden = false; return; }
+    btn.disabled = true; btn.textContent = 'Sending…';
+    VE.auth.sendPasswordResetEmail(email).then(function(){
+      ok.textContent = 'இந்த மின்னஞ்சல் கணக்கு இருந்தால், மீட்பு இணைப்பு அனுப்பப்பட்டது · If an account exists for this email, a reset link has been sent.';
+      ok.hidden = false;
+    }).catch(function(e){
+      // Same message for "no account" to avoid revealing which emails are registered.
+      if (e && (e.code === 'auth/user-not-found' || e.code === 'auth/invalid-email')) {
+        ok.textContent = 'இந்த மின்னஞ்சல் கணக்கு இருந்தால், மீட்பு இணைப்பு அனுப்பப்பட்டது · If an account exists for this email, a reset link has been sent.';
+        ok.hidden = false;
+      } else { err.textContent = VE.errorText(e); err.hidden = false; }
+    }).finally(function(){ btn.disabled = false; btn.textContent = 'Send reset link'; });
+  });
+})();
+</script></body></html>
