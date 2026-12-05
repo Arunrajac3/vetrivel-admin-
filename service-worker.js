@@ -1,30 +1,25 @@
-// Vetrivel Exams — network-first app shell; static data JSON uses network with offline cache fallback.
-const CACHE_NAME = 'vetrivel-exams-v5';
+// Vetrivel Exams — network-first app shell; version bump evicts the prior shell cache.
+const CACHE_NAME = 'vetrivel-exams-v6';
 const APP_SHELL = [
   '/', '/practice/tnpsc/', '/practice/', '/practice/ssc/', '/practice/rrb/', '/exams/', '/mock/', '/current-affairs/', '/about/',
   '/dashboard/', '/auth/login/', '/auth/register/', '/404.html', '/quiz.html', '/manifest.json',
   '/assets/css/tokens.css', '/assets/css/components.css', '/assets/css/pages.css',
-  '/assets/js/layout.js', '/assets/js/exam-practice.js', '/assets/img/logo/logo.png', '/assets/logo.png'
+  '/assets/js/layout.js', '/assets/js/auth.js', '/assets/js/firebase.js', '/assets/js/exam-practice.js?v=2',
+  '/assets/img/logo/logo.png', '/assets/logo.png'
 ];
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache =>
-    Promise.all(APP_SHELL.map(url => cache.add(url).catch(error => console.warn('SW: skip', url, error))))));
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => Promise.all(APP_SHELL.map(url => cache.add(url).catch(error => console.warn('SW: skip', url, error))))));
   self.skipWaiting();
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys =>
-    Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
-    .then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = event.request.url;
   if (/googleapis\.com|gstatic\.com|firebaseio\.com|formsubmit\.co/.test(url)) return;
   event.respondWith(fetch(event.request).then(response => {
-    if (response.ok) {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-    }
+    if (response.ok) { const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)); }
     return response;
   }).catch(() => caches.match(event.request)));
 });
