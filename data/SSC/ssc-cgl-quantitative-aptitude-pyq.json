@@ -1,0 +1,24 @@
+[
+  {
+    "id": "I1QJe24KXMOPCthISlWm",
+    "examCategory": "SSC",
+    "examName": "CGL",
+    "questionType": "PYQ",
+    "subject": "quantitative_aptitude",
+    "class": "PYQ",
+    "topic": "PYQ TESTING question",
+    "difficulty": "PYQ Level",
+    "isPYQ": true,
+    "pyqYear": "PYQ",
+    "questionText": "PYQ TESTING question",
+    "options": [
+      "Wrong",
+      "Correct answer",
+      "Incorrect",
+      "Mistake"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "PYQ TESTING explanation",
+    "active": true
+  }
+]
