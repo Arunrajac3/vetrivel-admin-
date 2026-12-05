@@ -1,0 +1,14 @@
+{
+  "updatedAt": "2026-12-05T07:55:52.306Z",
+  "examCategory": "SSC",
+  "examName": "CGL",
+  "subject": "quantitative_aptitude",
+  "totalQuestions": 1,
+  "units": [
+    {
+      "class": "PYQ",
+      "file": "ssc-cgl-quantitative-aptitude-pyq.json",
+      "count": 1
+    }
+  ]
+}
