@@ -1,26 +1,14 @@
-/* SSC/RRB static JSON practice. Keeps the exam-index and unit-file contract data-driven. */
+/* SSC/RRB static JSON practice. Shared behavior stays isolated from the legacy TNPSC page. */
 (function () {
   'use strict';
 
   const EXAMS = {
     SSC: [
-      { id: 'cgl', name: 'CGL', label: 'SSC CGL', subjects: [
-        ['quantitative_aptitude', 'Quantitative Aptitude'],
-        ['general_intelligence_and_reasoning', 'General Intelligence and Reasoning'],
-        ['english_language', 'English Language'], ['general_awareness', 'General Awareness']
-      ] },
-      { id: 'chsl', name: 'CHSL', label: 'SSC CHSL', subjects: [
-        ['quantitative_aptitude', 'Quantitative Aptitude'], ['general_intelligence_and_reasoning', 'General Intelligence and Reasoning'], ['english_language', 'English Language'], ['general_awareness', 'General Awareness']
-      ] },
-      { id: 'cpo', name: 'CPO', label: 'SSC CPO', subjects: [
-        ['general_reasoning', 'General Reasoning'], ['general_knowledge', 'General Knowledge'], ['quantitative_aptitude', 'Quantitative Aptitude'], ['english_comprehension', 'English Comprehension']
-      ] },
-      { id: 'mts', name: 'MTS', label: 'SSC MTS', subjects: [
-        ['numerical_and_mathematical_ability', 'Numerical and Mathematical Ability'], ['reasoning_ability_and_problem_solving', 'Reasoning Ability and Problem Solving'], ['general_awareness', 'General Awareness'], ['english_language', 'English Language']
-      ] },
-      { id: 'gd', name: 'GD', label: 'SSC GD', subjects: [
-        ['general_intelligence_and_reasoning', 'General Intelligence and Reasoning'], ['elementary_mathematics', 'Elementary Mathematics'], ['general_knowledge_and_general_awareness', 'General Knowledge and General Awareness'], ['english_hindi', 'English / Hindi']
-      ] }
+      { id: 'cgl', name: 'CGL', label: 'SSC CGL', subjects: [['quantitative_aptitude', 'Quantitative Aptitude'], ['general_intelligence_and_reasoning', 'General Intelligence and Reasoning'], ['english_language', 'English Language'], ['general_awareness', 'General Awareness']] },
+      { id: 'chsl', name: 'CHSL', label: 'SSC CHSL', subjects: [['quantitative_aptitude', 'Quantitative Aptitude'], ['general_intelligence_and_reasoning', 'General Intelligence and Reasoning'], ['english_language', 'English Language'], ['general_awareness', 'General Awareness']] },
+      { id: 'cpo', name: 'CPO', label: 'SSC CPO', subjects: [['general_reasoning', 'General Reasoning'], ['general_knowledge', 'General Knowledge'], ['quantitative_aptitude', 'Quantitative Aptitude'], ['english_comprehension', 'English Comprehension']] },
+      { id: 'mts', name: 'MTS', label: 'SSC MTS', subjects: [['numerical_and_mathematical_ability', 'Numerical and Mathematical Ability'], ['reasoning_ability_and_problem_solving', 'Reasoning Ability and Problem Solving'], ['general_awareness', 'General Awareness'], ['english_language', 'English Language']] },
+      { id: 'gd', name: 'GD', label: 'SSC GD', subjects: [['general_intelligence_and_reasoning', 'General Intelligence and Reasoning'], ['elementary_mathematics', 'Elementary Mathematics'], ['general_knowledge_and_general_awareness', 'General Knowledge and General Awareness'], ['english_hindi', 'English / Hindi']] }
     ],
     RRB: [
       { id: 'ntpc', name: 'NTPC', label: 'RRB NTPC', subjects: [['mathematics', 'Mathematics'], ['general_intelligence_and_reasoning', 'General Intelligence and Reasoning'], ['general_awareness', 'General Awareness'], ['general_science', 'General Science']] },
@@ -44,8 +32,7 @@
   function addOption(select, value, label) { const el = document.createElement('option'); el.value = value; el.textContent = label; select.appendChild(el); }
   function exam() { return (EXAMS[category] || []).find(item => item.id === examSelect.value); }
   function subjectLabel() { const item = exam().subjects.find(value => value[0] === subjectSelect.value); return item ? item[1] : subjectSelect.value; }
-  // Admin's bulk export uses ssc-{classToSlug(examName)}-questions.json / rrb-...;
-  // subject indexes use the same kebab slug while question records keep underscore IDs.
+  // The actual index uses kebab slugs, while question records use underscore subject IDs.
   function slug(value) { return String(value).trim().toLowerCase().replace(/[_\s]+/g, '-').replace(/[^a-z0-9-]+/g, '').replace(/-+/g, '-').replace(/^-|-$/g, ''); }
   function indexUrl() { return new URL(`/data/${category}/${category.toLowerCase()}-${slug(exam().name)}-${slug(subjectSelect.value)}-index.json`, location.origin); }
   async function getJson(url) {
@@ -53,7 +40,12 @@
     if (!response.ok) throw new Error(`Could not load ${url.pathname} (HTTP ${response.status}).`);
     return response.json();
   }
-  function validQuestion(q) { return q && typeof q.questionText === 'string' && q.questionText.trim() && Array.isArray(q.options) && q.options.length >= 2 && Number.isInteger(q.correctAnswerIndex) && q.correctAnswerIndex >= 0 && q.correctAnswerIndex < q.options.length && q.active !== false; }
+  function matchesSelection(q) {
+    return q && String(q.examCategory || '').trim().toUpperCase() === category
+      && String(q.examName || '').trim().toUpperCase() === exam().name.toUpperCase()
+      && String(q.subject || '').trim() === subjectSelect.value;
+  }
+  function validQuestion(q) { return matchesSelection(q) && typeof q.questionText === 'string' && q.questionText.trim() && Array.isArray(q.options) && q.options.length >= 2 && Number.isInteger(q.correctAnswerIndex) && q.correctAnswerIndex >= 0 && q.correctAnswerIndex < q.options.length && q.active !== false; }
   function escapeText(text) { return String(text == null ? '' : text); }
 
   async function loadIndex() {
@@ -71,6 +63,7 @@
       if (!units.length) { unitSelect.disabled = true; addOption(unitSelect, '', 'No question sets'); setStatus('This index does not list any question sets yet.', 'error'); return; }
       units.forEach((unit, i) => addOption(unitSelect, String(i), `${unit.class || unit.file} (${Number.isFinite(unit.count) ? unit.count : '?'} questions)`));
       unitSelect.disabled = false;
+      unitSelect.value = '0';
       await loadUnit(0, token, url);
     } catch (error) {
       if (token !== loadToken) return;
@@ -89,8 +82,9 @@
       const raw = await getJson(url);
       if (token !== loadToken) return;
       const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.questions) ? raw.questions : []);
+      const selectionMatches = list.filter(matchesSelection).length;
       questions = list.filter(validQuestion);
-      if (!questions.length) { quiz.hidden = true; setStatus('The unit loaded but contains no active, valid questions.', 'error'); return; }
+      if (!questions.length) { quiz.hidden = true; setStatus(selectionMatches ? 'The unit loaded but contains no active, valid questions.' : 'The unit contains no questions matching the selected exam and subject.', 'error'); return; }
       $('practice-unit-label').textContent = `${exam().label} · ${subjectLabel()} · ${unit.class || unit.file}`;
       setup.hidden = false; setStatus(`${questions.length} valid question${questions.length === 1 ? '' : 's'} loaded.`);
     } catch (error) {
@@ -108,7 +102,11 @@
     $('practice-submit').hidden = mode !== 'exam'; $('practice-next').textContent = mode === 'exam' ? 'Next' : 'Check answer';
     $('practice-previous').hidden = mode !== 'exam'; $('practice-bookmark').hidden = mode === 'exam';
     $('practice-timer-wrap').hidden = mode !== 'exam';
-    if (mode === 'exam') startTimer(Math.max(60, Math.round(questions.length * 60)));
+    if (mode === 'exam') {
+      const secondsEach = Number($('practice-seconds-per-question').value);
+      if (!Number.isFinite(secondsEach) || secondsEach <= 0) { setStatus('Set a positive number of seconds per question.', 'error'); setup.hidden = false; quiz.hidden = true; return; }
+      startTimer(Math.max(60, Math.round(questions.length * secondsEach)));
+    }
     renderQuestion();
   }
   function startTimer(seconds) { stopTimer(); remaining = seconds; updateTimer(); timerId = setInterval(() => { remaining--; updateTimer(); if (remaining <= 0) submit(true); }, 1000); }
@@ -121,7 +119,10 @@
     $('practice-options').replaceChildren(); $('practice-explanation').hidden = true; $('practice-explanation').textContent = q.explanation || '';
     q.options.forEach((answer, i) => {
       const button = document.createElement('button'); button.type = 'button'; button.className = 'practice-option'; button.textContent = escapeText(answer);
-      if (answers[current] !== null) { button.disabled = true; if (i === q.correctAnswerIndex) button.classList.add('is-correct'); else if (i === answers[current]) button.classList.add('is-wrong'); }
+      if (answers[current] !== null) {
+        if (mode === 'exam') { if (i === answers[current]) button.classList.add('is-selected'); }
+        else { button.disabled = true; if (i === q.correctAnswerIndex) button.classList.add('is-correct'); else if (i === answers[current]) button.classList.add('is-wrong'); }
+      }
       button.addEventListener('click', () => answerQuestion(i)); $('practice-options').appendChild(button);
     });
     $('practice-previous').disabled = current === 0;
@@ -134,7 +135,7 @@
     if (mode === 'practice' && answers[current] !== null) return;
     answers[current] = index;
     if (mode === 'practice') { showAnswer(); $('practice-next').disabled = false; }
-    else { $('practice-options').querySelectorAll('button').forEach((button, i) => { button.disabled = true; if (i === index) button.classList.add('is-selected'); }); }
+    else $('practice-options').querySelectorAll('button').forEach((button, i) => button.classList.toggle('is-selected', i === index));
   }
   function showAnswer() {
     const q = questions[current], selected = answers[current];
@@ -168,7 +169,7 @@
   }
 
   const guestBookmarkKey = 've_exam_guest_bookmarks';
-  function questionId(q) { return q.id || `${category}_${exam().name}_${subjectSelect.value}_${q.questionText}`; }
+  function questionId(q) { if (q.id) return String(q.id); let hash = 2166136261; for (const char of `${category}|${exam().name}|${subjectSelect.value}|${q.questionText}`) { hash ^= char.charCodeAt(0); hash = Math.imul(hash, 16777619); } return `${category}_${exam().name}_${subjectSelect.value}_${(hash >>> 0).toString(16)}`; }
   function guestBookmarks() { try { return JSON.parse(localStorage.getItem(guestBookmarkKey) || '[]'); } catch (_) { return []; } }
   async function isBookmarked(q) { const db = window.VE && VE.db, auth = window.VE && VE.auth, user = auth && auth.currentUser; if (!user || !db) return guestBookmarks().some(b => b.questionId === questionId(q)); try { return (await db.collection('bookmarks').doc(`${user.uid}_${questionId(q)}`).get()).exists; } catch (_) { return false; } }
   async function updateBookmarkState(q) { const button = $('practice-bookmark'); const saved = await isBookmarked(q); if (questions[current] !== q) return; button.textContent = saved ? '★ Bookmarked' : '☆ Bookmark'; button.setAttribute('aria-pressed', String(saved)); }
@@ -177,7 +178,7 @@
     const record = { questionId: id, subject: subjectSelect.value, class: `${exam().name} · ${selectedUnit().class || selectedUnit().file}`, examCategory: category, examName: exam().name, questionText: q.questionText, options: q.options, correctAnswerIndex: q.correctAnswerIndex, explanation: q.explanation || '' };
     try {
       if (!user || !db) { const list = guestBookmarks(); const at = list.findIndex(item => item.questionId === id); if (at >= 0) list.splice(at, 1); else list.push(record); localStorage.setItem(guestBookmarkKey, JSON.stringify(list)); }
-      else { const ref = db.collection('bookmarks').doc(`${user.uid}_${id}`); const existing = await ref.get(); if (existing.exists) await ref.delete(); else await ref.set({ ...record, userId: user.uid }); }
+      else { const ref = db.collection('bookmarks').doc(`${user.uid}_${id}`); const existing = await ref.get(); if (existing.exists) await ref.delete(); else await ref.set({ ...record, userId: user.uid, createdAt: firebase.firestore.FieldValue.serverTimestamp() }); }
       updateBookmarkState(q);
     } catch (error) { setStatus(`Bookmark could not be saved: ${error.message}`, 'error'); }
   });
