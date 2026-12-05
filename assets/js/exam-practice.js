@@ -26,7 +26,7 @@
   const modeSelect = $('practice-mode'), status = $('practice-status'), setup = $('practice-setup');
   const quiz = $('practice-quiz'), result = $('practice-result'), history = $('practice-history');
   const indexCache = new Map();
-  let units = [], questions = [], answers = [], current = 0, mode = 'practice', startedAt = 0, timerId = null, remaining = 0, loadToken = 0;
+  let units = [], questions = [], answers = [], current = 0, mode = 'practice', startedAt = 0, timerId = null, remaining = 0, loadToken = 0, submitted = false;
 
   function setStatus(message, kind) { status.textContent = message; status.dataset.kind = kind || 'info'; status.hidden = !message; }
   function addOption(select, value, label) { const el = document.createElement('option'); el.value = value; el.textContent = label; select.appendChild(el); }
@@ -50,9 +50,9 @@
 
   async function loadIndex() {
     const token = ++loadToken;
+    const url = indexUrl();
     stopTimer(); questions = []; answers = []; quiz.hidden = true; result.hidden = true; history.hidden = true;
     unitSelect.replaceChildren(); unitSelect.disabled = true; addOption(unitSelect, '', 'Loading question sets…');
-    const url = indexUrl();
     setStatus(`Loading ${subjectLabel()} index…`);
     try {
       let idx = indexCache.get(url.href);
@@ -62,8 +62,7 @@
       unitSelect.replaceChildren();
       if (!units.length) { unitSelect.disabled = true; addOption(unitSelect, '', 'No question sets'); setStatus('This index does not list any question sets yet.', 'error'); return; }
       units.forEach((unit, i) => addOption(unitSelect, String(i), `${unit.class || unit.file} (${Number.isFinite(unit.count) ? unit.count : '?'} questions)`));
-      unitSelect.disabled = false;
-      unitSelect.value = '0';
+      unitSelect.disabled = false; unitSelect.value = '0';
       await loadUnit(0, token, url);
     } catch (error) {
       if (token !== loadToken) return;
@@ -94,23 +93,48 @@
   }
   function selectedUnit() { return units[Number(unitSelect.value)] || units[0]; }
   function shuffled(list) { const copy = list.slice(); for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; } return copy; }
+
   function start() {
     if (!questions.length) return;
     mode = modeSelect.value === 'exam' ? 'exam' : 'practice';
+    // Validate the configured per-question value before changing quiz state or hiding setup.
+    let examDuration = 0;
+    if (mode === 'exam') {
+      const input = $('practice-seconds-per-question');
+      const rawValue = input.value.trim();
+      const secondsEach = Number(rawValue);
+      const min = Number(input.min) || 1;
+      const max = Number(input.max) || Number.MAX_SAFE_INTEGER;
+      if (!/^\d+$/.test(rawValue) || !Number.isSafeInteger(secondsEach) || secondsEach < min || secondsEach > max) {
+        setStatus(`Enter a whole number from ${min} to ${max} seconds per question.`, 'error');
+        input.focus();
+        return;
+      }
+      examDuration = Math.round(questions.length * secondsEach);
+    }
+
+    stopTimer();
     questions = mode === 'practice' ? shuffled(questions) : questions.slice();
-    answers = questions.map(() => null); current = 0; startedAt = Date.now(); result.hidden = true; quiz.hidden = false; setup.hidden = true;
+    answers = questions.map(() => null); current = 0; startedAt = Date.now(); submitted = false;
+    result.hidden = true; quiz.hidden = false; setup.hidden = true;
     $('practice-submit').hidden = mode !== 'exam'; $('practice-next').textContent = mode === 'exam' ? 'Next' : 'Check answer';
     $('practice-previous').hidden = mode !== 'exam'; $('practice-bookmark').hidden = mode === 'exam';
     $('practice-timer-wrap').hidden = mode !== 'exam';
-    if (mode === 'exam') {
-      const secondsEach = Number($('practice-seconds-per-question').value);
-      if (!Number.isFinite(secondsEach) || secondsEach <= 0) { setStatus('Set a positive number of seconds per question.', 'error'); setup.hidden = false; quiz.hidden = true; return; }
-      startTimer(Math.max(60, Math.round(questions.length * secondsEach)));
-    }
+    if (mode === 'exam') startTimer(examDuration);
     renderQuestion();
   }
-  function startTimer(seconds) { stopTimer(); remaining = seconds; updateTimer(); timerId = setInterval(() => { remaining--; updateTimer(); if (remaining <= 0) submit(true); }, 1000); }
-  function stopTimer() { if (timerId) clearInterval(timerId); timerId = null; }
+  function startTimer(seconds) {
+    stopTimer();
+    remaining = seconds;
+    updateTimer();
+    timerId = setInterval(() => {
+      if (submitted) { stopTimer(); return; }
+      remaining -= 1;
+      updateTimer();
+      if (remaining <= 0) submit(true);
+    }, 1000);
+  }
+  function stopTimer() { if (timerId !== null) { clearInterval(timerId); timerId = null; } }
   function updateTimer() { const m = Math.floor(Math.max(remaining, 0) / 60), s = Math.max(remaining, 0) % 60; $('practice-timer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; }
   function renderQuestion() {
     const q = questions[current]; if (!q) return;
@@ -132,7 +156,7 @@
     updateBookmarkState(q);
   }
   function answerQuestion(index) {
-    if (mode === 'practice' && answers[current] !== null) return;
+    if (submitted || (mode === 'practice' && answers[current] !== null)) return;
     answers[current] = index;
     if (mode === 'practice') { showAnswer(); $('practice-next').disabled = false; }
     else $('practice-options').querySelectorAll('button').forEach((button, i) => button.classList.toggle('is-selected', i === index));
@@ -144,7 +168,10 @@
   }
   function counts() { let correct = 0, wrong = 0, unanswered = 0; answers.forEach((answer, i) => { if (answer === null) unanswered++; else if (answer === questions[i].correctAnswerIndex) correct++; else wrong++; }); return { correct, wrong, unanswered }; }
   async function submit(timeout) {
-    stopTimer(); const totals = counts(); const total = questions.length; const pct = total ? Math.round(totals.correct / total * 100) : 0;
+    if (submitted) return;
+    submitted = true;
+    stopTimer();
+    const totals = counts(); const total = questions.length; const pct = total ? Math.round(totals.correct / total * 100) : 0;
     quiz.hidden = true; setup.hidden = true; result.hidden = false;
     $('practice-score').textContent = `${totals.correct} / ${total} · ${pct}%`;
     $('practice-score-detail').textContent = `${totals.wrong} incorrect · ${totals.unanswered} unanswered${timeout ? ' · Time expired' : ''}`;
@@ -194,10 +221,10 @@
   subjectSelect.addEventListener('change', loadIndex);
   unitSelect.addEventListener('change', () => loadUnit(Number(unitSelect.value), ++loadToken, indexUrl()));
   $('practice-start').addEventListener('click', start);
-  $('practice-next').addEventListener('click', () => { if (mode === 'practice') { if (answers[current] === null) return; if (current < questions.length - 1) { current++; renderQuestion(); } else submit(false); } else if (current < questions.length - 1) { current++; renderQuestion(); } else submit(false); });
-  $('practice-previous').addEventListener('click', () => { if (current > 0) { current--; renderQuestion(); } });
+  $('practice-next').addEventListener('click', () => { if (submitted) return; if (mode === 'practice') { if (answers[current] === null) return; if (current < questions.length - 1) { current++; renderQuestion(); } else submit(false); } else if (current < questions.length - 1) { current++; renderQuestion(); } else submit(false); });
+  $('practice-previous').addEventListener('click', () => { if (!submitted && current > 0) { current--; renderQuestion(); } });
   $('practice-submit').addEventListener('click', () => submit(false));
-  $('practice-restart').addEventListener('click', () => { setup.hidden = false; result.hidden = true; setStatus(`${questions.length} question${questions.length === 1 ? '' : 's'} loaded.`); });
+  $('practice-restart').addEventListener('click', () => { setup.hidden = false; result.hidden = true; submitted = false; setStatus(`${questions.length} question${questions.length === 1 ? '' : 's'} loaded.`); });
   $('practice-history-button').addEventListener('click', showHistory);
   $('practice-history-close').addEventListener('click', () => { history.hidden = true; });
 

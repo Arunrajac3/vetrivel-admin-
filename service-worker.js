@@ -1,10 +1,10 @@
 // Vetrivel Exams — network-first app shell; cache version bump expires prior shell.
-const CACHE_NAME = 'vetrivel-exams-v7';
+const CACHE_NAME = 'vetrivel-exams-v8';
 const APP_SHELL = [
   '/', '/practice/tnpsc/', '/practice/', '/practice/ssc/', '/practice/rrb/', '/exams/', '/mock/', '/current-affairs/', '/about/',
   '/dashboard/', '/auth/login/', '/auth/register/', '/404.html', '/quiz.html', '/manifest.json',
   '/assets/css/tokens.css', '/assets/css/components.css', '/assets/css/pages.css',
-  '/assets/js/layout.js', '/assets/js/auth.js', '/assets/js/firebase.js', '/assets/js/exam-practice.js?v=3',
+  '/assets/js/layout.js', '/assets/js/auth.js', '/assets/js/firebase.js', '/assets/js/exam-practice.js?v=4',
   '/assets/img/logo/logo.png', '/assets/logo.png'
 ];
 self.addEventListener('install', event => {
