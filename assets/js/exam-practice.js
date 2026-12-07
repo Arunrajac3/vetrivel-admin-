@@ -24,6 +24,8 @@
   const $ = id => document.getElementById(id);
   const examSelect = $('practice-exam'), subjectSelect = $('practice-subject'), unitSelect = $('practice-unit');
   const modeSelect = $('practice-mode'), status = $('practice-status'), setup = $('practice-setup');
+  const subjectWrap = $('practice-subject-wrap'), pyqTypeWrap = $('practice-pyq-type-wrap'), pyqType = $('practice-pyq-type');
+  const pyqDateWrap = $('practice-pyq-date-wrap'), pyqDate = $('practice-pyq-date'), pyqShiftWrap = $('practice-pyq-shift-wrap'), pyqShift = $('practice-pyq-shift');
   const quiz = $('practice-quiz'), result = $('practice-result'), history = $('practice-history');
   const indexCache = new Map();
   let units = [], questions = [], answers = [], current = 0, mode = 'practice', startedAt = 0, timerId = null, remaining = 0, loadToken = 0, submitted = false;
@@ -31,19 +33,23 @@
   function setStatus(message, kind) { status.textContent = message; status.dataset.kind = kind || 'info'; status.hidden = !message; }
   function addOption(select, value, label) { const el = document.createElement('option'); el.value = value; el.textContent = label; select.appendChild(el); }
   function exam() { return (EXAMS[category] || []).find(item => item.id === examSelect.value); }
-  function subjectLabel() { const item = exam().subjects.find(value => value[0] === subjectSelect.value); return item ? item[1] : subjectSelect.value; }
+  function isSscPyqMode() { return category === 'SSC' && pyqType && pyqType.value === 'pyq'; }
+  function subjectLabel() { if (isSscPyqMode()) return `${pyqDate.value} · ${pyqShift.value}`; const item = exam().subjects.find(value => value[0] === subjectSelect.value); return item ? item[1] : subjectSelect.value; }
   // The actual index uses kebab slugs, while question records use underscore subject IDs.
   function slug(value) { return String(value).trim().toLowerCase().replace(/[_\s]+/g, '-').replace(/[^a-z0-9-]+/g, '').replace(/-+/g, '-').replace(/^-|-$/g, ''); }
-  function indexUrl() { return new URL(`/data/${category}/${category.toLowerCase()}-${slug(exam().name)}-${slug(subjectSelect.value)}-index.json`, location.origin); }
+  function indexUrl() {
+    if (isSscPyqMode()) return new URL(`/data/SSC/ssc-${slug(exam().name)}-${pyqDate.value}-${slug(pyqShift.value)}-index.json`, location.origin);
+    return new URL(`/data/${category}/${category.toLowerCase()}-${slug(exam().name)}-${slug(subjectSelect.value)}-index.json`, location.origin);
+  }
   async function getJson(url) {
     const response = await fetch(url.href + (url.search ? '&' : '?') + 'v=' + Date.now(), { cache: 'no-store' });
     if (!response.ok) throw new Error(`Could not load ${url.pathname} (HTTP ${response.status}).`);
     return response.json();
   }
   function matchesSelection(q) {
-    return q && String(q.examCategory || '').trim().toUpperCase() === category
-      && String(q.examName || '').trim().toUpperCase() === exam().name.toUpperCase()
-      && String(q.subject || '').trim() === subjectSelect.value;
+    if (!q || String(q.examCategory || '').trim().toUpperCase() !== category || String(q.examName || '').trim().toUpperCase() !== exam().name.toUpperCase()) return false;
+    if (isSscPyqMode()) return String(q.questionType || '').toUpperCase() === 'PYQ' && q.isPYQ === true && String(q.examDate || '') === pyqDate.value && String(q.examShift || '') === pyqShift.value;
+    return String(q.subject || '').trim() === subjectSelect.value;
   }
   function validQuestion(q) { return matchesSelection(q) && typeof q.questionText === 'string' && q.questionText.trim() && Array.isArray(q.options) && q.options.length >= 2 && Number.isInteger(q.correctAnswerIndex) && q.correctAnswerIndex >= 0 && q.correctAnswerIndex < q.options.length && q.active !== false; }
   function escapeText(text) { return String(text == null ? '' : text); }
@@ -53,7 +59,7 @@
     const url = indexUrl();
     stopTimer(); questions = []; answers = []; quiz.hidden = true; result.hidden = true; history.hidden = true;
     unitSelect.replaceChildren(); unitSelect.disabled = true; addOption(unitSelect, '', 'Loading question sets…');
-    setStatus(`Loading ${subjectLabel()} index…`);
+    setStatus(`Loading ${isSscPyqMode() ? 'SSC PYQ' : subjectLabel()} index…`);
     try {
       let idx = indexCache.get(url.href);
       if (!idx) { idx = await getJson(url); if (!idx || !Array.isArray(idx.units)) throw new Error('The index has no valid units list.'); indexCache.set(url.href, idx); }
@@ -84,7 +90,7 @@
       const selectionMatches = list.filter(matchesSelection).length;
       questions = list.filter(validQuestion);
       if (!questions.length) { quiz.hidden = true; setStatus(selectionMatches ? 'The unit loaded but contains no active, valid questions.' : 'The unit contains no questions matching the selected exam and subject.', 'error'); return; }
-      $('practice-unit-label').textContent = `${exam().label} · ${subjectLabel()} · ${unit.class || unit.file}`;
+      $('practice-unit-label').textContent = `${exam().label} · ${isSscPyqMode() ? 'PYQ' : subjectLabel()} · ${unit.class || unit.file}`;
       setup.hidden = false; setStatus(`${questions.length} valid question${questions.length === 1 ? '' : 's'} loaded.`);
     } catch (error) {
       if (token !== loadToken) return;
@@ -217,8 +223,20 @@
     catch (error) { $('practice-history-list').textContent = `History could not be loaded: ${error.message}`; }
   }
 
+  function refreshPracticeMode() {
+    const showPyqControls = category === 'SSC';
+    if (pyqTypeWrap) pyqTypeWrap.hidden = !showPyqControls;
+    const pyq = isSscPyqMode();
+    subjectWrap.hidden = pyq;
+    pyqDateWrap.hidden = !pyq;
+    pyqShiftWrap.hidden = !pyq;
+    loadIndex();
+  }
   examSelect.addEventListener('change', () => { subjectSelect.replaceChildren(); exam().subjects.forEach(item => addOption(subjectSelect, item[0], item[1])); loadIndex(); });
   subjectSelect.addEventListener('change', loadIndex);
+  if (pyqType) pyqType.addEventListener('change', refreshPracticeMode);
+  if (pyqDate) pyqDate.addEventListener('change', () => { if (isSscPyqMode()) loadIndex(); });
+  if (pyqShift) pyqShift.addEventListener('change', () => { if (isSscPyqMode()) loadIndex(); });
   unitSelect.addEventListener('change', () => loadUnit(Number(unitSelect.value), ++loadToken, indexUrl()));
   $('practice-start').addEventListener('click', start);
   $('practice-next').addEventListener('click', () => { if (submitted) return; if (mode === 'practice') { if (answers[current] === null) return; if (current < questions.length - 1) { current++; renderQuestion(); } else submit(false); } else if (current < questions.length - 1) { current++; renderQuestion(); } else submit(false); });
@@ -232,5 +250,5 @@
   examSelect.value = app.dataset.defaultExam;
   exam().subjects.forEach(item => addOption(subjectSelect, item[0], item[1]));
   subjectSelect.value = app.dataset.defaultSubject;
-  loadIndex();
+  refreshPracticeMode();
 })();
