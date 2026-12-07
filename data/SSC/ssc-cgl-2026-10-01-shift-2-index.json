@@ -1,0 +1,18 @@
+{
+  "updatedAt": "2026-12-07T05:16:50.115Z",
+  "examCategory": "SSC",
+  "examName": "CGL",
+  "subject": null,
+  "questionType": "PYQ",
+  "isPYQ": true,
+  "examDate": "2026-10-01",
+  "examShift": "Shift 2",
+  "totalQuestions": 100,
+  "units": [
+    {
+      "class": "2026-10-01 · Shift 2",
+      "file": "ssc-cgl-2026-10-01-shift-2-2026-10-01-shift-2.json",
+      "count": 100
+    }
+  ]
+}
