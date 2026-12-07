@@ -26,6 +26,7 @@
   const modeSelect = $('practice-mode'), status = $('practice-status'), setup = $('practice-setup');
   const subjectWrap = $('practice-subject-wrap'), pyqTypeWrap = $('practice-pyq-type-wrap'), pyqType = $('practice-pyq-type');
   const pyqDateWrap = $('practice-pyq-date-wrap'), pyqDate = $('practice-pyq-date'), pyqShiftWrap = $('practice-pyq-shift-wrap'), pyqShift = $('practice-pyq-shift');
+  const secondsControl = $('practice-seconds-control'), fixedDuration = $('practice-fixed-duration');
   const quiz = $('practice-quiz'), result = $('practice-result'), history = $('practice-history');
   const indexCache = new Map();
   let units = [], questions = [], answers = [], current = 0, mode = 'practice', startedAt = 0, timerId = null, remaining = 0, loadToken = 0, submitted = false;
@@ -34,6 +35,8 @@
   function addOption(select, value, label) { const el = document.createElement('option'); el.value = value; el.textContent = label; select.appendChild(el); }
   function exam() { return (EXAMS[category] || []).find(item => item.id === examSelect.value); }
   function isSscPyqMode() { return category === 'SSC' && pyqType && pyqType.value === 'pyq'; }
+  function isFixedCglPyqExam() { return isSscPyqMode() && examSelect.value === 'cgl'; }
+  function updateDurationControls() { const fixed = isFixedCglPyqExam(); if (secondsControl) secondsControl.hidden = fixed; if (fixedDuration) fixedDuration.hidden = !fixed; }
   function subjectLabel() { if (isSscPyqMode()) return `${pyqDate.value} · ${pyqShift.value}`; const item = exam().subjects.find(value => value[0] === subjectSelect.value); return item ? item[1] : subjectSelect.value; }
   // The actual index uses kebab slugs, while question records use underscore subject IDs.
   function slug(value) { return String(value).trim().toLowerCase().replace(/[_\s]+/g, '-').replace(/[^a-z0-9-]+/g, '').replace(/-+/g, '-').replace(/^-|-$/g, ''); }
@@ -105,7 +108,9 @@
     mode = modeSelect.value === 'exam' ? 'exam' : 'practice';
     // Validate the configured per-question value before changing quiz state or hiding setup.
     let examDuration = 0;
-    if (mode === 'exam') {
+    if (mode === 'exam' && isFixedCglPyqExam()) {
+      examDuration = 60 * 60;
+    } else if (mode === 'exam') {
       const input = $('practice-seconds-per-question');
       const rawValue = input.value.trim();
       const secondsEach = Number(rawValue);
@@ -131,14 +136,15 @@
   }
   function startTimer(seconds) {
     stopTimer();
-    remaining = seconds;
-    updateTimer();
-    timerId = setInterval(() => {
+    const deadline = Date.now() + seconds * 1000;
+    const tick = () => {
       if (submitted) { stopTimer(); return; }
-      remaining -= 1;
+      remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
       updateTimer();
-      if (remaining <= 0) submit(true);
-    }, 1000);
+      if (remaining <= 0) { stopTimer(); submit(true); }
+    };
+    tick();
+    timerId = setInterval(tick, 250);
   }
   function stopTimer() { if (timerId !== null) { clearInterval(timerId); timerId = null; } }
   function updateTimer() { const m = Math.floor(Math.max(remaining, 0) / 60), s = Math.max(remaining, 0) % 60; $('practice-timer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; }
@@ -224,6 +230,7 @@
   }
 
   function refreshPracticeMode() {
+    updateDurationControls();
     const showPyqControls = category === 'SSC';
     if (pyqTypeWrap) pyqTypeWrap.hidden = !showPyqControls;
     const pyq = isSscPyqMode();
@@ -232,7 +239,7 @@
     pyqShiftWrap.hidden = !pyq;
     loadIndex();
   }
-  examSelect.addEventListener('change', () => { subjectSelect.replaceChildren(); exam().subjects.forEach(item => addOption(subjectSelect, item[0], item[1])); loadIndex(); });
+  examSelect.addEventListener('change', () => { subjectSelect.replaceChildren(); exam().subjects.forEach(item => addOption(subjectSelect, item[0], item[1])); updateDurationControls(); loadIndex(); });
   subjectSelect.addEventListener('change', loadIndex);
   if (pyqType) pyqType.addEventListener('change', refreshPracticeMode);
   if (pyqDate) pyqDate.addEventListener('change', () => { if (isSscPyqMode()) loadIndex(); });
