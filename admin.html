@@ -296,6 +296,26 @@ select option{background:#fff;color:#263f5b;}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important;}
 }
+/* ===== Instagram Content Manager ===== */
+.im-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.im-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.im-stat{padding:14px;border:1px solid var(--border);border-radius:12px;background:#f8fbff}
+.im-stat strong{display:block;font-size:1.45rem;color:var(--blue)}
+.im-stat span{font-size:.76rem;color:var(--muted)}
+.im-batch{border:1px solid var(--border);border-radius:14px;padding:15px;margin:12px 0;background:#fff}
+.im-batch-head{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.im-batch-title{font-weight:750;color:#24466b}
+.im-pill{display:inline-block;border-radius:30px;padding:4px 9px;font-size:.72rem;font-weight:700;background:#eaf2ff;color:#2458a6}
+.im-pill.done{background:#e8f7ee;color:#167342}
+.im-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px;margin:12px 0}
+.im-thumb{border:1px solid var(--border);border-radius:9px;padding:6px;background:#f8fbff}
+.im-thumb img{width:100%;height:150px;object-fit:contain;background:#edf4ff;border-radius:6px}
+.im-thumb small{display:block;font-size:.68rem;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}
+.im-batch textarea{width:100%;min-height:65px;padding:10px;border:1px solid var(--border);border-radius:9px;background:#fbfdff;color:var(--text)}
+.im-actions{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
+.im-status{font-size:.8rem;color:var(--muted);margin:8px 0}
+@media(max-width:600px){.im-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* ===== End light UI refresh ===== */
 
 </style>
@@ -365,6 +385,7 @@ select option{background:#fff;color:#263f5b;}
       <div class="tab" data-tab="export">📤 Export JSON</div>
       <div class="tab" data-tab="batches">👥 Batches / Paid</div>
       <div class="tab" data-tab="insta">📸 Instagram Studio</div>
+      <div class="tab" data-tab="insta-manager">🗂️ Content Manager</div>
       <div class="tab" data-tab="reel">🎬 Reel Creator</div>
     </div>
 
@@ -1244,6 +1265,41 @@ select option{background:#fff;color:#263f5b;}
       </div>
     </div>
 
+    <div class="tab-content" id="tab-insta-manager" style="display:none;">
+      <div class="card">
+        <div class="im-toolbar">
+          <div><h3 style="margin:0;">🗂️ Instagram Content Manager</h3>
+            <div class="helptext">Free-plan mode · Images GitHub Actions artifacts-la mattum irukkum. Firestore-la batch status & notes mattum save aagum.</div></div>
+          <button class="btn secondary" id="im-refresh">↻ Refresh</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="im-stats">
+          <div class="im-stat"><strong id="im-total">—</strong><span>Total batches</span></div>
+          <div class="im-stat"><strong id="im-pending">—</strong><span>Pending</span></div>
+          <div class="im-stat"><strong id="im-completed">—</strong><span>Completed</span></div>
+          <div class="im-stat"><strong id="im-running">—</strong><span>Currently running</span></div>
+        </div>
+        <div class="im-actions" style="margin-top:15px;">
+          <button class="btn green" id="im-open-actions">⚡ Generate New Questions — Open GitHub Actions</button>
+        </div>
+        <div class="helptext">Generate செய்ய GitHub Actions page திறக்கும். Run workflow → Run workflow அழுத்தவும். ஒரே நேரத்தில் ஒரு run மட்டும் start செய்யவும்.</div>
+        <div id="im-message" class="im-status" role="status">Refresh அழுத்தி batch history பார்க்கவும்.</div>
+      </div>
+      <div class="card">
+        <h3>Batch History</h3>
+        <div id="im-batches"><div class="empty">Refresh to load recent batches.</div></div>
+      </div>
+      <div class="card">
+        <h3>புதிய Batch-ஐ கைமுறையாகச் சேர்</h3>
+        <div class="row">
+          <div class="field"><label>GitHub Actions Run ID</label><input id="im-run-id" type="text" inputmode="numeric" placeholder="உதா: 48742690039"></div>
+        </div>
+        <button class="btn secondary" id="im-add-run">Add batch</button>
+        <div class="helptext">GitHub run page URL-ல் /actions/runs/ க்குப் பிறகு வரும் எண் தான் Run ID. Public GitHub API மூலம் history கிடைக்காவிட்டால் இந்த option பயன்படுத்தலாம்.</div>
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -1544,6 +1600,7 @@ document.querySelectorAll('.tab').forEach(tab => {
     if(tab.dataset.tab === 'feedback'){ loadFeedback(); }
     if(tab.dataset.tab === 'about'){ loadAboutSettings(); }
     if(tab.dataset.tab === 'batches'){ loadBatches(); loadAllUsers(); }
+    if(tab.dataset.tab === 'insta-manager'){ window.loadInstagramManager?.(); }
   });
 });
 
@@ -4946,5 +5003,6 @@ document.getElementById('insta-open-actions-btn')?.addEventListener('click', () 
   $('reel-reset-used-btn')?.addEventListener('click', resetUsed);
 })();
 </script>
+<script src="assets/js/instagram-manager.js"></script>
 </body>
 </html>
