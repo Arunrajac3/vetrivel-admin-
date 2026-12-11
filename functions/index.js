@@ -17,7 +17,7 @@ const REGION = "asia-south1";
 
 function requireAdmin(request) {
   const email = String(request.auth?.token?.email || "").toLowerCase();
-  if (!request.auth || !request.auth.token.email_verified || !ADMIN_EMAILS.has(email)) {
+  if (!request.auth || !ADMIN_EMAILS.has(email)) {
     throw new HttpsError("permission-denied", "Admin access only.");
   }
   return email;
@@ -48,29 +48,36 @@ function repoPath(path) {
 exports.triggerInstagramWorkflow = onCall({ region: REGION, secrets: [githubToken], timeoutSeconds: 30 }, async (request) => {
   const email = requireAdmin(request);
   const lockRef = db.collection("system").doc("instagramWorkflowLock");
-  const lockSnap = await lockRef.get();
-  const lockedUntil = lockSnap.exists ? lockSnap.data().lockedUntil?.toMillis?.() || 0 : 0;
-  if (lockedUntil > Date.now()) {
-    throw new HttpsError("failed-precondition", "A recent generation request is still being checked. Please wait a few minutes.");
-  }
-
   const runsData = await gh(repoPath("/actions/workflows/" + WORKFLOW + "/runs?per_page=20"));
   const active = (runsData.workflow_runs || []).find(r => ["queued", "in_progress", "waiting", "requested"].includes(r.status));
   if (active) {
     throw new HttpsError("already-exists", "An Instagram generation is already running (#" + active.run_number + ").");
   }
 
-  await gh(repoPath("/actions/workflows/" + WORKFLOW + "/dispatches"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ref: "main" })
+  // Atomic short lock prevents two admin clicks from dispatching simultaneously.
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(lockRef);
+    const until = snap.exists ? snap.data().lockedUntil?.toMillis?.() || 0 : 0;
+    if (until > Date.now()) {
+      throw new HttpsError("failed-precondition", "A generation request was just sent. Please wait for it to appear in GitHub Actions.");
+    }
+    tx.set(lockRef, {
+      lockedUntil: Timestamp.fromMillis(Date.now() + 3 * 60 * 1000),
+      requestedBy: email,
+      updatedAt: FieldValue.serverTimestamp()
+    });
   });
 
-  await lockRef.set({
-    lockedUntil: Timestamp.fromMillis(Date.now() + 3 * 60 * 1000),
-    requestedBy: email,
-    updatedAt: FieldValue.serverTimestamp()
-  });
+  try {
+    await gh(repoPath("/actions/workflows/" + WORKFLOW + "/dispatches"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ref: "main" })
+    });
+  } catch (error) {
+    await lockRef.delete();
+    throw error;
+  }
   return { ok: true, message: "GitHub Actions workflow trigger request sent. Refresh history in a few seconds." };
 });
 
@@ -145,7 +152,15 @@ exports.downloadInstagramArtifact = onRequest({ region: REGION, secrets: [github
     }
     const location = apiResponse.headers.get("location");
     if (!location) return res.status(502).send("Artifact download URL unavailable.");
-    return res.redirect(302, location);
+    // Proxy the temporary signed URL server-side so browser CORS does not
+    // depend on GitHub's object-storage redirect destination.
+    const zipResponse = await fetch(location);
+    if (!zipResponse.ok) return res.status(502).send("Artifact ZIP could not be fetched.");
+    const bytes = Buffer.from(await zipResponse.arrayBuffer());
+    res.set("Content-Type", "application/zip");
+    res.set("Content-Disposition", 'attachment; filename="vetrivel-instagram-artifact.zip"');
+    res.set("Cache-Control", "private, no-store");
+    return res.status(200).send(bytes);
   } catch (error) {
     console.error("Artifact download error", error);
     return res.status(500).send("Artifact download failed.");
