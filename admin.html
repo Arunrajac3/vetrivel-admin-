@@ -14,8 +14,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
   :root{
@@ -1271,8 +1269,8 @@ select option{background:#fff;color:#263f5b;}
       <div class="card">
         <div class="im-toolbar">
           <div><h3 style="margin:0;">🗂️ Instagram Content Manager</h3>
-            <div class="helptext">GitHub Actions மூலம் உருவாகும் images, audio text, batch history இங்கே நிர்வகிக்கலாம்.</div></div>
-          <button class="btn" id="im-refresh">↻ Refresh</button>
+            <div class="helptext">Free-plan mode · Images GitHub Actions artifacts-la mattum irukkum. Firestore-la batch status & notes mattum save aagum.</div></div>
+          <button class="btn secondary" id="im-refresh">↻ Refresh</button>
         </div>
       </div>
       <div class="card">
@@ -1283,14 +1281,22 @@ select option{background:#fff;color:#263f5b;}
           <div class="im-stat"><strong id="im-running">—</strong><span>Currently running</span></div>
         </div>
         <div class="im-actions" style="margin-top:15px;">
-          <button class="btn green" id="im-generate">⚡ Generate New Questions</button>
+          <button class="btn green" id="im-open-actions">⚡ Generate New Questions — Open GitHub Actions</button>
         </div>
-        <div class="helptext">ஒரே நேரத்தில் ஒரு generation மட்டுமே அனுமதிக்கப்படும். தற்போதைய workflow-ன் 10 questions / 20 images count மாற்றப்படவில்லை.</div>
+        <div class="helptext">Generate செய்ய GitHub Actions page திறக்கும். Run workflow → Run workflow அழுத்தவும். ஒரே நேரத்தில் ஒரு run மட்டும் start செய்யவும்.</div>
         <div id="im-message" class="im-status" role="status">Refresh அழுத்தி batch history பார்க்கவும்.</div>
       </div>
       <div class="card">
         <h3>Batch History</h3>
-        <div id="im-batches"><div class="empty">Loading batches...</div></div>
+        <div id="im-batches"><div class="empty">Refresh to load recent batches.</div></div>
+      </div>
+      <div class="card">
+        <h3>புதிய Batch-ஐ கைமுறையாகச் சேர்</h3>
+        <div class="row">
+          <div class="field"><label>GitHub Actions Run ID</label><input id="im-run-id" type="text" inputmode="numeric" placeholder="உதா: 48742690039"></div>
+        </div>
+        <button class="btn secondary" id="im-add-run">Add batch</button>
+        <div class="helptext">GitHub run page URL-ல் /actions/runs/ க்குப் பிறகு வரும் எண் தான் Run ID. Public GitHub API மூலம் history கிடைக்காவிட்டால் இந்த option பயன்படுத்தலாம்.</div>
       </div>
     </div>
 
