@@ -124,8 +124,14 @@ exports.updateInstagramBatch = onCall({ region: REGION }, async (request) => {
 });
 
 exports.downloadInstagramArtifact = onRequest({ region: REGION, secrets: [githubToken], timeoutSeconds: 30 }, async (req, res) => {
-  res.set("Access-Control-Allow-Origin", "https://www.vetriveltnpsc.in");
+  const origin = String(req.headers.origin || "");
+  const allowedOrigins = new Set([
+    "https://www.vetriveltnpsc.in",
+    "https://vetriveltnpsc.in"
+  ]);
+  if (allowedOrigins.has(origin)) res.set("Access-Control-Allow-Origin", origin);
   res.set("Access-Control-Allow-Headers", "Authorization");
+  res.set("Access-Control-Allow-Methods", "GET, OPTIONS");
   res.set("Vary", "Origin");
   if (req.method === "OPTIONS") return res.status(204).send("");
   try {
