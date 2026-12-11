@@ -1,7 +1,7 @@
 {
   "name": "vetrivel-admin-functions",
   "private": true,
-  "engines": { "node": "20" },
+  "engines": { "node": "22" },
   "main": "index.js",
   "scripts": { "lint": "node --check index.js" },
   "dependencies": {
