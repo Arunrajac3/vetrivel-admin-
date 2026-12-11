@@ -1,49 +1,34 @@
-# Instagram Content Manager — deployment notes
+# Instagram Content Manager — Firebase Spark / no-backend mode
 
-This feature is intentionally isolated on `feature/instagram-content-manager`. It does not replace the existing Admin Panel, public website, or the current Instagram Studio prototype.
+This version is designed to avoid Firebase Blaze, Cloud Functions, Firebase Storage, and image storage in Firestore.
 
-## What is included
+## What it does
 
-- A new **Content Manager** tab inside the existing authenticated Admin Panel.
-- Firebase callable backend functions for admin-only workflow triggering, run history, and status/notes.
-- Artifact ZIP download endpoint protected by a Firebase ID token.
-- Browser ZIP preview, individual image downloads, question/answer image ZIP downloads, full artifact ZIP download, and audio text copy/download.
-- Firestore stores only small metadata in `instagramBatches/{workflowRunId}` (Pending/Completed, notes, updatedAt, updatedBy). Image bytes are not stored in Firestore or Firebase Storage.
-- Existing GitHub artifact retention remains 7 days.
-- Existing 10-question generator count and Cloudinary behavior are not changed by the admin-panel PR.
+- Adds a Content Manager tab inside the existing authenticated Admin Panel.
+- Opens the existing GitHub Actions workflow page so the admin can manually start image generation.
+- Reads the latest workflow run list from the public GitHub Actions API.
+- Opens each run page so the admin can download the `vetrivel-instagram-images` artifact directly from GitHub.
+- GitHub artifact retention remains 7 days. Download and save the ZIP locally before expiry.
+- Keeps batch status and notes in the current browser's localStorage only. No Firestore writes, no image uploads to Firebase, and no extra Firebase reads from this feature.
+- Provides a manual Run ID entry if a run is not present in the recent public API response.
 
-## Required before this is operational
+## Important limitations of free static mode
 
-1. **Review and merge the companion automation PR first:** https://github.com/Arunrajac3/vetrivel-insta-automation/pull/4
-   - It adds `audio_text.txt` containing only question + correct answer.
-   - Existing artifacts created before that merge will not contain audio text.
-2. Confirm the Firebase project is on the **Blaze billing plan** and Cloud Functions are enabled. Deploying Functions may incur Google Cloud charges.
-3. Install Firebase CLI locally and authenticate with the Firebase project owner/admin account.
-4. Set the GitHub token as a Firebase Secret (never put it in HTML, JavaScript, Firestore, or chat):
-   ```bash
-   firebase use vetrivel-tnpsc
-   firebase functions:secrets:set VETRIVEL_GITHUB_TOKEN
-   ```
-   Create a fine-grained GitHub token restricted to `Arunrajac3/vetrivel-insta-automation` with **Actions: Read and write** and **Contents: Read and write** permissions. Contents write is needed because the existing workflow commits `used_questions.json` after generating a batch. The token must be able to dispatch workflows and list/download Actions artifacts.
-5. Deploy **Functions only**:
-   ```bash
-   firebase deploy --only functions
-   ```
-   Do not deploy Hosting as part of this feature branch. The website remains on its current GoDaddy/GitHub Pages setup.
-6. Check that the Admin Panel is accessed from `https://www.vetriveltnpsc.in` or `https://vetriveltnpsc.in`. These origins are allowed by the artifact endpoint.
-7. Test using the existing admin login:
-   - Open Admin Panel → Content Manager → Refresh.
-   - Trigger one generation only when no workflow is active.
-   - Confirm a new GitHub Actions run appears.
-   - Preview question and answer slides; download individual PNGs and the ZIP.
-   - Confirm `audio_text.txt` appears after the automation PR is merged.
-   - Save notes/status and refresh to confirm they persist.
+- Status and notes are stored only in the browser/device where they were entered. They do not sync to another phone, browser, or computer and can be lost if browser site data is cleared.
+- The GitHub API is unauthenticated and rate-limited. If the repository becomes private or the rate limit is reached, recent history may not load. The GitHub Actions link and manual Run ID option remain available.
+- Generation is started manually on GitHub Actions. The dashboard does not securely dispatch workflows itself because that would require a trusted backend; never place a GitHub token in browser JavaScript or HTML.
+- Only start one workflow run at a time. Check the Actions page for an active run before starting another.
+- Artifact downloads are performed on GitHub, not proxied through this dashboard. Previewing images inside the dashboard and direct per-image downloads are not available in this no-backend version; download and extract the artifact ZIP.
 
-## Security and data notes
+## Setup
 
-- Backend checks Firebase Authentication and the allow-listed admin email `arunrajac3sac@gmail.com`; the GitHub token is held in Firebase Secret Manager.
-- Callable endpoints are not exposed to unauthenticated users.
-- The artifact download endpoint verifies the Firebase ID token and admin email before returning the GitHub artifact.
-- Batch metadata uses a dedicated Firestore collection. Before production use, review Firestore Security Rules so clients cannot read/write `instagramBatches` directly; the feature accesses it through Admin SDK functions.
-- The GitHub artifact endpoint is a temporary file download; GitHub's 7-day expiry still applies. History metadata and notes remain after artifact expiry.
-- This PR does not deploy anything or change the production website. Review and merge are separate from Firebase Functions deployment.
+No Firebase plan upgrade, Firebase CLI, Functions deployment, Secret Manager token, or Firebase Storage setup is required.
+
+1. Merge the Admin Panel PR after reviewing the changes.
+2. Open the existing Admin Panel and sign in with the current admin account.
+3. Open Content Manager and click **Generate New Questions — Open GitHub Actions**.
+4. On GitHub, select **Run workflow** and start one run.
+5. When complete, open the run from the dashboard or Actions page and download the `vetrivel-instagram-images` artifact.
+6. Extract the ZIP and use the question slides, answer slides, and `audio_text.txt`.
+
+The existing Instagram Studio, public website, generator, Cloudinary upload behavior, question selection count, and 7-day artifact retention are not changed by this free-plan dashboard redesign.
