@@ -1,54 +1,54 @@
-# Instagram Content Manager — Firebase Spark / Firestore metadata mode
+# Instagram Content Manager — Firebase Spark image preview + copy mode
 
-This version is designed to run on Firebase Spark without Cloud Functions, Firebase Storage, or image storage in Firestore.
+This version keeps the existing Firebase Spark / Firestore metadata design and adds dashboard image previews, direct per-image downloads, and tap-to-copy question text.
 
-## What it does
+## What appears in the dashboard
 
-- Adds a Content Manager tab inside the existing authenticated Admin Panel.
-- Opens the existing GitHub Actions workflow page so the admin can manually start image generation.
-- Reads the latest workflow run list from the public GitHub Actions API.
-- Opens each run page so the admin can download the `vetrivel-instagram-images` artifact directly from GitHub.
-- Saves each batch's status, notes, run ID, and timestamps in the existing Cloud Firestore database under `instagramBatches/{runId}`.
-- Firestore metadata syncs across devices when signed in with the same authorized admin account.
-- GitHub artifact retention remains 7 days. Download and save the ZIP locally before expiry.
-- Images remain in GitHub Actions artifacts; this feature does not upload images to Firebase.
+- Each completed batch is synced to `instagramBatches/{runId}`.
+- The dashboard displays the question slide and answer slide as image previews.
+- Tap an image to download that image directly from Cloudinary. Images are not stored in Firestore.
+- Tap the displayed question text to copy the full Tamil question to the clipboard.
+- The correct answer is also shown with a separate copy action.
+- Existing batch notes and Pending / Completed status remain in Firestore and continue to sync across devices.
+- The original GitHub ZIP artifact and 7-day retention remain unchanged.
 
-## Firestore security rules — required before testing
+## One-time GitHub secret setup
 
-The repository does not currently contain a `firestore.rules` file, so do not replace the project's existing rules blindly. In Firebase Console → Firestore Database → Rules, add this collection-specific match block **inside the existing `match /databases/{database}/documents` block**, keeping all existing rules for other collections unchanged:
+The private automation repository needs a service account credential so its GitHub Actions workflow can write the small batch metadata document to Firestore. This is a server-side GitHub Actions secret; it is never placed in browser JavaScript.
 
-```text
-match /instagramBatches/{runId} {
-  allow read, create, update, delete: if request.auth != null
-    && request.auth.token.email == "arunrajac3sac@gmail.com";
-}
-```
+1. In Google Cloud Console, select project `vetrivel-tnpsc`.
+2. Create a dedicated service account, for example `vetrivel-dashboard-sync`.
+3. Grant it the **Cloud Datastore User** role (Firestore data access). Do not grant Owner or Editor.
+4. Create a JSON key for that service account and download it securely.
+5. In GitHub, open `Arunrajac3/vetrivel-insta-automation` → Settings → Secrets and variables → Actions → New repository secret.
+6. Name the secret exactly `FIREBASE_SERVICE_ACCOUNT_JSON`.
+7. Paste the entire downloaded JSON key file as the secret value. Never commit this JSON file to the repository or share it in chat.
+8. Once GitHub secret is saved, the next workflow run will automatically write the image URLs and question text metadata to Firestore.
 
-Publish the rules. This limits batch notes to the existing admin email. If the Firebase project's admin email is different, change it to the exact authorized admin email before publishing. Do not add a broad `allow read, write: if true` rule.
+The Firestore collection rule already added in Firebase Console restricts dashboard reads/writes to the authorized admin email. The GitHub Actions service account uses Google Cloud IAM on the server side and does not expose credentials to the website.
 
-## Free-plan and usage notes
+## Free-plan / storage behavior
 
-- Firestore is available on the Firebase Spark plan within its free quotas; no Blaze upgrade or Cloud Functions deployment is needed.
-- Only small metadata documents are stored (notes/status/run information), never image files.
-- The manager reads the batch metadata collection when the Content Manager loads and writes one document when a batch is saved. Keep batch history tidy if it grows substantially.
-- Firestore security rules must be published before the manager can read/write this collection.
-- If access is denied, check the signed-in admin email and the collection-specific rule above.
+- No Firebase Storage, Cloud Functions, hosting upgrade, or Blaze plan is required for this approach.
+- Only small text metadata and Cloudinary image URLs are stored in Firestore. The image files remain on Cloudinary as in the existing workflow.
+- Firestore writes one document per generated batch, containing the 10 question texts, correct answers, and 20 image URLs.
+- Existing notes/status fields are preserved when workflow metadata is merged into a batch document.
+- Existing Cloudinary upload behavior, image generation, question count, used-question tracking, and GitHub artifact retention remain unchanged.
 
-## Important limitations
+## Important compatibility notes
 
-- GitHub API history is unauthenticated and rate-limited. If the repository becomes private or the rate limit is reached, recent history may not load. Saved Firestore batches and the manual Run ID option remain available.
-- Generation is started manually on GitHub Actions. The dashboard does not securely dispatch workflows itself because that would require a trusted backend; never place a GitHub token in browser JavaScript or HTML.
-- Only start one workflow run at a time. Check the Actions page for an active run before starting another.
-- Artifact downloads are performed on GitHub, not proxied through this dashboard. Previewing images inside the dashboard and direct per-image downloads are not available; download and extract the artifact ZIP.
+- This dashboard enhancement applies to batches generated after the workflow update and after the GitHub secret is configured.
+- Older batches such as #36 do not automatically have the new Firestore image metadata. Their existing ZIP artifact and Cloudinary uploads remain available through the original run.
+- Keep the automation repository private. Do not add a GitHub token or service account key to frontend JavaScript.
+- Start only one workflow run at a time to avoid used-question tracking conflicts.
 
-## Setup
+## Test
 
-1. Review and merge the Admin Panel PR only after reviewing the changes.
-2. Add and publish the Firestore rules block above in Firebase Console, preserving all existing rules.
-3. Open the existing Admin Panel and sign in with the authorized admin account.
-4. Open Content Manager and click **Generate New Questions — Open GitHub Actions**.
-5. On GitHub, select **Run workflow** and start one run.
-6. When complete, open the run from the dashboard or Actions page and download the `vetrivel-instagram-images` artifact.
-7. Extract the ZIP and use the question slides, answer slides, and `audio_text.txt`.
-
-The existing Instagram Studio, public website, generator, Cloudinary upload behavior, question selection count, and 7-day artifact retention are not changed by this dashboard redesign.
+1. Add the GitHub Actions secret above.
+2. Merge the Admin Panel and automation PRs after review.
+3. Run one new Instagram workflow.
+4. Open the Admin Panel → Instagram Content Manager → Refresh.
+5. Confirm that question and answer image previews appear.
+6. Tap an image to download it.
+7. Tap a Tamil question text to copy it, then paste it into a note or editor.
+8. Add a note, save, refresh, and confirm the note remains.
