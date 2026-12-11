@@ -1,176 +1,105 @@
 (function(){
-  const REGION = "asia-south1";
-  const PROJECT = "vetrivel-tnpsc";
-  const FUNCTION_BASE = "https://" + REGION + "-" + PROJECT + ".cloudfunctions.net";
-  let batches = [];
-  let loadedRunIds = new Set();
+  const OWNER="Arunrajac3";
+  const REPO="vetrivel-insta-automation";
+  const WORKFLOW="main.yml";
+  const ACTIONS_URL="https://github.com/"+OWNER+"/"+REPO+"/actions/workflows/"+WORKFLOW;
+  let batches=[];
+  const el=id=>document.getElementById(id);
+  const msg=(text,bad=false)=>{const n=el("im-message");if(n){n.textContent=text;n.style.color=bad?"#c62828":"var(--muted)";}};
+  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const date=v=>{if(!v)return "—";const d=v.toDate?v.toDate():new Date(v);return isNaN(d)?"—":d.toLocaleString("en-IN");};
+  const active=b=>["queued","in_progress","waiting","requested"].includes(b.runStatus);
+  const db=()=>firebase.firestore().collection("instagramBatches");
+  const runUrl=id=>"https://github.com/"+OWNER+"/"+REPO+"/actions/runs/"+encodeURIComponent(id);
 
-  const el = id => document.getElementById(id);
-  const message = (text, bad=false) => {
-    const node=el("im-message");
-    if(node){node.textContent=text;node.style.color=bad?"#c62828":"var(--muted)";}
-  };
-  const callable = name => firebase.app().functions(REGION).httpsCallable(name);
-  const signedInToken = async () => {
-    const user=firebase.auth().currentUser;
-    if(!user) throw new Error("Please login again.");
-    return user.getIdToken();
-  };
-  const artifactUrl = id => FUNCTION_BASE + "/downloadInstagramArtifact?artifactId=" + encodeURIComponent(id);
-  const formatDate = value => {
-    if(!value) return "—";
-    const d=new Date(value);
-    return Number.isNaN(d.getTime())?value:d.toLocaleString("en-IN");
-  };
-  const escapeHtml = value => String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const isActive = b => ["queued","in_progress","waiting","requested"].includes(b.status);
-  const successful = b => b.conclusion==="success";
-  const availableArtifact = b => (b.artifacts||[]).find(a=>!a.expired && a.name==="vetrivel-instagram-images");
-
-  async function authorizedFetch(url){
-    const token=await signedInToken();
-    const response=await fetch(url,{headers:{Authorization:"Bearer "+token}});
-    if(!response.ok) throw new Error("Download failed ("+response.status+"). Artifact may have expired.");
-    return response;
+  async function load(){
+    const root=el("im-batches");
+    root.innerHTML='<div class="empty">Loading recent GitHub runs and saved batch notes...</div>';
+    msg("Loading recent workflow runs...");
+    try{
+      const [api,meta]=await Promise.all([
+        fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+WORKFLOW+"/runs?per_page=20",{headers:{Accept:"application/vnd.github+json"}}),
+        db().orderBy("updatedAt","desc").limit(30).get()
+      ]);
+      if(!api.ok) throw new Error(api.status===404?"GitHub repository or workflow is not publicly readable. Use the manual batch entry below.":"GitHub API request failed ("+api.status+").");
+      const data=await api.json();
+      const saved={};
+      meta.forEach(doc=>saved[doc.id]=doc.data());
+      batches=(data.workflow_runs||[]).map(r=>({
+        id:String(r.id),runNumber:r.run_number,runStatus:r.status,conclusion:r.conclusion,
+        createdAt:r.created_at,updatedAt:r.updated_at,htmlUrl:r.html_url,
+        batchStatus:saved[String(r.id)]?.batchStatus||"Pending",
+        notes:saved[String(r.id)]?.notes||""
+      }));
+      // Retain saved entries for runs that have moved beyond the latest 20.
+      meta.forEach(doc=>{if(!batches.some(b=>b.id===doc.id)){const d=doc.data();batches.push({id:doc.id,runNumber:d.runNumber||"—",runStatus:"history",conclusion:"",createdAt:d.createdAt,htmlUrl:d.htmlUrl||runUrl(doc.id),batchStatus:d.batchStatus||"Pending",notes:d.notes||""});}});
+      render();stats();
+      msg("History refreshed. GitHub artifacts are downloaded directly from the Actions run page (7-day expiry).");
+    }catch(e){
+      root.innerHTML='<div class="empty">'+esc(e.message)+'</div>';
+      msg("Could not fully load history. You can still add a batch manually below.",true);
+      try{
+        const meta=await db().orderBy("updatedAt","desc").limit(30).get();
+        batches=meta.docs.map(doc=>({id:doc.id,...doc.data(),runStatus:"history",htmlUrl:doc.data().htmlUrl||runUrl(doc.id)}));
+        render();stats();
+      }catch(err){msg("Firestore access failed: "+err.message,true);}
+    }
   }
-  async function downloadBlob(url, filename){
-    const response=await authorizedFetch(url);
-    const blob=await response.blob();
-    const objectUrl=URL.createObjectURL(blob);
-    const a=document.createElement("a");a.href=objectUrl;a.download=filename;
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
-  }
-  async function openZip(artifactId){
-    const response=await authorizedFetch(artifactUrl(artifactId));
-    const blob=await response.blob();
-    return JSZip.loadAsync(blob);
-  }
-  function fileName(path){return path.split("/").pop();}
-  async function saveZipFile(zip,path){
-    const blob=await zip.file(path).async("blob");
-    const url=URL.createObjectURL(blob),a=document.createElement("a");
-    a.href=url;a.download=fileName(path);document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),30000);
-  }
-  async function copyText(text){
-    if(navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
-    const box=document.createElement("textarea");box.value=text;document.body.appendChild(box);box.select();
-    document.execCommand("copy");box.remove();
-  }
-  async function updateBatch(runId, status, notes){
-    await callable("updateInstagramBatch")({runId,batchStatus:status,notes});
-    const b=batches.find(x=>x.id===runId);
-    if(b){b.batchStatus=status;b.notes=notes;}
-    updateStats();message("Batch details saved.");
-  }
-  function updateStats(){
+  function stats(){
     el("im-total").textContent=batches.length;
     el("im-pending").textContent=batches.filter(b=>b.batchStatus!=="Completed").length;
     el("im-completed").textContent=batches.filter(b=>b.batchStatus==="Completed").length;
-    el("im-running").textContent=batches.filter(isActive).length;
-    el("im-generate").disabled=batches.some(isActive);
+    el("im-running").textContent=batches.filter(active).length;
   }
-  function renderBatches(){
+  function render(){
     const root=el("im-batches");
-    if(!batches.length){root.innerHTML='<div class="empty">No workflow history found.</div>';return;}
-    root.innerHTML=batches.map(b=>{
-      const artifact=availableArtifact(b);
-      const status=b.status==="completed"?(successful(b)?"Success":(b.conclusion||"Completed")):b.status;
-      return '<section class="im-batch" data-run="'+escapeHtml(b.id)+'">'+
-        '<div class="im-batch-head"><div><div class="im-batch-title">Batch #'+escapeHtml(b.runNumber)+' · '+escapeHtml(b.id)+'</div>'+
-        '<div class="helptext">Started: '+escapeHtml(formatDate(b.createdAt))+' · Run: '+escapeHtml(status)+'</div>'+
-        '<div class="helptext">Artifact: '+(artifact?('Available until '+escapeHtml(formatDate(artifact.expiresAt))):'Not available / expired')+'</div></div>'+
-        '<span class="im-pill '+(b.batchStatus==="Completed"?"done":"")+'">'+escapeHtml(b.batchStatus)+'</span></div>'+
-        '<div class="im-actions">'+
-        '<button class="btn secondary im-preview" '+(!artifact?'disabled':'')+'>Preview images & audio</button>'+
-        '<button class="btn secondary im-download" '+(!artifact?'disabled':'')+'>⬇ Download All ZIP</button>'+
-        '<a class="btn secondary" href="'+escapeHtml(b.htmlUrl)+'" target="_blank" rel="noopener">GitHub Run ↗</a></div>'+
-        '<div class="im-preview-area"></div>'+
-        '<div class="row"><div class="field"><label>Batch status</label><select class="im-batch-status"><option '+(b.batchStatus==="Pending"?"selected":"")+' value="Pending">Pending</option><option '+(b.batchStatus==="Completed"?"selected":"")+' value="Completed">Completed</option></select></div></div>'+
-        '<div class="field"><label>Notes</label><textarea class="im-notes" maxlength="3000" placeholder="இந்த batch பற்றிய குறிப்புகள்...">'+escapeHtml(b.notes||"")+'</textarea></div>'+
+    if(!batches.length){root.innerHTML='<div class="empty">No batches found yet. Generate a batch from GitHub Actions, then add its Run ID below.</div>';return;}
+    root.innerHTML=batches.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)).map(b=>{
+      const runState=b.runStatus==="completed"?(b.conclusion||"completed"):b.runStatus;
+      return '<section class="im-batch" data-run="'+esc(b.id)+'">'+
+        '<div class="im-batch-head"><div><div class="im-batch-title">Batch #'+esc(b.runNumber||"—")+' · Run ID '+esc(b.id)+'</div>'+
+        '<div class="helptext">Started: '+esc(date(b.createdAt))+' · GitHub status: '+esc(runState||"history")+'</div></div>'+
+        '<span class="im-pill '+(b.batchStatus==="Completed"?"done":"")+'">'+esc(b.batchStatus||"Pending")+'</span></div>'+
+        '<div class="im-actions"><a class="btn secondary" href="'+esc(b.htmlUrl||runUrl(b.id))+'" target="_blank" rel="noopener">Open run & download images ↗</a></div>'+
+        '<div class="helptext">GitHub Actions → Artifacts பகுதியில் vetrivel-instagram-images ZIP-ஐ download செய்யவும். Artifact 7 நாட்களில் expire ஆகும். ZIP-ஐ extract செய்து question_slides, answer_slides மற்றும் audio_text.txt பயன்படுத்தலாம்.</div>'+
+        '<div class="row"><div class="field"><label>Batch status</label><select class="im-batch-status"><option value="Pending" '+((b.batchStatus||"Pending")==="Pending"?"selected":"")+'>Pending</option><option value="Completed" '+(b.batchStatus==="Completed"?"selected":"")+'>Completed</option></select></div></div>'+
+        '<div class="field"><label>Notes</label><textarea class="im-notes" maxlength="1500" placeholder="இந்த batch பற்றிய குறிப்புகள்...">'+esc(b.notes||"")+'</textarea></div>'+
         '<button class="btn im-save">Save status & notes</button></section>';
     }).join("");
-    root.querySelectorAll(".im-batch").forEach(card=>{
-      const id=card.dataset.run,b=batches.find(x=>x.id===id),artifact=availableArtifact(b);
-      card.querySelector(".im-save").addEventListener("click",async()=>{
-        const btn=card.querySelector(".im-save");btn.disabled=true;
-        try{await updateBatch(id,card.querySelector(".im-batch-status").value,card.querySelector(".im-notes").value);}
-        catch(e){message(e.message,true);}finally{btn.disabled=false;}
-      });
-      card.querySelector(".im-download").addEventListener("click",async()=>{
-        try{message("Preparing ZIP download...");await downloadBlob(artifactUrl(artifact.id),"vetrivel-batch-"+b.runNumber+".zip");message("ZIP download started.");}
-        catch(e){message(e.message,true);}
-      });
-      card.querySelector(".im-preview").addEventListener("click",async()=>{
-        const area=card.querySelector(".im-preview-area");area.innerHTML='<div class="im-status">Loading artifact preview...</div>';
-        try{await renderArtifactPreview(artifact.id,area);}
-        catch(e){area.innerHTML='<div class="im-status">'+escapeHtml(e.message)+'</div>';message(e.message,true);}
-      });
-    });
+    root.querySelectorAll(".im-batch").forEach(card=>card.querySelector(".im-save").addEventListener("click",()=>save(card)));
   }
-  async function renderArtifactPreview(artifactId, area){
-    const zip=await openZip(artifactId);
-    const paths=Object.keys(zip.files).filter(p=>!zip.files[p].dir);
-    const audioPath=paths.find(p=>p.endsWith("/audio_text.txt")||p==="audio_text.txt");
-    const questions=paths.filter(p=>p.includes("/question_slides/")&&p.endsWith(".png")).sort();
-    const answers=paths.filter(p=>p.includes("/answer_slides/")&&p.endsWith(".png")).sort();
-    const imagePaths=[...questions,...answers];
-    let markup='<div class="im-status">Question slides: '+questions.length+' · Answer slides: '+answers.length+'</div>';
-    markup+='<div class="im-actions"><button class="btn secondary" data-kind="questions">Download question images</button><button class="btn secondary" data-kind="answers">Download answer images</button></div>';
-    markup+='<div class="im-gallery">';
-    for(const path of imagePaths){
-      const blob=await zip.file(path).async("blob");
-      const url=URL.createObjectURL(blob);
-      markup+='<div class="im-thumb"><img src="'+url+'" alt="'+escapeHtml(fileName(path))+'"><small>'+escapeHtml(fileName(path))+'</small><button class="btn secondary" data-file="'+escapeHtml(path)+'" style="width:100%;margin-top:5px;padding:6px;font-size:.72rem;">Download</button></div>';
-    }
-    markup+='</div>';
-    if(audioPath){
-      const audio=await zip.file(audioPath).async("string");
-      markup+='<div class="field"><label>Audio text (Question + Correct Answer only)</label><textarea readonly class="im-audio" style="min-height:180px;">'+escapeHtml(audio)+'</textarea></div>'+
-      '<div class="im-actions"><button class="btn secondary" data-copy-audio>Copy audio text</button><button class="btn secondary" data-download-audio>Download TXT</button></div>';
-    }else{
-      markup+='<div class="im-status">Audio text file not found. It will be included in batches generated after the automation update is merged.</div>';
-    }
-    area.innerHTML=markup;
-    area.querySelectorAll("[data-file]").forEach(btn=>btn.addEventListener("click",()=>saveZipFile(zip,btn.dataset.file)));
-    area.querySelector('[data-kind="questions"]')?.addEventListener("click",()=>downloadSelectedZipFiles(zip,questions,"questions"));
-    area.querySelector('[data-kind="answers"]')?.addEventListener("click",()=>downloadSelectedZipFiles(zip,answers,"answers"));
-    area.querySelector("[data-copy-audio]")?.addEventListener("click",async()=>{
-      try{await copyText(area.querySelector(".im-audio").value);message("Audio text copied.");}catch(e){message("Copy failed: "+e.message,true);}
-    });
-    area.querySelector("[data-download-audio]")?.addEventListener("click",()=>{
-      const blob=new Blob([area.querySelector(".im-audio").value],{type:"text/plain;charset=utf-8"});
-      const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="audio_text.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
-    });
-  }
-  async function downloadSelectedZipFiles(zip,paths,label){
-    const out=new JSZip();
-    for(const p of paths) out.file(fileName(p),await zip.file(p).async("uint8array"));
-    const blob=await out.generateAsync({type:"blob"});
-    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=label+".zip";a.click();
-    setTimeout(()=>URL.revokeObjectURL(url),30000);
-  }
-  async function load(){
-    const root=el("im-batches");root.innerHTML='<div class="empty">Loading GitHub Actions history...</div>';
-    message("Fetching recent workflow runs...");
+  async function save(card){
+    const id=card.dataset.run, b=batches.find(x=>x.id===id);
+    const status=card.querySelector(".im-batch-status").value;
+    const notes=card.querySelector(".im-notes").value.trim();
+    const button=card.querySelector(".im-save");button.disabled=true;
     try{
-      const response=await callable("listInstagramBatches")({});
-      batches=response.data.runs||[];
-      renderBatches();updateStats();message("History updated.");
-    }catch(e){root.innerHTML='<div class="empty">Unable to load batch history.</div>';message(e.message||"Could not load history.",true);}
+      const user=firebase.auth().currentUser;if(!user)throw new Error("Please login again.");
+      await db().doc(id).set({
+        runId:id,runNumber:b?.runNumber||null,htmlUrl:b?.htmlUrl||runUrl(id),
+        batchStatus:status,notes,createdAt:b?.createdAt||firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:user.email||user.uid
+      },{merge:true});
+      if(b){b.batchStatus=status;b.notes=notes;}
+      stats();card.querySelector(".im-pill").textContent=status;
+      card.querySelector(".im-pill").classList.toggle("done",status==="Completed");
+      msg("Batch status and notes saved in Firestore.");
+    }catch(e){msg("Save failed: "+e.message,true);}
+    finally{button.disabled=false;}
   }
-  async function generate(){
-    const btn=el("im-generate");btn.disabled=true;message("Checking current workflow status...");
+  async function addManual(){
+    const input=el("im-run-id"),id=input.value.trim();
+    if(!/^\d{5,20}$/.test(id)){msg("Valid GitHub Actions Run ID enter pannunga.",true);return;}
+    const user=firebase.auth().currentUser;if(!user){msg("Please login again.",true);return;}
     try{
-      const response=await callable("triggerInstagramWorkflow")({});
-      message(response.data.message||"Workflow trigger sent.");
-      setTimeout(load,5000);
-    }catch(e){message(e.message||"Generation could not be started.",true);btn.disabled=false;}
+      await db().doc(id).set({runId:id,runNumber:null,htmlUrl:runUrl(id),batchStatus:"Pending",notes:"",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:user.email||user.uid},{merge:true});
+      input.value="";msg("Batch added. Refresh to load its GitHub details.");await load();
+    }catch(e){msg("Could not add batch: "+e.message,true);}
   }
   document.addEventListener("DOMContentLoaded",()=>{
     el("im-refresh")?.addEventListener("click",load);
-    el("im-generate")?.addEventListener("click",generate);
+    el("im-open-actions")?.addEventListener("click",()=>window.open(ACTIONS_URL,"_blank","noopener"));
+    el("im-add-run")?.addEventListener("click",addManual);
   });
   window.loadInstagramManager=load;
 })();
