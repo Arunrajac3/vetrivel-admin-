@@ -1,28 +1,37 @@
 (function(){
   const OWNER="Arunrajac3",REPO="vetrivel-insta-automation",WORKFLOW="main.yml";
   const ACTIONS_URL="https://github.com/"+OWNER+"/"+REPO+"/actions/workflows/"+WORKFLOW;
-  const STORAGE_KEY="vetrivelInstagramBatchNotesV1";
+  const COLLECTION="instagramBatches";
   let batches=[];
   const el=id=>document.getElementById(id);
   const msg=(text,bad=false)=>{const n=el("im-message");if(n){n.textContent=text;n.style.color=bad?"#c62828":"var(--muted)";}};
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const date=v=>{if(!v)return "—";const d=new Date(v);return isNaN(d)?"—":d.toLocaleString("en-IN");};
+  const date=v=>{if(!v)return "—";const d=v.toDate?v.toDate():new Date(v);return isNaN(d)?"—":d.toLocaleString("en-IN");};
   const active=b=>["queued","in_progress","waiting","requested"].includes(b.runStatus);
   const runUrl=id=>"https://github.com/"+OWNER+"/"+REPO+"/actions/runs/"+encodeURIComponent(id);
-  function saved(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");}catch(_){return {};}}
-  function store(id,status,notes){const all=saved();all[id]={batchStatus:status,notes,updatedAt:new Date().toISOString()};localStorage.setItem(STORAGE_KEY,JSON.stringify(all));}
+  const db=()=>firebase.firestore();
+  async function readSaved(){
+    const snap=await db().collection(COLLECTION).get();
+    const result={};
+    snap.forEach(doc=>result[doc.id]={...doc.data(),id:doc.id});
+    return result;
+  }
   async function load(){
-    const root=el("im-batches");root.innerHTML='<div class="empty">Loading recent GitHub runs...</div>';msg("Loading recent workflow runs...");
+    const root=el("im-batches");root.innerHTML='<div class="empty">Loading recent GitHub runs...</div>';msg("Loading GitHub runs and synced batch notes...");
     try{
-      const response=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+WORKFLOW+"/runs?per_page=20",{headers:{Accept:"application/vnd.github+json"}});
-      if(!response.ok)throw new Error(response.status===404?"Repository/workflow not publicly readable. Use manual Run ID entry.":"GitHub API request failed ("+response.status+").");
-      const data=await response.json(),notes=saved();
-      batches=(data.workflow_runs||[]).map(r=>({id:String(r.id),runNumber:r.run_number,runStatus:r.status,conclusion:r.conclusion,createdAt:r.created_at,updatedAt:r.updated_at,htmlUrl:r.html_url,batchStatus:notes[String(r.id)]?.batchStatus||"Pending",notes:notes[String(r.id)]?.notes||""}));
-      Object.entries(notes).forEach(([id,n])=>{if(!batches.some(b=>b.id===id))batches.push({id,runNumber:"—",runStatus:"history",conclusion:"",createdAt:n.updatedAt,htmlUrl:runUrl(id),batchStatus:n.batchStatus||"Pending",notes:n.notes||""});});
-      render();stats();msg("History refreshed. Download images from the GitHub Actions artifact (available for 7 days).");
+      const saved=await readSaved();
+      let runs=[];
+      try{
+        const response=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+WORKFLOW+"/runs?per_page=20",{headers:{Accept:"application/vnd.github+json"}});
+        if(!response.ok)throw new Error(response.status===404?"Repository/workflow not publicly readable. Use manual Run ID entry.":"GitHub API request failed ("+response.status+").");
+        const data=await response.json();runs=data.workflow_runs||[];
+      }catch(apiError){msg("GitHub history unavailable: "+apiError.message+" Saved Firestore batches are shown.",true);}
+      batches=runs.map(r=>{const meta=saved[String(r.id)]||{};return {id:String(r.id),runNumber:r.run_number,runStatus:r.status,conclusion:r.conclusion,createdAt:r.created_at,updatedAt:r.updated_at,htmlUrl:r.html_url,batchStatus:meta.batchStatus||"Pending",notes:meta.notes||""};});
+      Object.entries(saved).forEach(([id,n])=>{if(!batches.some(b=>b.id===id))batches.push({id,runNumber:n.runNumber||"—",runStatus:"history",conclusion:"",createdAt:n.createdAt||n.updatedAt,htmlUrl:runUrl(id),batchStatus:n.batchStatus||"Pending",notes:n.notes||""});});
+      render();stats();msg("History refreshed. Notes/status sync through Firestore across devices signed in with the admin account. GitHub artifacts expire after 7 days.");
     }catch(e){
-      const notes=saved();batches=Object.entries(notes).map(([id,n])=>({id,runNumber:"—",runStatus:"history",createdAt:n.updatedAt,htmlUrl:runUrl(id),batchStatus:n.batchStatus||"Pending",notes:n.notes||""}));
-      render();stats();msg("GitHub history unavailable: "+e.message,true);
+      batches=[];render();stats();
+      msg("Firestore access failed: "+(e.code==="permission-denied"?"Rules-ல் admin access allow செய்ய வேண்டும்.":e.message),true);
     }
   }
   function stats(){el("im-total").textContent=batches.length;el("im-pending").textContent=batches.filter(b=>b.batchStatus!=="Completed").length;el("im-completed").textContent=batches.filter(b=>b.batchStatus==="Completed").length;el("im-running").textContent=batches.filter(active).length;}
@@ -39,17 +48,28 @@
     }).join("");
     root.querySelectorAll(".im-batch").forEach(card=>card.querySelector(".im-save").addEventListener("click",()=>save(card)));
   }
-  function save(card){
+  async function save(card){
     const id=card.dataset.run,b=batches.find(x=>x.id===id),status=card.querySelector(".im-batch-status").value,notes=card.querySelector(".im-notes").value.trim(),button=card.querySelector(".im-save");
     button.disabled=true;
-    try{store(id,status,notes);if(b){b.batchStatus=status;b.notes=notes;}stats();const pill=card.querySelector(".im-pill");pill.textContent=status;pill.classList.toggle("done",status==="Completed");msg("Saved on this device. Notes/status remain in this browser.");}
-    catch(e){msg("Save failed: "+e.message,true);}finally{button.disabled=false;}
+    try{
+      await db().collection(COLLECTION).doc(id).set({
+        runId:id,runNumber:b?.runNumber||null,batchStatus:status,notes,
+        createdAt:b?.createdAt||null,runUrl:b?.htmlUrl||runUrl(id),
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+      },{merge:true});
+      if(b){b.batchStatus=status;b.notes=notes;}
+      stats();const pill=card.querySelector(".im-pill");pill.textContent=status;pill.classList.toggle("done",status==="Completed");
+      msg("Saved to Firestore. Other devices can see this after signing in with the same admin account.");
+    }catch(e){msg("Save failed: "+(e.code==="permission-denied"?"Firestore rules permission denied. Admin rule setup is required.":e.message),true);}
+    finally{button.disabled=false;}
   }
-  function addManual(){
+  async function addManual(){
     const id=el("im-run-id").value.trim();
     if(!/^\d{5,20}$/.test(id)){msg("Valid GitHub Actions Run ID enter pannunga.",true);return;}
-    const notes=saved();if(!notes[id])store(id,"Pending","");
-    el("im-run-id").value="";msg("Batch added to this browser. Refresh to load GitHub details.");load();
+    try{
+      await db().collection(COLLECTION).doc(id).set({runId:id,batchStatus:"Pending",notes:"",runUrl:runUrl(id),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+      el("im-run-id").value="";msg("Batch ID Firestore-ல் save ஆனது. Devices எல்லாவற்றிலும் sync ஆகும்.");await load();
+    }catch(e){msg("Batch add failed: "+e.message,true);}
   }
   document.addEventListener("DOMContentLoaded",()=>{
     el("im-refresh")?.addEventListener("click",load);
