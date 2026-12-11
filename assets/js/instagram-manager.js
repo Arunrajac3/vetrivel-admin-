@@ -32,7 +32,7 @@
         const data=await response.json();runs=data.workflow_runs||[];
       }catch(apiError){msg("GitHub history unavailable: "+apiError.message+" Saved Firestore batches are shown.",true);}
       batches=runs.map(r=>{const meta=saved[String(r.id)]||{};return {id:String(r.id),runNumber:r.run_number||meta.runNumber,runStatus:r.status||meta.runStatus,conclusion:r.conclusion||meta.conclusion,createdAt:r.created_at||meta.createdAt,updatedAt:r.updated_at||meta.updatedAt,htmlUrl:r.html_url||meta.runUrl||runUrl(r.id),batchStatus:meta.batchStatus||"Pending",notes:meta.notes||"",questions:meta.questions||[]};});
-      Object.entries(saved).forEach(([id,n])=>{if(!batches.some(b=>b.id===id))batches.push({id,runNumber:n.runNumber||"—",runStatus:n.runStatus||"completed",conclusion:n.conclusion||"success",createdAt:n.createdAt||n.updatedAt,htmlUrl:n.runUrl||runUrl(id),batchStatus:n.batchStatus||"Pending",notes:n.notes||"",questions:n.questions||[]});});
+      Object.entries(saved).forEach(([id,n])=>{if(!batches.some(b=>b.id===id))batches.push({id,runNumber:n.runNumber||"—",runStatus:n.runStatus||"unknown",conclusion:n.conclusion||"",createdAt:n.createdAt||n.updatedAt,htmlUrl:n.runUrl||runUrl(id),batchStatus:n.batchStatus||"Pending",notes:n.notes||"",questions:n.questions||[]});});
       render();stats();msg("History refreshed. Notes/status sync through Firestore across devices signed in with the admin account. GitHub artifacts expire after 7 days.");
     }catch(e){
       batches=[];render();stats();
