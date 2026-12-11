@@ -24,7 +24,7 @@ This feature is intentionally isolated on `feature/instagram-content-manager`. I
    firebase use vetrivel-tnpsc
    firebase functions:secrets:set VETRIVEL_GITHUB_TOKEN
    ```
-   Create a fine-grained GitHub token restricted to `Arunrajac3/vetrivel-insta-automation` with Actions read/write and Contents read permissions as needed by the existing workflow. The token must be able to dispatch workflows and list/download Actions artifacts.
+   Create a fine-grained GitHub token restricted to `Arunrajac3/vetrivel-insta-automation` with **Actions: Read and write** and **Contents: Read and write** permissions. Contents write is needed because the existing workflow commits `used_questions.json` after generating a batch. The token must be able to dispatch workflows and list/download Actions artifacts.
 5. Deploy **Functions only**:
    ```bash
    firebase deploy --only functions
