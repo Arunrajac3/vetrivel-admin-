@@ -1080,7 +1080,7 @@ select option{background:#fff;color:#263f5b;}
     <div class="tab-content" id="tab-batches" style="display:none;">
       <div class="card">
         <h3>👥 Batches & Paid Users — Tamil Unit-wise Series</h3>
-        <div class="helptext">ஒரு batch-ல maximum <strong>25 members</strong>. User-ஐ email வச்சு add பண்ணுங்க. Batch membership மூலம் ₹199 Tamil Unit-wise Series (50 units) unlock ஆகும். PYQ tests எல்லா login users-க்கும் free.</div>
+        <div class="helptext">ஒரு batch-ல maximum <strong>25 members</strong>. User-ஐ email வச்சு add பண்ணுங்க. Batch membership அல்லது manual Grant மூலம் Tamil Unit-wise Series (50 units) unlock ஆகும். புதிய access activation-இலிருந்து 365 நாட்கள் செல்லுபடியாகும். PYQ tests எல்லா login users-க்கும் free.</div>
       </div>
 
       <!-- Create Batch -->
@@ -1144,10 +1144,10 @@ select option{background:#fff;color:#263f5b;}
       <!-- All registered users -->
       <div class="card" id="all-users-card">
         <h3>👤 All Registered Users <span id="all-users-count-badge" style="font-size:.8rem;color:var(--muted);font-weight:600;"></span></h3>
-        <div class="helptext" style="margin-bottom:10px;">Quiz app-ல signup பண்ணிய எல்லா users (<code>users</code> collection). Paid unlock / revoke இங்கே பண்ணலாம்.</div>
+        <div class="helptext" style="margin-bottom:10px;">Quiz app-ல signup பண்ணிய எல்லா users (<code>users</code> collection). Tamil Series access Grant / Revoke மற்றும் expiry-ஐ இங்கே நிர்வகிக்கலாம்.</div>
         <div class="stat-grid" style="margin-bottom:14px;">
           <div class="stat"><div class="num" id="users-stat-total">–</div><div class="lbl">Total Users</div></div>
-          <div class="stat"><div class="num" id="users-stat-paid">–</div><div class="lbl">Paid / Batch Access</div></div>
+          <div class="stat"><div class="num" id="users-stat-paid">–</div><div class="lbl">Active Tamil Series Access</div></div>
           <div class="stat"><div class="num" id="users-stat-free">–</div><div class="lbl">Free</div></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
@@ -2497,13 +2497,21 @@ document.getElementById('add-member-btn')?.addEventListener('click', async () =>
       memberUids: firebase.firestore.FieldValue.arrayUnion(user.uid)
     });
 
-    // Unlock series on user doc
+    // Grant 365-day Tamil Series access from activation time.
+    const existingExpiry = user.group4ExpiresAt && user.group4ExpiresAt.toDate
+      ? user.group4ExpiresAt.toDate() : null;
+    const manualStillActive = user.group4AccessSource === 'manual'
+      && existingExpiry && existingExpiry.getTime() > Date.now();
+    const activationDate = new Date();
+    const expiryDate = manualStillActive ? existingExpiry : new Date(activationDate.getTime() + 365 * 24 * 60 * 60 * 1000);
     await db.collection(USERS_COLLECTION).doc(user.uid).set({
       email: email,
       hasGroup4Series: true,
       batchId: batchId,
       batchName: b.name || '',
-      group4PurchasedAt: firebase.firestore.FieldValue.serverTimestamp()
+      group4AccessSource: manualStillActive ? 'manual' : 'batch',
+      group4PurchasedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      group4ExpiresAt: firebase.firestore.Timestamp.fromDate(expiryDate)
     }, { merge: true });
 
     resultEl.style.color = 'var(--green)';
@@ -2542,10 +2550,17 @@ async function removeMemberFromBatch(batchId, email){
       : remainingBatches.docs[0];
 
     // Keep Group 4 access while another batch membership exists.
+    const manualExpiry = user.group4AccessSource === 'manual' && user.group4ExpiresAt && user.group4ExpiresAt.toDate
+      ? user.group4ExpiresAt.toDate() : null;
+    const manualStillActive = !!(manualExpiry && manualExpiry.getTime() > Date.now());
     await db.collection(USERS_COLLECTION).doc(user.uid).set({
-      hasGroup4Series: !remainingBatches.empty,
+      hasGroup4Series: !remainingBatches.empty || manualStillActive,
       batchId: remainingBatch ? remainingBatch.id : null,
-      batchName: remainingBatch ? (remainingBatch.data().name || '') : null
+      batchName: remainingBatch ? (remainingBatch.data().name || '') : null,
+      ...(!remainingBatches.empty || manualStillActive ? {} : {
+        group4ExpiresAt: null,
+        group4AccessSource: null
+      })
     }, { merge: true });
   }
 }
@@ -2632,7 +2647,11 @@ async function loadAllUsers(){
       return (a.email || '').localeCompare(b.email || '');
     });
 
-    const paidCount = allUsersCache.filter(u => u.hasGroup4Series).length;
+    const paidCount = allUsersCache.filter(u => {
+      if(!u.hasGroup4Series) return false;
+      if(!u.group4ExpiresAt || !u.group4ExpiresAt.toDate) return true; // legacy access awaiting admin migration
+      return u.group4ExpiresAt.toDate().getTime() > Date.now();
+    }).length;
     const total = allUsersCache.length;
     const freeCount = total - paidCount;
     const badge = document.getElementById('all-users-count-badge');
@@ -2673,7 +2692,9 @@ function renderAllUsersList(){
   emptyEl.style.display = 'none';
 
   users.forEach(u => {
-    const hasGroup4Series = !!u.hasGroup4Series;
+    const expiryDate = u.group4ExpiresAt && u.group4ExpiresAt.toDate ? u.group4ExpiresAt.toDate() : null;
+    const isExpired = !!(hasGroup4Series && expiryDate && expiryDate.getTime() <= Date.now());
+    const isActive = !!(hasGroup4Series && !isExpired);
     const div = document.createElement('div');
     div.style.cssText = 'background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;';
     div.innerHTML = `
@@ -2683,17 +2704,58 @@ function renderAllUsersList(){
           <div class="helptext">${(u.email || u.uid || '').replace(/</g,'&lt;')}</div>
           <div style="margin-top:6px;font-size:.78rem;">
             Access:
-<strong style="color:${hasGroup4Series ? 'var(--green)' : 'var(--muted)'}">${hasGroup4Series ? 'TAMIL SERIES ✅' : 'NO TAMIL SERIES'}</strong>
+<strong style="color:${isActive ? 'var(--green)' : isExpired ? 'var(--red)' : 'var(--muted)'}">${isActive ? 'TAMIL SERIES ACTIVE ✅' : isExpired ? 'EXPIRED' : 'NO TAMIL SERIES'}</strong>
+            · Valid until: <strong>${expiryDate ? expiryDate.toLocaleDateString('en-IN') : (hasGroup4Series ? 'Legacy access' : '—')}</strong>
             · Batch: <strong>${(u.batchName || u.batchId || '—').toString().replace(/</g,'&lt;')}</strong>
           </div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${isActive
+            ? `<button class="btn danger user-revoke-access-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">⛔ Revoke Access</button>`
+            : `<button class="btn green user-grant-access-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">✅ Grant 1-Year Access</button>`}
           <button class="btn secondary user-perf-btn" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">📊 Results</button>
           <button class="btn danger user-delete-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">🗑️ Delete</button>
         </div>
       </div>
     `;
     listEl.appendChild(div);
+  });
+
+  listEl.querySelectorAll('.user-grant-access-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const email = btn.dataset.email || btn.dataset.uid;
+      if(!confirm(`Grant Tamil Unit-wise Series access to ${email} for 365 days?`)) return;
+      try{
+        const activatedAt = new Date();
+        const expiresAt = new Date(activatedAt.getTime() + 365 * 24 * 60 * 60 * 1000);
+        await db.collection(USERS_COLLECTION).doc(btn.dataset.uid).set({
+          hasGroup4Series: true,
+          group4AccessSource: 'manual',
+          group4PurchasedAt: firebase.firestore.Timestamp.fromDate(activatedAt),
+          group4ExpiresAt: firebase.firestore.Timestamp.fromDate(expiresAt),
+          group4RevokedAt: null
+        }, { merge: true });
+        toast('Tamil Series access granted for 1 year', 'success');
+        await loadAllUsers();
+      }catch(e){ toast('Grant failed: ' + e.message, 'error'); }
+    });
+  });
+
+  listEl.querySelectorAll('.user-revoke-access-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const email = btn.dataset.email || btn.dataset.uid;
+      if(!confirm(`Revoke Tamil Unit-wise Series access for ${email}?`)) return;
+      try{
+        await db.collection(USERS_COLLECTION).doc(btn.dataset.uid).set({
+          hasGroup4Series: false,
+          group4ExpiresAt: null,
+          group4AccessSource: null,
+          group4RevokedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        toast('Tamil Series access revoked', 'success');
+        await loadAllUsers();
+      }catch(e){ toast('Revoke failed: ' + e.message, 'error'); }
+    });
   });
 
   listEl.querySelectorAll('.user-perf-btn').forEach(btn => {
