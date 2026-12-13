@@ -293,133 +293,40 @@
   .subj-card .name{font-size:1.08rem;}
   #my-bookmarks-tab-btn,#my-performance-tab-btn,#install-app-btn{font-size:.86rem;}
 
-  /* ===== v6: light only, motivating banners, current affairs ===== */
-  #theme-toggle-btn{display:none !important;}
-  [id]{scroll-margin-top:90px;}
-
-  /* Motivating banner carousel */
-  .banner-wrap{position:relative;margin:22px 0 0;}
-  .banner-slides{display:grid;position:relative;}
-  .banner{grid-area:1 / 1;position:relative;display:flex;flex-direction:column;justify-content:center;gap:10px;
-    padding:30px 30px 60px;min-height:196px;color:#fff;background:var(--navy);opacity:0;visibility:hidden;transform:translateX(18px);
-    transition:opacity .6s ease, transform .6s cubic-bezier(.2,.7,.1,1), visibility .6s;overflow:hidden;}
-  .banner::after{content:'';position:absolute;right:-70px;bottom:-90px;width:260px;height:260px;border-radius:50%;
-    border:38px solid rgba(214,168,74,.18);pointer-events:none;}
-  .banner.b2{background:#1B3A7A;} .banner.b3{background:#14213D;} .banner.b4{background:linear-gradient(120deg,#0C2A5C,#1F4FD1);}
-  .banner.active{opacity:1;visibility:visible;transform:none;}
-  .banner .kicker{font-size:.76rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-bright);}
-  .banner h2{margin:0;font-family:var(--serif);font-size:clamp(1.45rem,3.6vw,2.2rem);line-height:1.25;font-weight:700;color:#fff;max-width:760px;}
-  .banner p{margin:0;font-size:.98rem;color:#D5DEF2;max-width:640px;line-height:1.55;}
-  .banner .cta{align-self:flex-start;margin-top:6px;background:var(--gold-bright);color:var(--ink);border:none;padding:11px 18px;font-weight:700;font-size:.9rem;text-decoration:none;border-radius:2px;}
-  .banner .cta:hover{background:#fff;}
-  .banner-dots{position:absolute;left:30px;bottom:18px;display:flex;gap:8px;z-index:2;}
-  .banner-dots button{width:26px;height:4px;border:none;background:rgba(255,255,255,.35);cursor:pointer;padding:0;transition:background .3s, width .3s;}
-  .banner-dots button.on{background:var(--gold-bright);width:44px;}
-  .banner-progress{position:absolute;left:0;bottom:0;height:3px;background:var(--gold-bright);width:0;z-index:2;}
-
-  /* Notice strip (like "Important Notification" bars on exam portals) */
-  .notice{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--gold-bg);border:1px solid var(--gold);border-left:5px solid var(--gold);
-    padding:12px 16px;margin:14px 0 0;font-size:.9rem;color:#3d2c0a;}
-  .notice b{color:#3d2c0a;}
-  .notice a{margin-left:auto;color:var(--navy);font-weight:700;text-decoration:none;border-bottom:2px solid var(--navy);}
-
-  /* Current affairs */
-  .ca{margin:40px 0 8px;}
-  .ca-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:16px;}
-  .ca-kicker{font-size:.76rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);}
-  .ca-head h2{margin:2px 0 0;font-size:1.7rem;font-weight:800;color:var(--navy);}
-  .ca-all{font-size:.88rem;font-weight:700;color:var(--navy);text-decoration:none;border-bottom:2px solid var(--navy);padding-bottom:2px;}
-  .ca-grid{display:grid;grid-template-columns:1fr;gap:14px;}
-  @media(min-width:700px){.ca-grid{grid-template-columns:repeat(3,1fr);}}
-  .ca-card{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--navy);
-    padding:18px 18px 16px;text-decoration:none;color:inherit;transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;}
-  .ca-card:hover{transform:translateY(-3px);box-shadow:0 16px 30px -14px rgba(12,42,92,.35);border-top-color:var(--gold);}
-  .ca-meta{display:flex;justify-content:space-between;align-items:center;font-size:.76rem;color:var(--muted);}
-  .ca-tag{font-weight:700;color:var(--navy);background:var(--blue-soft);padding:3px 8px;}
-  .ca-card h3{margin:2px 0 0;font-size:1.08rem;line-height:1.4;font-weight:700;color:var(--ink);}
-  .ca-card p{margin:0;font-size:.88rem;color:var(--muted);line-height:1.55;}
-  .ca-read{margin-top:auto;padding-top:6px;font-size:.84rem;font-weight:700;color:var(--navy);}
-  .ca-foot{font-size:.76rem;color:var(--muted);margin-top:10px;}
-
-
-  /* ============================================================
-     VETRIVEL EXAMS — BLUE / WHITE PRACTICE PAGE REDESIGN
-     Visual-only layer. Existing IDs, quiz markup and JS are retained.
-     ============================================================ */
-  :root{
-    --paper:#F4F7FC; --paper2:#E8EEF8; --card:#FFFFFF; --ink:#17243A; --navy:#0B1F44;
-    --blue:#1D4E9E; --gold:#D6A84A; --gold-bright:#E8BE68;
-    --muted:#64748B; --rule:#DCE4F0; --rule-strong:#B8C7DC;
-    --green:#16804A; --green-bg:#E7F6ED; --red:#B42332; --red-bg:#FDEBED; --gold-bg:#FFF6E3;
-    --serif:'Noto Sans Tamil','Noto Sans',sans-serif; --sans:'Noto Sans Tamil','Noto Sans',sans-serif;
+  /* ===== Tamil Series launch banner ===== */
+  .sales-banner{position:relative;overflow:hidden;margin:22px 0 24px;padding:28px 26px 24px;
+    color:#fff;background:linear-gradient(130deg,#102D62 0%,#1D4E9E 58%,#245FB5 100%);
+    border:1px solid rgba(255,255,255,.18);border-radius:22px;box-shadow:0 16px 38px rgba(11,31,68,.14);}
+  .sales-banner::after{content:'';position:absolute;width:250px;height:250px;right:-95px;bottom:-145px;
+    border:34px solid rgba(232,190,91,.18);border-radius:50%;pointer-events:none;}
+  .sales-banner__top{display:flex;justify-content:space-between;align-items:center;gap:12px;}
+  .sales-banner__eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:#F4D68C;}
+  .sales-banner__price{display:inline-flex;align-items:center;justify-content:center;min-width:76px;padding:7px 15px;
+    border:1px solid #F1CA70;border-radius:999px;background:rgba(255,255,255,.1);color:#FFE2A0;font-size:1.1rem;font-weight:800;}
+  .sales-banner h2{margin:18px 0 8px;font-family:var(--serif);font-size:clamp(1.55rem,5vw,2.2rem);line-height:1.3;color:#fff;font-weight:800;}
+  .sales-banner__lead{margin:0;color:#E0EAFB;font-size:.93rem;line-height:1.7;max-width:680px;}
+  .sales-banner__stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:22px 0 20px;
+    border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(5,24,57,.2);}
+  .sales-banner__stats>div{display:flex;flex-direction:column;gap:5px;padding:13px 10px;text-align:center;min-width:0;}
+  .sales-banner__stats>div+div{border-left:1px solid rgba(255,255,255,.2);}
+  .sales-banner__stats strong{font-family:var(--serif);font-size:clamp(1.15rem,4vw,1.65rem);line-height:1.15;color:#FFE09A;white-space:nowrap;}
+  .sales-banner__stats span{font-size:.72rem;color:#E0EAFB;}
+  .sales-banner__actions{display:flex;gap:10px;flex-wrap:wrap;}
+  .sales-btn{min-height:46px;padding:11px 18px;border-radius:10px;font-family:inherit;font-size:.9rem;font-weight:800;cursor:pointer;}
+  .sales-btn--primary{background:#F1C66B;border:1px solid #F1C66B;color:#15213A;}
+  .sales-btn--primary:hover{background:#FFE09A;}
+  .sales-btn--secondary{background:transparent;border:1px solid rgba(255,255,255,.72);color:#fff;}
+  .sales-btn--secondary:hover{background:rgba(255,255,255,.12);}
+  .sales-banner__note{margin:16px 0 0;color:#D4E1F7;font-size:.76rem;line-height:1.5;}
+  @media(max-width:760px){
+    .sales-banner{margin:18px 0 22px;padding:24px 18px 20px;border-radius:20px;}
+    .sales-banner h2{font-size:1.65rem;}
+    .sales-banner__stats>div{padding:12px 5px;}
+    .sales-banner__stats span{font-size:.67rem;}
+    .sales-banner__actions{display:grid;grid-template-columns:1fr 1fr;}
+    .sales-btn{padding:10px 8px;font-size:.82rem;}
   }
-  html{scroll-behavior:smooth;scroll-padding-top:86px;}
-  body{background:#F4F7FC;color:#17243A;font-family:var(--sans);}
-  .ticker{display:none!important;}
-  .ve-practice-header{position:sticky;top:0;z-index:500;background:rgba(255,255,255,.97);border-bottom:1px solid #DCE4F0;box-shadow:0 4px 18px rgba(11,31,68,.06);backdrop-filter:blur(12px);}
-  .ve-practice-header__inner{max-width:1160px;min-height:76px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:28px;}
-  .ve-brand{display:flex;align-items:center;gap:10px;min-width:180px;color:#0B1F44;text-decoration:none;}
-  .ve-brand img{width:44px;height:44px;object-fit:contain;border-radius:10px;background:#fff;}
-  .ve-brand span{display:flex;flex-direction:column;line-height:1.2;}
-  .ve-brand strong{font-size:1.08rem;font-weight:800;letter-spacing:-.03em;}
-  .ve-brand small{font-size:.7rem;color:#64748B;font-weight:600;letter-spacing:.02em;}
-  .ve-practice-nav{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;}
-  .ve-practice-nav a{color:#52627A;text-decoration:none;font-size:.84rem;font-weight:650;padding:10px 12px;border-radius:9px;transition:background .18s,color .18s;white-space:nowrap;}
-  .ve-practice-nav a:hover,.ve-practice-nav a.is-active{background:#EAF1FB;color:#123A73;}
-  .ve-header-cta{display:inline-flex;align-items:center;gap:9px;padding:11px 17px;border-radius:10px;background:#1D4E9E;color:#fff;text-decoration:none;font-size:.82rem;font-weight:750;white-space:nowrap;box-shadow:0 5px 14px rgba(29,78,158,.18);}
-  .ve-header-cta:hover{background:#123A73;}
-  .wrap{max-width:1160px;padding:0 24px 76px;}
-  .user-bar{min-height:48px;padding:9px 0;justify-content:flex-end;gap:14px;color:#64748B;font-size:.78rem;}
-  .user-bar button{color:#1D4E9E;font-weight:650;text-decoration:none;padding:7px 10px;border:1px solid #DCE4F0;border-radius:8px;}
-  .hero{margin:0 -24px 24px;padding:42px 42px 40px;border:0;border-radius:0 0 22px 22px;overflow:hidden;
-    background:linear-gradient(115deg,#0B1F44 0%,#123A73 62%,#1D4E9E 100%);color:#fff;
-    box-shadow:0 16px 34px rgba(11,31,68,.14);grid-template-columns:minmax(0,1fr) 190px;gap:16px 34px;}
-  .hero::before{display:none;}
-  .hero::after{content:'';position:absolute;width:340px;height:340px;right:-100px;bottom:-220px;border:42px solid rgba(255,255,255,.07);border-radius:50%;pointer-events:none;}
-  .hero > img{width:150px;height:150px;object-fit:contain;border:1px solid rgba(255,255,255,.35);border-radius:22px;padding:12px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.14);}
-  .hero h1{font-family:var(--sans);font-size:clamp(2.1rem,5vw,3.45rem);font-weight:800;line-height:1.16;letter-spacing:-.045em;color:#fff;}
-  .hero .tagline{color:#EAF1FB;font-size:1.12rem;font-weight:600;}
-  .hero .sub-pill{border:1px solid rgba(232,190,104,.65);border-radius:999px;background:rgba(214,168,74,.16);color:#FFE4A6;padding:8px 14px;font-size:.8rem;font-weight:650;}
-  .hero #streak-badge{position:relative;z-index:1;}
-  .banner-wrap{margin:24px 0 16px;border-radius:18px;overflow:hidden;box-shadow:0 12px 28px rgba(11,31,68,.12);}
-  .banner{border-radius:18px;padding:30px 30px 62px;min-height:220px;background:linear-gradient(115deg,#123A73,#1D4E9E);}
-  .banner.b2{background:linear-gradient(115deg,#123A73,#285A9D);}.banner.b3{background:linear-gradient(115deg,#0B1F44,#24436F);}.banner.b4{background:linear-gradient(115deg,#123A73,#0F6680);}
-  .banner .kicker{color:#F2CB7B;font-size:.78rem;font-weight:750;letter-spacing:.04em;}
-  .banner h2{font-family:var(--sans);font-size:clamp(1.35rem,3.5vw,2rem);font-weight:800;line-height:1.45;max-width:760px;}
-  .banner p{color:#E0EAF8;max-width:720px;line-height:1.75;}
-  .banner .cta{display:inline-flex;align-items:center;justify-content:center;width:max-content;margin-top:4px;background:#E5B85D;color:#14233B;border-radius:10px;padding:11px 18px;font-weight:800;text-decoration:none;}
-  .banner-progress{background:rgba(255,255,255,.2);}.banner-progress span{background:#E5B85D;}
-  .banner-dots button{border-radius:50%;}
-  .notice{border:1px solid #D9E5F5;border-left:4px solid #D6A84A;border-radius:12px;background:#fff;color:#334155;padding:13px 16px;margin:18px 0;box-shadow:0 4px 14px rgba(11,31,68,.04);}
-  .notice b{color:#123A73;}.notice a{color:#1D4E9E;border-color:#1D4E9E;}
-  .ca{margin:34px 0 20px;padding:24px;background:#fff;border:1px solid #E1E8F2;border-radius:18px;box-shadow:0 8px 24px rgba(11,31,68,.045);}
-  .ca-head{border-bottom:1px solid #DCE4F0;}.ca-kicker{color:#1D4E9E;}.ca-head h2{font-family:var(--sans);color:#0B1F44;font-weight:800;}
-  .ca-all{color:#1D4E9E;}.ca-grid{gap:14px;}.ca-card{border:1px solid #E1E8F2;border-top:3px solid #1D4E9E;border-radius:13px;padding:17px;box-shadow:0 4px 12px rgba(11,31,68,.035);}
-  .ca-card:hover{border-top-color:#D6A84A;box-shadow:0 12px 24px rgba(11,31,68,.09);}.ca-tag{background:#EAF1FB;color:#1D4E9E;border-radius:5px;}
-  #my-performance-tab-btn,#my-bookmarks-tab-btn,#install-app-btn{border-radius:10px!important;padding:10px 14px!important;}
-  #home-screen{margin-top:26px;}
-  #subj-loading{color:#64748B;padding:22px;text-align:center;}
-  .subj-grid{gap:14px;border:0;grid-template-columns:repeat(2,minmax(0,1fr));}
-  .subj-card{border:1px solid #E1E8F2;border-radius:15px;padding:20px 18px;background:#fff;box-shadow:0 5px 16px rgba(11,31,68,.045);min-height:142px;}
-  .subj-card::before{width:4px;border-radius:15px 0 0 15px;}
-  .subj-card:hover{background:#F2F6FC;border-color:#B9CDE8;transform:translateY(-2px);box-shadow:0 12px 24px rgba(11,31,68,.09);}
-  .subj-card:hover .name,.subj-card:hover .count{color:#0B1F44;}
-  .subj-card .name{font-family:var(--sans);font-size:1rem;font-weight:750;color:#17243A;line-height:1.5;}
-  .subj-card .count{border:0;border-radius:999px;background:#EEF3FA;color:#52627A;padding:4px 10px;font-weight:650;}
-  .mix-card{border-radius:15px;border:0;border-bottom:4px solid #E5B85D;box-shadow:0 10px 24px rgba(11,31,68,.12);}
-  .card{border:1px solid #E1E8F2;border-radius:15px;background:#fff;box-shadow:0 5px 16px rgba(11,31,68,.045);}
-  .btn,.trust-cta-btn{border-radius:10px;background:#1D4E9E;border-color:#1D4E9E;}
-  .btn:hover,.trust-cta-btn:hover{background:#123A73;border-color:#123A73;}
-  .btn.secondary{background:#fff;color:#1D4E9E;border-color:#B8CBE4;}.btn.secondary:hover{background:#EAF1FB;color:#123A73;}
-  .chip-row{border:1px solid #DCE4F0;border-radius:10px;overflow:hidden;}.chip{background:#fff;color:#334155;}.chip.active{background:#123A73;}
-  .trust-strip{margin:24px 0 0;border:1px solid #E1E8F2;border-radius:18px;background:#fff;overflow:hidden;box-shadow:0 8px 24px rgba(11,31,68,.045);}
-  .trust-item{border-color:#E8EEF6;}.trust-num{font-family:var(--sans);color:#123A73;font-weight:800;}.trust-cta-title{font-family:var(--sans);color:#0B1F44;font-weight:800;border-color:#E1E8F2;}
-  .trust-cta-btn{font-family:var(--sans);}.trust-note{color:#64748B;}
-  .section-title{font-family:var(--sans);color:#123A73;font-weight:800;}.section-title::before{color:#C28B2D;}
-  .q-text{font-family:var(--sans);color:#17243A;}.opt{border:1px solid #DCE4F0;border-radius:11px;background:#fff;}.opt:hover,.opt.selected{border-color:#1D4E9E;background:#F2F6FC;}
-  .explain-box{border-radius:10px;}.quiz-top{border-color:#DCE4F0;}.progress-bar{border-radius:99px;overflow:hidden;background:#E8EEF8;}.progress-fill{background:#1D4E9E;}
-  .login-card{border:1px solid #DCE4F0;border-radius:18px;box-shadow:0 24px 70px rgba(11,31,68,.2);}.login-field input,.field input,.field textarea,.report-modal textarea{border-radius:9px;border-color:#DCE4F0;}
-  .trust-strip .trust-grid{border-bottom:1px solid #E8EEF6;}
+
   @media(max-width:760px){
     .ve-practice-header__inner{min-height:64px;padding:8px 14px;gap:10px;flex-wrap:wrap;}
     .ve-brand{min-width:0;flex:1;}.ve-brand img{width:38px;height:38px;}.ve-brand strong{font-size:1rem;}
@@ -448,12 +355,12 @@
       <span><strong>Vetrivel</strong><small>TNPSC Practice</small></span>
     </a>
     <nav class="ve-practice-nav" aria-label="Main navigation">
-      <a href="/">Home</a><a href="/exams/">Exams</a><a class="is-active" href="/practice/tnpsc/" aria-current="page">Practice</a><a href="/mock/">Mock Tests</a><a href="/current-affairs/">Current Affairs</a>
+      <a href="/">Home</a><a href="/exams/">Exams</a><a class="is-active" href="/practice/tnpsc/" aria-current="page">Practice</a><a href="/mock/">Mock Tests</a>
     </nav>
     <a class="ve-header-cta" href="#home-screen">Start Practice <span aria-hidden="true">→</span></a>
   </div>
 </header>
-<div class="ticker" aria-hidden="true"><div class="ticker-track"><span>TNPSC Group 4 · Tamil &amp; English</span><span>அரசியலமைப்பு · Polity</span><span>இலவச Mock Tests</span><span>Unit-wise Practice</span><span>தமிழ் இலக்கணம்</span><span>வரலாறு · Geography</span><span>TNPSC Group 4 · Tamil &amp; English</span><span>அரசியலமைப்பு · Polity</span><span>இலவச Mock Tests</span><span>Unit-wise Practice</span><span>தமிழ் இலக்கணம்</span><span>வரலாறு · Geography</span></div></div>
+<div class="ticker" aria-hidden="true"><div class="ticker-track"><span>TNPSC Group 4 · Tamil &amp; English</span><span>அரசியலமைப்பு · Polity</span><span>தமிழ் Unit-wise Series</span><span>Unit-wise Practice</span><span>தமிழ் இலக்கணம்</span><span>வரலாறு · Geography</span><span>TNPSC Group 4 · Tamil &amp; English</span><span>அரசியலமைப்பு · Polity</span><span>இலவச Mock Tests</span><span>Unit-wise Practice</span><span>தமிழ் இலக்கணம்</span><span>வரலாறு · Geography</span></div></div>
 
 
 <!-- ===== LOGIN / SIGNUP SCREEN ===== -->
@@ -517,73 +424,24 @@
   </div>
 
   <!-- Motivating banners -->
-  <div class="banner-wrap" aria-label="ஊக்கம் தரும் செய்திகள்">
-    <div class="banner-slides" id="banner-slides">
-      <div class="banner b1 active">
-        <span class="kicker">இன்றைய உத்வேகம்</span>
-        <h2>தினமும் ஒரு கேள்வி — அரசுப் பணியை நோக்கிய முதல் படி</h2>
-        <p>Daily practice beats last-minute cramming. வெறும் 20 நிமிடம் போதும்.</p>
-        <a class="cta" href="#home-screen">இன்று Quiz தொடங்கு</a>
-      </div>
-      <div class="banner b2">
-        <span class="kicker">Never give up</span>
-        <h2>தோல்வி ஒரு முடிவல்ல, அது ஒரு பாடம். மீண்டும் முயற்சி செய்!</h2>
-        <p>Every wrong answer is a lesson. தவறுகளை review செய்தால் அடுத்த தேர்வில் அதே தவறு வராது.</p>
-        <a class="cta" href="#home-screen">தவறுகளை review பார்</a>
-      </div>
-      <div class="banner b3">
-        <span class="kicker">Consistency</span>
-        <h2>நேற்றைய பயிற்சி, நாளைய வெற்றி</h2>
-        <p>உங்கள் streak தான் உங்கள் பலம். ஒவ்வொரு நாளும் தொடருங்கள்.</p>
-        <a class="cta" href="#home-screen">Streak தொடரு</a>
-      </div>
-      <div class="banner b4">
-        <span class="kicker">நடப்பு நிகழ்வுகள்</span>
-        <h2>தினம் ஒரு நடப்பு — போட்டித் தேர்வில் முன்னிலை பெற ரகசியம்</h2>
-        <p>Current affairs தினமும் படித்தால், எந்தத் தேர்விலும் கேள்வியை எளிதில் புரிந்துகொள்வீர்கள்.</p>
-        <a class="cta" href="#current-affairs">நடப்பு நிகழ்வுகள் பார்</a>
-      </div>
-      <div class="banner-progress" id="banner-progress"></div>
-      <div class="banner-dots" id="banner-dots"></div>
+  <!-- Tamil Unit-wise Series launch advertisement -->
+  <section class="sales-banner" aria-labelledby="sales-banner-title">
+    <div class="sales-banner__top">
+      <span class="sales-banner__eyebrow">VETRIVEL TNPSC · GROUP 4</span>
+      <span class="sales-banner__price">₹199</span>
     </div>
-  </div>
-
-  <div class="notice">
-    <b>அறிவிப்பு</b>
-    <span>புதிய நடப்பு நிகழ்வுகள் (Current Affairs) இப்போது கிடைக்கின்றன.</span>
-    <a href="#current-affairs">பார்க்க →</a>
-  </div>
-
-  <!-- Current affairs (separate section) -->
-  <section class="ca reveal" id="current-affairs">
-    <div class="ca-head">
-      <div>
-        <span class="ca-kicker">Daily updates</span>
-        <h2>நடப்பு நிகழ்வுகள் · Current Affairs</h2>
-      </div>
-      <a class="ca-all" href="#current-affairs">எல்லாம் பார் →</a>
+    <h2 id="sales-banner-title">தமிழ் Unit-wise Test Series</h2>
+    <p class="sales-banner__lead">Group 4 தேர்வுக்கான 50 அலகுகள் · திட்டமிட்ட பயிற்சி · தேர்வு முறையிலான வினாக்கள்</p>
+    <div class="sales-banner__stats" aria-label="Series details">
+      <div><strong id="trust-q-count">8,700+</strong><span>வினாக்கள்</span></div>
+      <div><strong id="trust-unit-count">50</strong><span>Units</span></div>
+      <div><strong>₹199</strong><span>ஒருமுறை கட்டணம்</span></div>
     </div>
-    <div class="ca-grid">
-      <a class="ca-card" href="#current-affairs">
-        <div class="ca-meta"><span class="ca-tag">Polity</span><time>28 Nov 2026</time></div>
-        <h3>திருப்பரங்குன்றம் தீபத்தூண் விவகாரம்</h3>
-        <p>உச்சநீதிமன்ற இடைக்கால உத்தரவு மற்றும் 24, 28 நவம்பர் நிகழ்வுகள்.</p>
-        <span class="ca-read">படிக்க →</span>
-      </a>
-      <a class="ca-card" href="#current-affairs">
-        <div class="ca-meta"><span class="ca-tag">Polity</span><time>27 Nov 2026</time></div>
-        <h3>உச்சநீதிமன்ற உத்தரவு: முக்கிய நடவடிக்கைகள்</h3>
-        <p>காவல் பாதுகாப்பு, அறங்காவலர் குழு, 50 மீட்டர் வழிகாட்டல்.</p>
-        <span class="ca-read">படிக்க →</span>
-      </a>
-      <a class="ca-card" href="#current-affairs">
-        <div class="ca-meta"><span class="ca-tag">Constitution</span><time>27 Nov 2026</time></div>
-        <h3>இந்த வழக்குடன் தொடர்புடைய அரசியலமைப்புப் பிரிவுகள்</h3>
-        <p>பிரிவு 144, 129, 25, 26 — தேர்வுக்கான முக்கியக் குறிப்புகள்.</p>
-        <span class="ca-read">படிக்க →</span>
-      </a>
+    <div class="sales-banner__actions">
+      <button type="button" class="sales-btn sales-btn--primary" id="sales-start-quiz-btn">Start Quiz</button>
+      <button type="button" class="sales-btn sales-btn--secondary" id="sales-free-test-btn">1 Free Test · PYQ</button>
     </div>
-    <div class="ca-foot">குறிப்பு: புதிய நடப்பு நிகழ்வுகள் தினமும் சேர்க்கப்படும்.</div>
+    <p class="sales-banner__note">இலவச PYQ பயிற்சியும் கிடைக்கும் · வேலுடன் வெற்றியை நோக்கி.</p>
   </section>
 
   <div style="text-align:center;margin-bottom:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
@@ -630,36 +488,6 @@
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- Trust strip — own brand + live counts -->
-    <div class="trust-strip reveal" id="trust-strip" reveal">
-      <div class="trust-grid">
-        <div class="trust-item">
-          <div class="trust-icon">📘</div>
-          <div class="trust-num" id="trust-q-count">—</div>
-          <div class="trust-label">வினாக்கள்</div>
-        </div>
-        <div class="trust-item">
-          <div class="trust-icon">🎯</div>
-          <div class="trust-num" id="trust-unit-count">—</div>
-          <div class="trust-label">Series units</div>
-        </div>
-        <div class="trust-item">
-          <div class="trust-icon">📚</div>
-          <div class="trust-num">6–10</div>
-          <div class="trust-label">Tamil classes</div>
-        </div>
-        <div class="trust-item">
-          <div class="trust-icon">🏆</div>
-          <div class="trust-num">G4</div>
-          <div class="trust-label">Group 4 focus</div>
-        </div>
-      </div>
-      <div class="trust-cta-title">உங்கள் TNPSC பயிற்சியை<br>தொடங்க தயாரா?</div>
-      <div class="trust-cta-sub">Unit-wise practice · Timer · Bookmarks — login பண்ணி தொடங்குங்கள்</div>
-      <button type="button" class="trust-cta-btn" id="trust-cta-btn">இப்போதே பயிற்சி செய்யுங்கள்</button>
-      <div class="trust-note">Vetrivel TNPSC · aspirants-க்கான free practice</div>
     </div>
 
     <div class="card reveal" id="about-card" style="margin-top:18px;">
@@ -1614,14 +1442,23 @@ async function updateTrustStrip(){
   if(uEl) uEl.textContent = units > 0 ? String(units) : '—';
 }
 
-document.getElementById('trust-cta-btn')?.addEventListener('click', () => {
+document.getElementById('sales-start-quiz-btn')?.addEventListener('click', async () => {
   if(!auth.currentUser){
     showLoginOverlay();
     return;
   }
-  const grid = document.getElementById('subj-grid');
-  if(grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  toast('கீழே subject / series choose பண்ணுங்க', 'success');
+  const card = document.getElementById('group4-series-card');
+  card?.scrollIntoView({ behavior:'smooth', block:'center' });
+  await updateGroup4SeriesCard();
+  const enterButton = document.getElementById('enter-group4-series-btn');
+  const unlockButton = document.getElementById('unlock-group4-series-btn');
+  if(enterButton) enterButton.click();
+  else if(unlockButton) unlockButton.click();
+  else showGroup4PaywallModal();
+});
+
+document.getElementById('sales-free-test-btn')?.addEventListener('click', () => {
+  openSubject('pyq');
 });
 
 async function loadSeriesIndex(){
