@@ -12,7 +12,7 @@
 | `/practice/` | `practice/index.html` | Practice hub |
 | `/practice/tnpsc/` | `practice/tnpsc/index.html` | **Existing quiz**, moved (path edits only). Keeps its own header for now. |
 | `/practice/ssc/` `/practice/rrb/` | `practice/*/index.html` | Separate SSC and RRB quiz pages. Empty state until questions are added. |
-| `/mock/` + `/mock/tnpsc|ssc|rrb/` | `mock/**` | Mock test pages. "Coming soon." |
+| `/mock/` + `/mock/tnpsc/` | `mock/**` | TNPSC mock test pages. "Coming soon." |
 | `/current-affairs/` | `current-affairs/index.html` | Current affairs (3 items from your existing content) |
 | `/about/` | `about/index.html` | About (**draft text**, marked for review) |
 | `/privacy/` `/terms/` | `privacy/`, `terms/` | Legal pages rendered from the drafts (**marked for review**) |

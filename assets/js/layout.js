@@ -1,4 +1,4 @@
-/* Vetrivel Exams — shared layout (Phase 3, step 1)
+/* Vetrivel TNPSC — shared layout (Phase 3, step 1)
    Injects header, mobile bottom bar and footer into any page that has:
      <div id="ve-header"></div>  <div id="ve-footer"></div>  (bottom bar is added automatically)
    No Firebase here. Auth state is wired in step 2 via window.VE.setAccount(). */
@@ -19,7 +19,7 @@
     { href: '/auth/login/', label: 'Account', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' }
   ];
   var FOOTER_LINKS = {
-    'Exams': [['TNPSC', '/exams/tnpsc/'], ['SSC', '/exams/ssc/'], ['RRB', '/exams/rrb/']],
+    'Exams': [['TNPSC', '/exams/tnpsc/']],
     'Learn': [['Practice', '/practice/'], ['Mock Tests', '/mock/'], ['Current Affairs', '/current-affairs/'], ['About Us', '/about/']]
   };
 
@@ -110,7 +110,7 @@
       '<div class="ve-container">' +
         '<div class="ve-footer__grid">' +
           '<div><h2>Vetrivel Exams</h2><p class="ve-footer__tagline">வேலுடன் வெற்றியை நோக்கி</p>' +
-            '<p>Your preparation platform for TNPSC, SSC and RRB competitive examinations.</p></div>' +
+            '<p>A focused preparation platform for TNPSC aspirants.</p></div>' +
           '<div><h2>Exams</h2><ul id="ve-f-exams"></ul></div>' +
           '<div><h2>Learn</h2><ul id="ve-f-learn"></ul></div>' +
           '<div><h2>Contact</h2><ul>' +
