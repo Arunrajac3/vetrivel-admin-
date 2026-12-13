@@ -1080,7 +1080,7 @@ select option{background:#fff;color:#263f5b;}
     <div class="tab-content" id="tab-batches" style="display:none;">
       <div class="card">
         <h3>👥 Batches & Paid Users — Group 4 Test Series</h3>
-        <div class="helptext">ஒரு batch-ல maximum <strong>25 members</strong>. User-ஐ email வச்சு add பண்ணுங்க. Batch membership மூலம் Group 4 Series மட்டும் unlock ஆகும். TNPSC Paid access தனியாக Grant / Revoke செய்யலாம்.</div>
+        <div class="helptext">ஒரு batch-ல maximum <strong>25 members</strong>. User-ஐ email வச்சு add பண்ணுங்க. Batch membership மூலம் ₹199 Tamil Unit-wise Series (50 units) unlock ஆகும். PYQ tests எல்லா login users-க்கும் free.</div>
       </div>
 
       <!-- Create Batch -->
@@ -1701,7 +1701,6 @@ document.getElementById('export-split-btn')?.addEventListener('click', async () 
   try {
     const snap = await db.collection(QUESTIONS_COLLECTION).where('active', '==', true).get();
     const free = [];
-    const paid = [];
     const seriesByClass = {};
 
     const gsByClass = {};
@@ -1725,8 +1724,6 @@ document.getElementById('export-split-btn')?.addEventListener('click', async () 
         gsByClass[k].push(q);
       } else if(isPYQExportQuestion(q)){
         free.push(q);
-      } else {
-        paid.push(q);
       }
     });
 
@@ -1754,10 +1751,8 @@ document.getElementById('export-split-btn')?.addEventListener('click', async () 
       units
     };
 
-    // Free users receive PYQ only. Regular TNPSC questions are a separate paid pool.
+    // Export the free PYQ question pool only.
     downloadJsonFile('questions-free.json', free);
-    await sleep(400);
-    downloadJsonFile('questions-paid.json', paid);
     await sleep(400);
 
     // Download series index
@@ -1854,7 +1849,7 @@ document.getElementById('export-free-only-btn')?.addEventListener('click', async
     });
     downloadJsonFile('questions-free.json', free);
     resultEl.style.color = 'var(--green)';
-    resultEl.textContent = `✅ questions-free.json (PYQ only) → ${free.length} Q\n\ndata/ folder-ல replace பண்ணுங்க. Paid regular questions மாற்றினால் Full Export செய்து questions-paid.json-யும் replace செய்யவும்.`;
+    resultEl.textContent = `✅ questions-free.json (PYQ only) → ${free.length} Q\n\ndata/ folder-ல replace பண்ணுங்க. Tamil Series unit files-ஐ Full Export மூலம் update செய்யவும்.`;
     toast(`✅ Free ${free.length} exported`, 'success');
   }catch(e){
     resultEl.style.color = 'var(--red)';
@@ -2384,7 +2379,7 @@ async function loadBatches(){
     // delete batch
     listEl.querySelectorAll('.batch-delete-btn').forEach(btn => {
       btn.addEventListener('click', async () => {
-        if(!confirm(`Delete batch "${btn.dataset.name}"? Members will lose access from this batch unless they have another batch or TNPSC Paid access.`)) return;
+        if(!confirm(`Delete batch "${btn.dataset.name}"? Members will lose access from this batch unless they have another Tamil Series batch membership.`)) return;
         try{
           const batchId = btn.dataset.id;
           const batchRef = db.collection(BATCHES_COLLECTION).doc(batchId);
@@ -2392,7 +2387,7 @@ async function loadBatches(){
           if(!batchDoc.exists) throw new Error('Batch not found');
 
           // Revoke this batch's entitlement for each member, while preserving
-          // access from any other batch or standalone TNPSC Paid entitlement.
+          // access from any other Tamil Series batch membership.
           const memberEmails = batchDoc.data().memberEmails || [];
           for(const email of memberEmails){
             await removeMemberFromBatch(batchId, email);
@@ -2547,7 +2542,6 @@ async function removeMemberFromBatch(batchId, email){
       : remainingBatches.docs[0];
 
     // Keep Group 4 access while another batch membership exists.
-    // Do not change isPremium: standalone paid access is independent.
     await db.collection(USERS_COLLECTION).doc(user.uid).set({
       hasGroup4Series: !remainingBatches.empty,
       batchId: remainingBatch ? remainingBatch.id : null,
@@ -2632,13 +2626,13 @@ async function loadAllUsers(){
     });
     // Sort: paid first, then email
     allUsersCache.sort((a, b) => {
-      const ap = (a.hasGroup4Series || a.isPremium) ? 1 : 0;
-      const bp = (b.hasGroup4Series || b.isPremium) ? 1 : 0;
+      const ap = a.hasGroup4Series ? 1 : 0;
+      const bp = b.hasGroup4Series ? 1 : 0;
       if(bp !== ap) return bp - ap;
       return (a.email || '').localeCompare(b.email || '');
     });
 
-    const paidCount = allUsersCache.filter(u => u.hasGroup4Series || u.isPremium).length;
+    const paidCount = allUsersCache.filter(u => u.hasGroup4Series).length;
     const total = allUsersCache.length;
     const freeCount = total - paidCount;
     const badge = document.getElementById('all-users-count-badge');
@@ -2679,7 +2673,6 @@ function renderAllUsersList(){
   emptyEl.style.display = 'none';
 
   users.forEach(u => {
-    const hasStandalonePaid = !!u.isPremium;
     const hasGroup4Series = !!u.hasGroup4Series;
     const div = document.createElement('div');
     div.style.cssText = 'background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;';
@@ -2690,66 +2683,17 @@ function renderAllUsersList(){
           <div class="helptext">${(u.email || u.uid || '').replace(/</g,'&lt;')}</div>
           <div style="margin-top:6px;font-size:.78rem;">
             Access:
-            <strong style="color:${hasStandalonePaid ? 'var(--green)' : 'var(--muted)'}">${hasStandalonePaid ? 'TNPSC PAID ✅' : 'TNPSC FREE'}</strong>
-            · <strong style="color:${hasGroup4Series ? 'var(--green)' : 'var(--muted)'}">${hasGroup4Series ? 'GROUP 4 SERIES ✅' : 'NO GROUP 4 SERIES'}</strong>
+<strong style="color:${hasGroup4Series ? 'var(--green)' : 'var(--muted)'}">${hasGroup4Series ? 'GROUP 4 SERIES ✅' : 'NO GROUP 4 SERIES'}</strong>
             · Batch: <strong>${(u.batchName || u.batchId || '—').toString().replace(/</g,'&lt;')}</strong>
           </div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${hasStandalonePaid
-            ? `<button class="btn danger user-revoke-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">Revoke TNPSC Paid</button>`
-            : `<button class="btn green user-grant-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">Grant TNPSC Paid</button>`
-          }
           <button class="btn secondary user-perf-btn" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">📊 Results</button>
           <button class="btn danger user-delete-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">🗑️ Delete</button>
         </div>
       </div>
     `;
     listEl.appendChild(div);
-  });
-
-  listEl.querySelectorAll('.user-grant-btn').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      if(!confirm(`Grant Paid access to ${btn.dataset.email}?`)) return;
-      try{
-        // Standalone Paid grant is separate from Group 4 batch membership.
-        await db.collection(USERS_COLLECTION).doc(btn.dataset.uid).set({
-          isPremium: true,
-          premiumGrantedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-        toast('Paid access granted', 'success');
-        loadAllUsers();
-        loadStats();
-      }catch(e){ toast('Error: ' + e.message, 'error'); }
-    });
-  });
-
-  listEl.querySelectorAll('.user-revoke-btn').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      if(!confirm(`Revoke Paid access for ${btn.dataset.email}?`)) return;
-      try{
-        // Revoke standalone Paid access, but retain Group 4 access if
-        // the user is still listed in any active batch.
-        const user = allUsersCache.find(u => u.uid === btn.dataset.uid);
-        const email = (user?.email || btn.dataset.email || '').trim().toLowerCase();
-        const memberships = email
-          ? await db.collection(BATCHES_COLLECTION)
-              .where('memberEmails', 'array-contains', email)
-              .get()
-          : { empty: true, docs: [] };
-        const remainingBatch = memberships.empty ? null : memberships.docs[0];
-
-        await db.collection(USERS_COLLECTION).doc(btn.dataset.uid).set({
-          isPremium: false,
-          hasGroup4Series: !memberships.empty,
-          batchId: remainingBatch ? remainingBatch.id : null,
-          batchName: remainingBatch ? (remainingBatch.data().name || '') : null
-        }, { merge: true });
-        toast('Paid access revoked', 'success');
-        loadAllUsers();
-        loadBatches();
-      }catch(e){ toast('Error: ' + e.message, 'error'); }
-    });
   });
 
   listEl.querySelectorAll('.user-perf-btn').forEach(btn => {
