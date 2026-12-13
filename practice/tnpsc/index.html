@@ -1425,15 +1425,35 @@ function toast(msg){
 // SCREEN MANAGEMENT
 // ============================================================
 function showScreen(name){
-  document.getElementById('home-screen').style.display = name==='home' ? 'block' : 'none';
-  document.getElementById('class-screen').style.display = name==='class' ? 'block' : 'none';
-  document.getElementById('mix-setup-screen').style.display = name==='mixsetup' ? 'block' : 'none';
-  document.getElementById('quiz-screen').style.display = name==='quiz' ? 'block' : 'none';
-  document.getElementById('result-screen').style.display = name==='result' ? 'block' : 'none';
-  document.getElementById('performance-screen').style.display = name==='performance' ? 'block' : 'none';
-  document.getElementById('review-screen').style.display = name==='review' ? 'block' : 'none';
-  document.getElementById('bookmarks-screen').style.display = name==='bookmarks' ? 'block' : 'none';
-  window.scrollTo(0,0);
+  const screenIds = {
+    home: 'home-screen',
+    class: 'class-screen',
+    mixsetup: 'mix-setup-screen',
+    quiz: 'quiz-screen',
+    result: 'result-screen',
+    performance: 'performance-screen',
+    review: 'review-screen',
+    bookmarks: 'bookmarks-screen'
+  };
+
+  Object.entries(screenIds).forEach(([screenName, screenId]) => {
+    const screen = document.getElementById(screenId);
+    if(screen) screen.style.display = screenName === name ? 'block' : 'none';
+  });
+
+  // Keep navigation within the quiz experience instead of jumping to the
+  // document's very top. The small offset leaves room for the site header.
+  const activeScreen = document.getElementById(screenIds[name]);
+  if(name === 'home'){
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  if(activeScreen){
+    requestAnimationFrame(() => {
+      const top = activeScreen.getBoundingClientRect().top + window.scrollY - 88;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    });
+  }
 }
 
 // ============================================================
