@@ -1756,11 +1756,11 @@ function showGroup4PaywallModal(){
   overlay.innerHTML = `
     <div class="report-modal" style="text-align:center;max-width:400px;">
       <div style="font-size:2.4rem;">🎯</div>
-      <h3 style="margin-bottom:8px;">Free test முடிஞ்சுவிட்டது!</h3>
+      <h3 style="margin-bottom:8px;">Tamil Unit-wise Series — ₹199</h3>
       <div class="helptext" style="margin-bottom:14px;text-align:left;line-height:1.55;">
-        நீங்கள் <strong>1 Tamil unit series test</strong> free-ஆ attend பண்ணிவிட்டீர்கள்.<br><br>
-        <strong>Full Series unlock — ₹${G4_PRICE}</strong><br>
-        எல்லா unit tests · Timer · Analysis
+        <strong>50 Tamil unit-wise tests unlock — ₹${G4_PRICE}</strong><br>
+        All Tamil units · Unlimited attempts · Timer · Analysis<br><br>
+        PYQ tests எல்லா login users-க்கும் free.
       </div>
       <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:left;margin-bottom:14px;font-size:.88rem;">
         <div style="margin-bottom:8px;"><strong>1. UPI-ல pay பண்ணுங்க</strong></div>
@@ -1793,9 +1793,8 @@ function showGroup4PaywallModal(){
   overlay.addEventListener('click', e => { if(e.target === overlay) overlay.remove(); });
 }
 
-/** Returns true if user may start a series unit test. Consumes free trial on first use. */
+/** Tamil Series access is granted only through an active batch membership. */
 async function canStartGroup4SeriesTest(){
-  // Group 4 series access is granted by its batch membership or TNPSC Paid.
   return hasGroup4SeriesAccess();
 }
 
@@ -1803,13 +1802,6 @@ async function startGroup4Series(){
   if(!hasGroup4SeriesAccess()){
     if(!auth.currentUser) requireLogin('Tamil Unit-wise Series attempt செய்ய Login அவசியம்.');
     else toast('Tamil Series access இல்லை. ₹199 payment செய்து access பெறுங்கள்.');
-    showGroup4PaywallModal();
-    return;
-  }
-
-  const isPaid = true;
-
-  if(!isPaid && freeLeft <= 0){
     showGroup4PaywallModal();
     return;
   }
@@ -1835,7 +1827,7 @@ function openSeriesUnitList(units, seriesSubject){
   const applyTamilPaywall = !isGS && !isPaid;
   const subtitle = isGS
     ? '🔬 GS Unit-wise Series — Admin preview only'
-    : '📚 Tamil Unit-wise Series — எல்லா tests available';
+    : (isPaid ? '📚 Tamil Unit-wise Series — எல்லா tests available' : '📚 Tamil Unit-wise Series — ₹199 unlock');
 
   document.getElementById('class-subject-title').textContent = subtitle;
   const chipRow = document.getElementById('class-chip-row');
@@ -1846,9 +1838,9 @@ function openSeriesUnitList(units, seriesSubject){
     note.className = 'card';
     note.style.cssText = 'margin-bottom:12px;text-align:center;';
     note.innerHTML = `
-      <div style="font-weight:700;margin-bottom:6px;">🔒 Free test already used</div>
-      <div class="helptext">Next tests → ₹199 unlock (Admin enable பண்ணுவார்)</div>
-      <button type="button" class="btn" id="g4-list-paywall-btn" style="margin-top:10px;background:#4f46e5;">Unlock Full Series</button>`;
+      <div style="font-weight:700;margin-bottom:6px;">🔒 Tamil Series — ₹199</div>
+      <div class="helptext">Login செய்து payment details WhatsApp-ல் அனுப்புங்கள். Admin access enable செய்வார்.</div>
+      <button type="button" class="btn" id="g4-list-paywall-btn" style="margin-top:10px;background:#4f46e5;">Unlock Tamil Series</button>`;
     chipRow.appendChild(note);
     note.querySelector('#g4-list-paywall-btn')?.addEventListener('click', showGroup4PaywallModal);
   }
@@ -1856,7 +1848,7 @@ function openSeriesUnitList(units, seriesSubject){
   units.forEach(u => {
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 14px;margin-bottom:10px;';
-    const locked = applyTamilPaywall && freeLeft <= 0;
+    const locked = applyTamilPaywall;
     row.innerHTML = `
       <div style="flex:1;min-width:0;">
         <div style="font-weight:700;font-size:.92rem;line-height:1.35;">${(u.class||'').replace(/</g,'&lt;')}</div>
@@ -1866,13 +1858,11 @@ function openSeriesUnitList(units, seriesSubject){
     `;
     row.querySelector('.series-start-btn').addEventListener('click', async () => {
       const btn = row.querySelector('.series-start-btn');
+      if(locked){ showGroup4PaywallModal(); return; }
       btn.disabled = true;
       btn.textContent = 'Loading...';
       try{
-        if(!isGS){
-          const allowed = await canStartGroup4SeriesTest();
-          if(!allowed) return;
-        }
+        if(!isGS && !await canStartGroup4SeriesTest()) return;
 
         const fileName = (u.file || '').replace(/^data\//, '');
         const pool = await fetchJsonArray(DATA_DIR + fileName);
@@ -1993,8 +1983,9 @@ function startQuiz(subj, klass){
   const isFreePYQPool = pool.every(isPYQQuestion);
   const hasPoolAccess = subj === 'group4series' ? hasGroup4SeriesAccess() : hasFullAccess();
   if(!hasPoolAccess && !isFreePYQPool){
-    requireLogin('இந்த test Paid users மட்டும்.');
-    toast('இந்த test-க்கு Paid access தேவை.');
+    if(!auth.currentUser) requireLogin('Tamil Unit-wise Series attempt செய்ய Login அவசியம்.');
+    else toast('Tamil Series access இல்லை. ₹199 payment செய்து access பெறுங்கள்.');
+    if(subj === 'group4series') showGroup4PaywallModal();
     return;
   }
   if(isFreePYQPool && !requireLogin('PYQ test attempt செய்ய Login அவசியம்.')) return;
@@ -2020,8 +2011,8 @@ async function startQuizWithPool(orderedPool, titleText, subjForRetry, klassForR
   // All non-PYQ test types, including series and Random Mix, require paid access.
   const hasSeriesAccess = subjForRetry === 'group4series' ? hasGroup4SeriesAccess() : hasFullAccess();
   if(!hasSeriesAccess && !poolIsPYQ){
-    requireLogin('இந்த test Paid users மட்டும்.');
-    toast('இந்த test-க்கு Paid access தேவை.');
+    if(!auth.currentUser) requireLogin('Quiz attempt செய்ய Login அவசியம்.');
+    else toast('இந்த test-க்கு access இல்லை.');
     return;
   }
   // Every free PYQ attempt requires an authenticated account.
@@ -3279,7 +3270,6 @@ async function loadPremiumStatus(){
     const doc = await db.collection('users').doc(user.uid).get();
     const d = doc.exists ? doc.data() : {};
     currentUserHasGroup4Series = !!d.hasGroup4Series;
-    currentUserGroup4FreeUsed = d.group4SeriesFreeUsed || 0;
   }catch(e){
     currentUserHasGroup4Series = false;
   }
