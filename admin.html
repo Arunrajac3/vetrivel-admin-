@@ -2584,7 +2584,6 @@ document.getElementById('perf-lookup-btn')?.addEventListener('click', async () =
         <div><strong>${(user.name||email).replace(/</g,'&lt;')}</strong></div>
         <div class="helptext">UID: ${user.uid}</div>
         <div style="margin-top:8px;font-size:.85rem;">
-          TNPSC Paid: <strong style="color:${user.isPremium ? 'var(--green)' : 'var(--muted)'}">${user.isPremium ? 'YES ✅' : 'NO'}</strong><br>
           Group 4 Series: <strong style="color:${user.hasGroup4Series ? 'var(--green)' : 'var(--muted)'}">${user.hasGroup4Series ? 'YES ✅' : 'NO'}</strong><br>
           Batch: <strong>${user.batchName || user.batchId || '—'}</strong>
         </div>
