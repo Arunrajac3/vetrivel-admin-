@@ -1080,7 +1080,7 @@ select option{background:#fff;color:#263f5b;}
     <div class="tab-content" id="tab-batches" style="display:none;">
       <div class="card">
         <h3>👥 Batches & Paid Users — Group 4 Test Series</h3>
-        <div class="helptext">ஒரு batch-ல maximum <strong>25 members</strong>. User-ஐ email வச்சு add பண்ணுங்க. Auto-ஆ <code>hasGroup4Series: true</code> set ஆகும்.</div>
+        <div class="helptext">ஒரு batch-ல maximum <strong>25 members</strong>. User-ஐ email வச்சு add பண்ணுங்க. Batch membership மூலம் Group 4 Series மட்டும் unlock ஆகும். TNPSC Paid access தனியாக Grant / Revoke செய்யலாம்.</div>
       </div>
 
       <!-- Create Batch -->
@@ -1147,7 +1147,7 @@ select option{background:#fff;color:#263f5b;}
         <div class="helptext" style="margin-bottom:10px;">Quiz app-ல signup பண்ணிய எல்லா users (<code>users</code> collection). Paid unlock / revoke இங்கே பண்ணலாம்.</div>
         <div class="stat-grid" style="margin-bottom:14px;">
           <div class="stat"><div class="num" id="users-stat-total">–</div><div class="lbl">Total Users</div></div>
-          <div class="stat"><div class="num" id="users-stat-paid">–</div><div class="lbl">Paid</div></div>
+          <div class="stat"><div class="num" id="users-stat-paid">–</div><div class="lbl">Paid / Batch Access</div></div>
           <div class="stat"><div class="num" id="users-stat-free">–</div><div class="lbl">Free</div></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
@@ -2584,8 +2584,9 @@ document.getElementById('perf-lookup-btn')?.addEventListener('click', async () =
         <div><strong>${(user.name||email).replace(/</g,'&lt;')}</strong></div>
         <div class="helptext">UID: ${user.uid}</div>
         <div style="margin-top:8px;font-size:.85rem;">
-          Batch: <strong>${user.batchName || user.batchId || '—'}</strong><br>
-          Group4 Series: <strong style="color:${user.hasGroup4Series ? 'var(--green)' : 'var(--red)'}">${user.hasGroup4Series ? 'YES ✅' : 'NO'}</strong>
+          TNPSC Paid: <strong style="color:${user.isPremium ? 'var(--green)' : 'var(--muted)'}">${user.isPremium ? 'YES ✅' : 'NO'}</strong><br>
+          Group 4 Series: <strong style="color:${user.hasGroup4Series ? 'var(--green)' : 'var(--muted)'}">${user.hasGroup4Series ? 'YES ✅' : 'NO'}</strong><br>
+          Batch: <strong>${user.batchName || user.batchId || '—'}</strong>
         </div>
       </div>
     `;
