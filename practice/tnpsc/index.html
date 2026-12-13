@@ -929,7 +929,7 @@ auth.onAuthStateChanged(async user => {
     userBar.textContent = '👤 Guest';
     loginLinkBtn.textContent = 'Login / Sign Up';
     if(myPerfTab) myPerfTab.style.display = 'none';
-    // Guest can practice without login
+    // Guests may browse the subject list; quiz attempts require login.
     hideLoginOverlay();
     loadSubjects();
   }
@@ -972,7 +972,7 @@ function requirePaid(featureLabel){
   // TESTING_MODE / paid / admin → full access without forcing login first
   if(hasFullAccess()) return true;
   if(!requireLogin((featureLabel || 'இந்த பிரிவு') + ' — Login + Paid access')) return false;
-  toast((featureLabel || 'இந்த பிரிவு') + ' Paid users மட்டும். Random Mix மட்டும் Free.');
+  toast((featureLabel || 'இந்த பிரிவு') + ' — Admin access மட்டும்.');
   return false;
 }
 
@@ -1663,8 +1663,6 @@ async function updateGroup4SeriesCard(){
     document.getElementById('unlock-group4-series-btn')?.addEventListener('click', showGroup4PaywallModal);
     return;
   }
-  const isPaid = true;
-
   try{
     const idx = await loadSeriesIndex();
     const count = idx.totalQuestions || (idx.units || []).reduce((s,u) => s + (u.count||0), 0);
@@ -1898,7 +1896,7 @@ function openSubject(subj){
   const isFreePYQSubject = subjectQuestions.length > 0 && subjectQuestions.every(isPYQQuestion);
   const hasSubjectAccess = subj === 'group4series' ? hasGroup4SeriesAccess() : hasFullAccess();
   if(!hasSubjectAccess && !isFreePYQSubject){
-    requireLogin('இந்த practice section Paid users மட்டும்.');
+    requireLogin('இந்த practice section Admin access மட்டும்.');
     toast('Subject-wise practice-க்கு Paid access தேவை.');
     return;
   }
@@ -2070,8 +2068,8 @@ function getMixQuestionRange(){
 
 function openMixModeSetup(){
   if(!hasFullAccess()){
-    requireLogin('Random Mix Test Paid users மட்டும்.');
-    toast('Random Mix Test-க்கு Paid access தேவை. Free-ல் அனைத்து PYQ tests-உம் கிடைக்கும்.');
+    requireLogin('Random Mix Test Admin access மட்டும்.');
+    toast('Random Mix Test தற்போது Admin preview மட்டும். அனைத்து PYQ tests-உம் free users-க்கு கிடைக்கும்.');
     return;
   }
   const subjectsPresent = [...new Set(allQuestionsCache.filter(q => !PAID_ONLY_SUBJECTS.has(q.subject)).map(q => q.subject))];
@@ -3237,9 +3235,8 @@ async function loadStreakForDisplay(){
 
 // ============================================================
 // FREE / PREMIUM DAILY QUIZ LIMIT
-// Premium flag lives at users/{uid}.isPremium — toggle it manually in the
-// Firebase Console for now (payment gateway integration is a separate,
-// bigger piece of work — see chat notes).
+// Tamil Series access is granted through batch membership in the admin panel.
+// PYQ practice remains free for every signed-in user.
 //
 // ADMIN BYPASS: emails listed in ADMIN_EMAILS get unlimited quizzes
 // (no daily limit, no upsell popup) — so you can test/verify questions
