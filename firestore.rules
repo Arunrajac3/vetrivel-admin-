@@ -1,0 +1,112 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'arunrajac3sac@gmail.com';
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // User-created profiles may contain only ordinary profile/streak fields.
+    // Entitlement and administrative fields are intentionally excluded.
+    function validUserCreate() {
+      return request.resource.data.keys().hasOnly([
+        'name',
+        'email',
+        'createdAt',
+        'lastLoginAt',
+        'currentStreak',
+        'longestStreak',
+        'lastQuizDate'
+      ]);
+    }
+
+    // Owners can modify only these ordinary profile/streak fields.
+    // This is an allowlist (not a denylist), so adding a new entitlement
+    // field later remains protected by default.
+    function validOwnerUserUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        'name',
+        'email',
+        'lastLoginAt',
+        'currentStreak',
+        'longestStreak',
+        'lastQuizDate'
+      ]);
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isAdmin() || (isOwner(userId) && validUserCreate());
+      allow update: if isAdmin()
+        || (isOwner(userId) && validOwnerUserUpdate());
+      allow delete: if isAdmin();
+    }
+
+    match /questions/{questionId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /reports/{reportId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /feedback/{feedbackId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /bookmarks/{bookmarkId} {
+      allow get: if isSignedIn() && (
+        bookmarkId.matches('^' + request.auth.uid + '_.*$')
+        || resource.data.userId == request.auth.uid
+      );
+      allow list: if isSignedIn()
+        && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && bookmarkId.matches('^' + request.auth.uid + '_.*$')
+        && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == request.auth.uid;
+      allow delete: if isSignedIn()
+        && resource.data.userId == request.auth.uid;
+    }
+
+    match /results/{resultId} {
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid;
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    match /settings/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /materials/{materialId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /batches/{batchId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /instagramBatches/{runId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

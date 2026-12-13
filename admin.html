@@ -990,7 +990,7 @@ select option{background:#fff;color:#263f5b;}
             <h3 style="margin-top:0;font-size:1rem;">⚡ Selective export (everyday use)</h3>
             <div class="helptext" style="margin-bottom:10px;">புது unit add / correction → <strong>அந்த file மட்டும்</strong> download + GitHub replace.</div>
 
-            <button class="btn green" id="export-free-only-btn" style="width:100%;margin-bottom:12px;">⬇️ Export Free only (questions-free.json)</button>
+            <button class="btn green" id="export-free-only-btn" style="width:100%;margin-bottom:12px;">⬇️ Export PYQ only (questions-free.json)</button>
 
             <div class="field">
               <label>Series type</label>
@@ -1079,8 +1079,8 @@ select option{background:#fff;color:#263f5b;}
     <!-- ===== TAB: BATCHES / PAID USERS ===== -->
     <div class="tab-content" id="tab-batches" style="display:none;">
       <div class="card">
-        <h3>👥 Batches & Paid Users — Group 4 Test Series</h3>
-        <div class="helptext">ஒரு batch-ல maximum <strong>25 members</strong>. User-ஐ email வச்சு add பண்ணுங்க. Auto-ஆ <code>hasGroup4Series: true</code> set ஆகும்.</div>
+        <h3>👥 Batches & Paid Users — Tamil Unit-wise Series</h3>
+        <div class="helptext">ஒரு batch-ல maximum <strong>25 members</strong>. User-ஐ email வச்சு add பண்ணுங்க. Batch membership மூலம் ₹199 Tamil Unit-wise Series (50 units) unlock ஆகும். PYQ tests எல்லா login users-க்கும் free.</div>
       </div>
 
       <!-- Create Batch -->
@@ -1147,7 +1147,7 @@ select option{background:#fff;color:#263f5b;}
         <div class="helptext" style="margin-bottom:10px;">Quiz app-ல signup பண்ணிய எல்லா users (<code>users</code> collection). Paid unlock / revoke இங்கே பண்ணலாம்.</div>
         <div class="stat-grid" style="margin-bottom:14px;">
           <div class="stat"><div class="num" id="users-stat-total">–</div><div class="lbl">Total Users</div></div>
-          <div class="stat"><div class="num" id="users-stat-paid">–</div><div class="lbl">Paid</div></div>
+          <div class="stat"><div class="num" id="users-stat-paid">–</div><div class="lbl">Paid / Batch Access</div></div>
           <div class="stat"><div class="num" id="users-stat-free">–</div><div class="lbl">Free</div></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
@@ -1672,6 +1672,12 @@ function mapQuestionDoc(doc){
   };
 }
 
+function isPYQExportQuestion(q){
+  return !!q && (q.isPYQ === true
+    || String(q.questionType || '').toUpperCase() === 'PYQ'
+    || String(q.subject || '').toLowerCase() === 'pyq');
+}
+
 function downloadJsonFile(filename, data){
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   const url = URL.createObjectURL(blob);
@@ -1716,7 +1722,7 @@ document.getElementById('export-split-btn')?.addEventListener('click', async () 
         const k = q.class || 'பொது';
         if(!gsByClass[k]) gsByClass[k] = [];
         gsByClass[k].push(q);
-      } else {
+      } else if(isPYQExportQuestion(q)){
         free.push(q);
       }
     });
@@ -1745,7 +1751,7 @@ document.getElementById('export-split-btn')?.addEventListener('click', async () 
       units
     };
 
-    // Download free pool
+    // Export the free PYQ question pool only.
     downloadJsonFile('questions-free.json', free);
     await sleep(400);
 
@@ -1832,18 +1838,18 @@ document.getElementById('export-free-only-btn')?.addEventListener('click', async
   const btn = document.getElementById('export-free-only-btn');
   resultEl.style.display = 'block';
   resultEl.style.color = 'var(--muted)';
-  resultEl.textContent = 'Loading free (non-series) questions...';
+  resultEl.textContent = 'Loading active PYQ questions...';
   btn.disabled = true;
   try{
     const snap = await db.collection(QUESTIONS_COLLECTION).where('active','==',true).get();
     const free = [];
     snap.forEach(doc => {
       const q = mapQuestionDoc(doc);
-      if(q.subject !== 'group4series' && q.subject !== 'gsseries') free.push(q);
+      if(q.subject !== 'group4series' && q.subject !== 'gsseries' && isPYQExportQuestion(q)) free.push(q);
     });
     downloadJsonFile('questions-free.json', free);
     resultEl.style.color = 'var(--green)';
-    resultEl.textContent = `✅ questions-free.json → ${free.length} Q\n\ndata/ folder-ல replace பண்ணுங்க.`;
+    resultEl.textContent = `✅ questions-free.json (PYQ only) → ${free.length} Q\n\ndata/ folder-ல replace பண்ணுங்க. Tamil Series unit files-ஐ Full Export மூலம் update செய்யவும்.`;
     toast(`✅ Free ${free.length} exported`, 'success');
   }catch(e){
     resultEl.style.color = 'var(--red)';
@@ -2373,13 +2379,28 @@ async function loadBatches(){
     // delete batch
     listEl.querySelectorAll('.batch-delete-btn').forEach(btn => {
       btn.addEventListener('click', async () => {
-        if(!confirm(`Delete batch "${btn.dataset.name}"? Members will keep hasGroup4Series unless you remove them first.`)) return;
+        if(!confirm(`Delete batch "${btn.dataset.name}"? Members will lose access from this batch unless they have another Tamil Series batch membership.`)) return;
         try{
-          await db.collection(BATCHES_COLLECTION).doc(btn.dataset.id).delete();
-          toast('Batch deleted', 'success');
+          const batchId = btn.dataset.id;
+          const batchRef = db.collection(BATCHES_COLLECTION).doc(batchId);
+          const batchDoc = await batchRef.get();
+          if(!batchDoc.exists) throw new Error('Batch not found');
+
+          // Revoke this batch's entitlement for each member, while preserving
+          // access from any other Tamil Series batch membership.
+          const memberEmails = batchDoc.data().memberEmails || [];
+          for(const email of memberEmails){
+            await removeMemberFromBatch(batchId, email);
+          }
+
+          // Delete only after every member cleanup succeeds.
+          await batchRef.delete();
+          toast('Batch deleted and memberships updated', 'success');
           loadBatches();
+          loadAllUsers();
+          loadStats();
         }catch(e){
-          toast('Error: ' + e.message, 'error');
+          toast('Batch delete stopped: ' + e.message, 'error');
         }
       });
     });
@@ -2500,7 +2521,6 @@ async function removeMemberFromBatch(batchId, email){
   const batchRef = db.collection(BATCHES_COLLECTION).doc(batchId);
   const batchDoc = await batchRef.get();
   if(!batchDoc.exists) return;
-  const b = batchDoc.data();
 
   const user = await findUserByEmail(email);
   const updates = {
@@ -2508,14 +2528,26 @@ async function removeMemberFromBatch(batchId, email){
   };
   if(user){
     updates.memberUids = firebase.firestore.FieldValue.arrayRemove(user.uid);
-    // Revoke series access if they are only in this batch
+  }
+
+  // Remove the member first, then check whether they still belong to another batch.
+  await batchRef.update(updates);
+
+  if(user){
+    const remainingBatches = await db.collection(BATCHES_COLLECTION)
+      .where('memberEmails', 'array-contains', email)
+      .get();
+    const remainingBatch = remainingBatches.empty
+      ? null
+      : remainingBatches.docs[0];
+
+    // Keep Group 4 access while another batch membership exists.
     await db.collection(USERS_COLLECTION).doc(user.uid).set({
-      hasGroup4Series: false,
-      batchId: null,
-      batchName: null
+      hasGroup4Series: !remainingBatches.empty,
+      batchId: remainingBatch ? remainingBatch.id : null,
+      batchName: remainingBatch ? (remainingBatch.data().name || '') : null
     }, { merge: true });
   }
-  await batchRef.update(updates);
 }
 
 document.getElementById('perf-lookup-btn')?.addEventListener('click', async () => {
@@ -2546,8 +2578,8 @@ document.getElementById('perf-lookup-btn')?.addEventListener('click', async () =
         <div><strong>${(user.name||email).replace(/</g,'&lt;')}</strong></div>
         <div class="helptext">UID: ${user.uid}</div>
         <div style="margin-top:8px;font-size:.85rem;">
-          Batch: <strong>${user.batchName || user.batchId || '—'}</strong><br>
-          Group4 Series: <strong style="color:${user.hasGroup4Series ? 'var(--green)' : 'var(--red)'}">${user.hasGroup4Series ? 'YES ✅' : 'NO'}</strong>
+          Group 4 Series: <strong style="color:${user.hasGroup4Series ? 'var(--green)' : 'var(--muted)'}">${user.hasGroup4Series ? 'YES ✅' : 'NO'}</strong><br>
+          Batch: <strong>${user.batchName || user.batchId || '—'}</strong>
         </div>
       </div>
     `;
@@ -2594,13 +2626,13 @@ async function loadAllUsers(){
     });
     // Sort: paid first, then email
     allUsersCache.sort((a, b) => {
-      const ap = (a.hasGroup4Series || a.isPremium) ? 1 : 0;
-      const bp = (b.hasGroup4Series || b.isPremium) ? 1 : 0;
+      const ap = a.hasGroup4Series ? 1 : 0;
+      const bp = b.hasGroup4Series ? 1 : 0;
       if(bp !== ap) return bp - ap;
       return (a.email || '').localeCompare(b.email || '');
     });
 
-    const paidCount = allUsersCache.filter(u => u.hasGroup4Series || u.isPremium).length;
+    const paidCount = allUsersCache.filter(u => u.hasGroup4Series).length;
     const total = allUsersCache.length;
     const freeCount = total - paidCount;
     const badge = document.getElementById('all-users-count-badge');
@@ -2641,7 +2673,7 @@ function renderAllUsersList(){
   emptyEl.style.display = 'none';
 
   users.forEach(u => {
-    const paid = !!(u.hasGroup4Series || u.isPremium);
+    const hasGroup4Series = !!u.hasGroup4Series;
     const div = document.createElement('div');
     div.style.cssText = 'background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;';
     div.innerHTML = `
@@ -2650,54 +2682,18 @@ function renderAllUsersList(){
           <div style="font-weight:700;font-size:.9rem;">${(u.name || '—').replace(/</g,'&lt;')}</div>
           <div class="helptext">${(u.email || u.uid || '').replace(/</g,'&lt;')}</div>
           <div style="margin-top:6px;font-size:.78rem;">
-            Status:
-            <strong style="color:${paid ? 'var(--green)' : 'var(--muted)'}">${paid ? 'PAID ✅' : 'FREE'}</strong>
+            Access:
+<strong style="color:${hasGroup4Series ? 'var(--green)' : 'var(--muted)'}">${hasGroup4Series ? 'TAMIL SERIES ✅' : 'NO TAMIL SERIES'}</strong>
             · Batch: <strong>${(u.batchName || u.batchId || '—').toString().replace(/</g,'&lt;')}</strong>
           </div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${paid
-            ? `<button class="btn danger user-revoke-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">Revoke Paid</button>`
-            : `<button class="btn green user-grant-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">Grant Paid</button>`
-          }
           <button class="btn secondary user-perf-btn" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">📊 Results</button>
           <button class="btn danger user-delete-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">🗑️ Delete</button>
         </div>
       </div>
     `;
     listEl.appendChild(div);
-  });
-
-  listEl.querySelectorAll('.user-grant-btn').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      if(!confirm(`Grant Paid access to ${btn.dataset.email}?`)) return;
-      try{
-        await db.collection(USERS_COLLECTION).doc(btn.dataset.uid).set({
-          hasGroup4Series: true,
-          group4PurchasedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-        toast('Paid access granted', 'success');
-        loadAllUsers();
-        loadStats();
-      }catch(e){ toast('Error: ' + e.message, 'error'); }
-    });
-  });
-
-  listEl.querySelectorAll('.user-revoke-btn').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      if(!confirm(`Revoke Paid access for ${btn.dataset.email}?`)) return;
-      try{
-        await db.collection(USERS_COLLECTION).doc(btn.dataset.uid).set({
-          hasGroup4Series: false,
-          isPremium: false,
-          batchId: null,
-          batchName: null
-        }, { merge: true });
-        toast('Paid access revoked', 'success');
-        loadAllUsers();
-        loadBatches();
-      }catch(e){ toast('Error: ' + e.message, 'error'); }
-    });
   });
 
   listEl.querySelectorAll('.user-perf-btn').forEach(btn => {
@@ -2720,25 +2716,23 @@ function renderAllUsersList(){
         const uid = btn.dataset.uid;
         const userEmail = (btn.dataset.email || '').toLowerCase();
 
-        // Remove from batches
-        try{
-          const batchSnap = await db.collection(BATCHES_COLLECTION).get();
-          const updates = [];
-          batchSnap.forEach(doc => {
-            const b = doc.data();
-            const emails = b.memberEmails || [];
-            const uids = b.memberUids || [];
-            if(emails.includes(userEmail) || uids.includes(uid)){
-              updates.push(doc.ref.update({
-                memberEmails: firebase.firestore.FieldValue.arrayRemove(userEmail),
-                memberUids: firebase.firestore.FieldValue.arrayRemove(uid)
-              }));
-            }
-          });
-          await Promise.all(updates);
-        }catch(batchErr){
-          console.warn('Batch cleanup:', batchErr);
-        }
+        // Remove from every batch before deleting the user profile.
+        // If cleanup fails, stop here so the profile is not deleted while
+        // stale batch membership records remain.
+        const batchSnap = await db.collection(BATCHES_COLLECTION).get();
+        const updates = [];
+        batchSnap.forEach(doc => {
+          const b = doc.data();
+          const emails = b.memberEmails || [];
+          const uids = b.memberUids || [];
+          if(emails.includes(userEmail) || uids.includes(uid)){
+            updates.push(doc.ref.update({
+              memberEmails: firebase.firestore.FieldValue.arrayRemove(userEmail),
+              memberUids: firebase.firestore.FieldValue.arrayRemove(uid)
+            }));
+          }
+        });
+        await Promise.all(updates);
 
         await db.collection(USERS_COLLECTION).doc(uid).delete();
         toast('User deleted from list', 'success');

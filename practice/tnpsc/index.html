@@ -906,8 +906,7 @@ auth.onAuthStateChanged(async user => {
         await userRef.set({
           name: displayName,
           email: (user.email || '').toLowerCase(),
-          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-          hasGroup4Series: false
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
       } else {
         const d = userDoc.data();
@@ -926,12 +925,11 @@ auth.onAuthStateChanged(async user => {
     loadStreakForDisplay();
   } else {
     currentUserProfile = null;
-    currentUserIsPremium = false;
-    currentUserIsPaid = false;
+    currentUserHasGroup4Series = false;
     userBar.textContent = '👤 Guest';
     loginLinkBtn.textContent = 'Login / Sign Up';
     if(myPerfTab) myPerfTab.style.display = 'none';
-    // Guest can practice without login
+    // Guests may browse the subject list; quiz attempts require login.
     hideLoginOverlay();
     loadSubjects();
   }
@@ -974,7 +972,7 @@ function requirePaid(featureLabel){
   // TESTING_MODE / paid / admin → full access without forcing login first
   if(hasFullAccess()) return true;
   if(!requireLogin((featureLabel || 'இந்த பிரிவு') + ' — Login + Paid access')) return false;
-  toast((featureLabel || 'இந்த பிரிவு') + ' Paid users மட்டும். Random Mix மட்டும் Free.');
+  toast((featureLabel || 'இந்த பிரிவு') + ' — Admin access மட்டும்.');
   return false;
 }
 
@@ -1015,8 +1013,7 @@ document.getElementById('login-submit-btn').addEventListener('click', async () =
       await db.collection('users').doc(cred.user.uid).set({
         name: name,
         email: email.toLowerCase(),
-        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-        hasGroup4Series: false
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       toast('✅ கணக்கு உருவாக்கப்பட்டது! வரவேற்கிறோம், ' + name + '!');
     } else {
@@ -1425,15 +1422,35 @@ function toast(msg){
 // SCREEN MANAGEMENT
 // ============================================================
 function showScreen(name){
-  document.getElementById('home-screen').style.display = name==='home' ? 'block' : 'none';
-  document.getElementById('class-screen').style.display = name==='class' ? 'block' : 'none';
-  document.getElementById('mix-setup-screen').style.display = name==='mixsetup' ? 'block' : 'none';
-  document.getElementById('quiz-screen').style.display = name==='quiz' ? 'block' : 'none';
-  document.getElementById('result-screen').style.display = name==='result' ? 'block' : 'none';
-  document.getElementById('performance-screen').style.display = name==='performance' ? 'block' : 'none';
-  document.getElementById('review-screen').style.display = name==='review' ? 'block' : 'none';
-  document.getElementById('bookmarks-screen').style.display = name==='bookmarks' ? 'block' : 'none';
-  window.scrollTo(0,0);
+  const screenIds = {
+    home: 'home-screen',
+    class: 'class-screen',
+    mixsetup: 'mix-setup-screen',
+    quiz: 'quiz-screen',
+    result: 'result-screen',
+    performance: 'performance-screen',
+    review: 'review-screen',
+    bookmarks: 'bookmarks-screen'
+  };
+
+  Object.entries(screenIds).forEach(([screenName, screenId]) => {
+    const screen = document.getElementById(screenId);
+    if(screen) screen.style.display = screenName === name ? 'block' : 'none';
+  });
+
+  // Keep navigation within the quiz experience instead of jumping to the
+  // document's very top. The small offset leaves room for the site header.
+  const activeScreen = document.getElementById(screenIds[name]);
+  if(name === 'home'){
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  if(activeScreen){
+    requestAnimationFrame(() => {
+      const top = activeScreen.getBoundingClientRect().top + window.scrollY - 88;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    });
+  }
 }
 
 // ============================================================
@@ -1505,25 +1522,23 @@ function normalizeQuestion(q){
   };
 }
 
+function isPYQQuestion(q){
+  if(!q) return false;
+  return q.isPYQ === true
+    || String(q.questionType || '').toUpperCase() === 'PYQ'
+    || String(q.subject || '').toLowerCase() === 'pyq';
+}
+
 async function loadSubjects(){
   try{
-    // Prefer data/questions-free.json. Fallback: root questions.json
-    let freeQuestions = [];
-    try{
-      freeQuestions = await fetchJsonArray(DATA_DIR + 'questions-free.json');
-    }catch(e1){
-      try{
-        const all = await fetchJsonArray(DATA_DIR + 'questions.json');
-        freeQuestions = all.filter(q => q.subject !== 'group4series' && q.subject !== 'gsseries');
-      }catch(e2){
-        const all = await fetchJsonArray('/questions.json');
-        freeQuestions = all.filter(q => q.subject !== 'group4series' && q.subject !== 'gsseries');
-      }
-    }
-
-    allQuestionsCache = freeQuestions.filter(q => q.active !== false && !PAID_ONLY_SUBJECTS.has(q.subject));
-
+    // Free practice pool contains PYQ only. Tamil units load on demand from series-index.json.
+    const pyqQuestions = await fetchJsonArray(DATA_DIR + 'questions-free.json');
+    const combinedQuestions = pyqQuestions.filter(q => q.active !== false && isPYQQuestion(q));
+    allQuestionsCache = combinedQuestions.filter(q => !PAID_ONLY_SUBJECTS.has(q.subject));
     document.getElementById('subj-loading').style.display = 'none';
+
+    const grid = document.getElementById('subj-grid');
+    grid.innerHTML = '';
 
     if(allQuestionsCache.length === 0){
       document.getElementById('subj-empty').style.display = 'block';
@@ -1534,44 +1549,42 @@ async function loadSubjects(){
 
     const subjectCounts = {};
     allQuestionsCache.forEach(q => {
-      subjectCounts[q.subject] = (subjectCounts[q.subject]||0) + 1;
+      subjectCounts[q.subject] = (subjectCounts[q.subject] || 0) + 1;
     });
 
-    const grid = document.getElementById('subj-grid');
-    grid.innerHTML = '';
-
-    if(allQuestionsCache.length >= 10){
+    if(hasFullAccess() && allQuestionsCache.length >= 10){
       const mixCard = document.createElement('div');
       mixCard.className = 'mix-card';
       mixCard.innerHTML = `
         <div class="mix-emoji">🎲</div>
         <div class="mix-text">
           <div class="mix-title">Random Mix Test</div>
-          <div class="mix-sub">${hasFullAccess() ? 'பல பாடங்களையும் கலந்து custom quiz' : 'Free users — Random Mix மட்டும் available'}</div>
+          <div class="mix-sub">பல பாடங்களையும் கலந்து custom quiz</div>
         </div>
         <div class="mix-arrow">›</div>`;
       mixCard.addEventListener('click', openMixModeSetup);
       grid.appendChild(mixCard);
     }
 
-    if(hasFullAccess()){
-      Object.keys(subjectCounts).forEach(subj => {
-        const meta = SUBJECT_META[subj] || {label:subj, emoji:'📘', accent:'blue'};
-        const card = document.createElement('div');
-        card.className = 'subj-card accent-' + (meta.accent || 'blue');
-        card.innerHTML = `<div class="emoji">${meta.emoji}</div><div class="name">${meta.label}</div><div class="count">${subjectCounts[subj]} வினாக்கள்</div>`;
-        card.addEventListener('click', () => openSubject(subj));
-        grid.appendChild(card);
-      });
-    } else {
-      const lockNote = document.createElement('div');
-      lockNote.className = 'card';
-      lockNote.style.cssText = 'grid-column:1/-1;text-align:center;padding:16px;';
-      lockNote.innerHTML = `
-        <div style="font-size:1.4rem;margin-bottom:6px;">🔒</div>
-        <div style="font-weight:700;margin-bottom:4px;">Subject-wise Practice — Paid only</div>
-        <div class="helptext">Free account-ல Random Mix மட்டும். எல்லா subjects access பண்ண Paid ஆக upgrade பண்ணுங்க.</div>`;
-      grid.appendChild(lockNote);
+    Object.keys(subjectCounts).sort().forEach(subj => {
+      const meta = SUBJECT_META[subj] || {label:subj, emoji:'📘', accent:'blue'};
+      const card = document.createElement('div');
+      card.className = 'subj-card accent-' + (meta.accent || 'blue');
+      const typeLabel = hasFullAccess() ? 'வினாக்கள்' : 'PYQ வினாக்கள்';
+      card.innerHTML = `<div class="emoji">${meta.emoji}</div><div class="name">${meta.label}</div><div class="count">${subjectCounts[subj]} ${typeLabel}</div>`;
+      card.addEventListener('click', () => openSubject(subj));
+      grid.appendChild(card);
+    });
+
+    if(!hasFullAccess()){
+      const note = document.createElement('div');
+      note.className = 'card';
+      note.style.cssText = 'grid-column:1/-1;text-align:center;padding:16px;';
+      note.innerHTML = `
+        <div style="font-size:1.35rem;margin-bottom:6px;">🔓</div>
+        <div style="font-weight:700;margin-bottom:4px;">அனைத்து PYQ தேர்வுகளும் இலவசம்</div>
+        <div class="helptext">Login செய்து TNPSC Previous Year Questions-ஐ எத்தனை முறை வேண்டுமானாலும் practice செய்யலாம். Tamil 50-unit series மட்டும் ₹199 paid batch members-க்கு கிடைக்கும்.</div>`;
+      grid.appendChild(note);
     }
 
     updateGroup4SeriesCard();
@@ -1629,24 +1642,27 @@ async function loadGSSeriesIndex(){
 }
 
 // ============================================================
-// TESTING MODE — set false when selling starts (₹199 paywall back)
-// true  = all logged-in users: full series + all subjects
-// false = paid / 1 free series test rules
-// ============================================================
-const TESTING_MODE = true;
-const FREE_GROUP4_SERIES_LIMIT = 1; // used only when TESTING_MODE = false
-let currentUserGroup4FreeUsed = 0;
+// TESTING MODE — keep disabled while selling the Tamil Unit-wise Series.
+const TESTING_MODE = false;
 
 function hasFullAccess(){
-  return TESTING_MODE || currentUserIsPaid || isAdminUser();
+  return TESTING_MODE || isAdminUser();
+}
+
+function hasGroup4SeriesAccess(){
+  return TESTING_MODE || currentUserHasGroup4Series || isAdminUser();
 }
 
 async function updateGroup4SeriesCard(){
   const actions = document.getElementById('group4-series-actions');
   if(!actions) return;
-  const isPaid = hasFullAccess();
-  const freeLeft = Math.max(0, FREE_GROUP4_SERIES_LIMIT - (currentUserGroup4FreeUsed || 0));
-
+  if(!hasGroup4SeriesAccess()){
+    actions.innerHTML = `
+      <button type="button" id="unlock-group4-series-btn" class="btn">🔒 Unlock Tamil Series · ₹199</button>
+      <span style="font-size:.75rem;color:#a5b4fc;">50 unit-wise tests · PYQ access</span>`;
+    document.getElementById('unlock-group4-series-btn')?.addEventListener('click', showGroup4PaywallModal);
+    return;
+  }
   try{
     const idx = await loadSeriesIndex();
     const count = idx.totalQuestions || (idx.units || []).reduce((s,u) => s + (u.count||0), 0);
@@ -1658,25 +1674,11 @@ async function updateGroup4SeriesCard(){
       return;
     }
 
-    if(isPaid){
-      actions.innerHTML = `
-        <button type="button" id="enter-group4-series-btn" class="btn" style="background:#22c55e;border:none;padding:8px 16px;font-size:.85rem;border-radius:10px;font-weight:700;cursor:pointer;">
-          🚀 Enter Series (${unitN} tests · ${count} Q)
-        </button>
-        <span style="font-size:.75rem;color:#a5b4fc;">${TESTING_MODE ? '🧪 Testing — all tests free' : 'Paid — unlimited tests'}</span>`;
-    } else if(freeLeft > 0){
-      actions.innerHTML = `
-        <button type="button" id="enter-group4-series-btn" class="btn" style="background:#22c55e;border:none;padding:8px 16px;font-size:.85rem;border-radius:10px;font-weight:700;cursor:pointer;">
-          🚀 Try 1 Free Test
-        </button>
-        <span style="font-size:.75rem;color:#a5b4fc;">${unitN} tests · Next tests → ₹199</span>`;
-    } else {
-      actions.innerHTML = `
-        <button type="button" id="enter-group4-series-btn" class="btn" style="background:#4f46e5;border:none;padding:8px 16px;font-size:.85rem;border-radius:10px;font-weight:700;cursor:pointer;">
-          🔒 Unlock Full Series · ₹199
-        </button>
-        <span style="font-size:.75rem;color:#a5b4fc;">Free trial used — pay to continue</span>`;
-    }
+    actions.innerHTML = `
+      <button type="button" id="enter-group4-series-btn" class="btn" style="background:#22c55e;border:none;padding:8px 16px;font-size:.85rem;border-radius:10px;font-weight:700;cursor:pointer;">
+        🚀 Enter Tamil Series (${unitN} units · ${count} Q)
+      </button>
+      <span style="font-size:.75rem;color:#a5b4fc;">Paid batch access · Unlimited tests</span>`;
     document.getElementById('enter-group4-series-btn')?.addEventListener('click', startGroup4Series);
   }catch(e){
     actions.innerHTML = `
@@ -1688,6 +1690,10 @@ async function updateGroup4SeriesCard(){
 async function updateGSSeriesCard(){
   const actions = document.getElementById('gs-series-actions');
   if(!actions) return;
+  if(!hasFullAccess()){
+    actions.innerHTML = '<span style="font-size:.78rem;color:#a5b4fc;">🔒 Paid members only</span>';
+    return;
+  }
   const isPaid = hasFullAccess();
   try{
     const idx = await loadGSSeriesIndex();
@@ -1713,7 +1719,7 @@ async function updateGSSeriesCard(){
 }
 
 async function startGSSeries(){
-  // Guest can enter GS series when TESTING_MODE / free files available
+  if(!requirePaid('GS Unit-wise practice')) return;
   try{
     const idx = await loadGSSeriesIndex();
     const units = idx.units || [];
@@ -1748,11 +1754,11 @@ function showGroup4PaywallModal(){
   overlay.innerHTML = `
     <div class="report-modal" style="text-align:center;max-width:400px;">
       <div style="font-size:2.4rem;">🎯</div>
-      <h3 style="margin-bottom:8px;">Free test முடிஞ்சுவிட்டது!</h3>
+      <h3 style="margin-bottom:8px;">Tamil Unit-wise Series — ₹199</h3>
       <div class="helptext" style="margin-bottom:14px;text-align:left;line-height:1.55;">
-        நீங்கள் <strong>1 Tamil unit series test</strong> free-ஆ attend பண்ணிவிட்டீர்கள்.<br><br>
-        <strong>Full Series unlock — ₹${G4_PRICE}</strong><br>
-        எல்லா unit tests · Timer · Analysis
+        <strong>50 Tamil unit-wise tests unlock — ₹${G4_PRICE}</strong><br>
+        All Tamil units · Unlimited attempts · Timer · Analysis<br><br>
+        PYQ tests எல்லா login users-க்கும் free.
       </div>
       <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:left;margin-bottom:14px;font-size:.88rem;">
         <div style="margin-bottom:8px;"><strong>1. UPI-ல pay பண்ணுங்க</strong></div>
@@ -1785,44 +1791,15 @@ function showGroup4PaywallModal(){
   overlay.addEventListener('click', e => { if(e.target === overlay) overlay.remove(); });
 }
 
-/** Returns true if user may start a series unit test. Consumes free trial on first use. */
+/** Tamil Series access is granted only through an active batch membership. */
 async function canStartGroup4SeriesTest(){
-  if(hasFullAccess()) return true;
-  const user = auth.currentUser;
-  if(!user) return false;
-
-  try{
-    const ref = db.collection('users').doc(user.uid);
-    const doc = await ref.get();
-    const used = doc.exists ? (doc.data().group4SeriesFreeUsed || 0) : 0;
-    currentUserGroup4FreeUsed = used;
-
-    if(used >= FREE_GROUP4_SERIES_LIMIT){
-      showGroup4PaywallModal();
-      return false;
-    }
-
-    // Consume free trial now (start counts as used)
-    await ref.set({
-      group4SeriesFreeUsed: used + 1,
-      group4SeriesFreeUsedAt: firebase.firestore.FieldValue.serverTimestamp()
-    }, { merge: true });
-    currentUserGroup4FreeUsed = used + 1;
-    toast('🎁 Free series test — இது உங்கள் 1 free attempt');
-    return true;
-  }catch(e){
-    toast('Access check failed: ' + e.message, 'error');
-    return false;
-  }
+  return hasGroup4SeriesAccess();
 }
 
 async function startGroup4Series(){
-  // Guest can try series when TESTING_MODE; paywall still applies when not testing
-
-  const isPaid = hasFullAccess();
-  const freeLeft = Math.max(0, FREE_GROUP4_SERIES_LIMIT - (currentUserGroup4FreeUsed || 0));
-
-  if(!isPaid && freeLeft <= 0){
+  if(!hasGroup4SeriesAccess()){
+    if(!auth.currentUser) requireLogin('Tamil Unit-wise Series attempt செய்ய Login அவசியம்.');
+    else toast('Tamil Series access இல்லை. ₹199 payment செய்து access பெறுங்கள்.');
     showGroup4PaywallModal();
     return;
   }
@@ -1844,34 +1821,24 @@ function openSeriesUnitList(units, seriesSubject){
   const subj = seriesSubject || 'group4series';
   const isGS = subj === 'gsseries';
   currentSubject = subj;
-  const isPaid = hasFullAccess();
-  const freeLeft = Math.max(0, FREE_GROUP4_SERIES_LIMIT - (currentUserGroup4FreeUsed || 0));
-  // GS series: free in testing mode / full access; Tamil keeps free-trial paywall when not testing
+  const isPaid = isGS ? hasFullAccess() : hasGroup4SeriesAccess();
   const applyTamilPaywall = !isGS && !isPaid;
   const subtitle = isGS
-    ? (TESTING_MODE || isPaid
-      ? '🔬 GS Unit-wise Series — Unit தேர்வு செய்யவும்'
-      : '🔬 GS Unit-wise Series — Login required')
-    : (isPaid
-      ? (TESTING_MODE
-        ? '🧪 Testing — எல்லா Tamil unit tests-உம் free'
-        : '📚 Tamil Unit-wise Series — எல்லா tests available')
-      : (freeLeft > 0
-        ? '📚 Tamil Unit-wise — 1 free test choose பண்ணுங்க'
-        : '📚 Tamil Unit-wise — Free trial முடிந்தது'));
+    ? '🔬 GS Unit-wise Series — Admin preview only'
+    : (isPaid ? '📚 Tamil Unit-wise Series — எல்லா tests available' : '📚 Tamil Unit-wise Series — ₹199 unlock');
 
   document.getElementById('class-subject-title').textContent = subtitle;
   const chipRow = document.getElementById('class-chip-row');
   chipRow.innerHTML = '';
 
-  if(applyTamilPaywall && freeLeft <= 0){
+  if(applyTamilPaywall){
     const note = document.createElement('div');
     note.className = 'card';
     note.style.cssText = 'margin-bottom:12px;text-align:center;';
     note.innerHTML = `
-      <div style="font-weight:700;margin-bottom:6px;">🔒 Free test already used</div>
-      <div class="helptext">Next tests → ₹199 unlock (Admin enable பண்ணுவார்)</div>
-      <button type="button" class="btn" id="g4-list-paywall-btn" style="margin-top:10px;background:#4f46e5;">Unlock Full Series</button>`;
+      <div style="font-weight:700;margin-bottom:6px;">🔒 Tamil Series — ₹199</div>
+      <div class="helptext">Login செய்து payment details WhatsApp-ல் அனுப்புங்கள். Admin access enable செய்வார்.</div>
+      <button type="button" class="btn" id="g4-list-paywall-btn" style="margin-top:10px;background:#4f46e5;">Unlock Tamil Series</button>`;
     chipRow.appendChild(note);
     note.querySelector('#g4-list-paywall-btn')?.addEventListener('click', showGroup4PaywallModal);
   }
@@ -1879,7 +1846,7 @@ function openSeriesUnitList(units, seriesSubject){
   units.forEach(u => {
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 14px;margin-bottom:10px;';
-    const locked = applyTamilPaywall && freeLeft <= 0;
+    const locked = applyTamilPaywall;
     row.innerHTML = `
       <div style="flex:1;min-width:0;">
         <div style="font-weight:700;font-size:.92rem;line-height:1.35;">${(u.class||'').replace(/</g,'&lt;')}</div>
@@ -1889,13 +1856,11 @@ function openSeriesUnitList(units, seriesSubject){
     `;
     row.querySelector('.series-start-btn').addEventListener('click', async () => {
       const btn = row.querySelector('.series-start-btn');
+      if(locked){ showGroup4PaywallModal(); return; }
       btn.disabled = true;
       btn.textContent = 'Loading...';
       try{
-        if(!isGS){
-          const allowed = await canStartGroup4SeriesTest();
-          if(!allowed) return;
-        }
+        if(!isGS && !await canStartGroup4SeriesTest()) return;
 
         const fileName = (u.file || '').replace(/^data\//, '');
         const pool = await fetchJsonArray(DATA_DIR + fileName);
@@ -1927,7 +1892,14 @@ function openSeriesUnitList(units, seriesSubject){
 let currentSubject = null;
 
 function openSubject(subj){
-  if(!requirePaid('Subject practice')) return;
+  const subjectQuestions = allQuestionsCache.filter(q => q.subject === subj);
+  const isFreePYQSubject = subjectQuestions.length > 0 && subjectQuestions.every(isPYQQuestion);
+  const hasSubjectAccess = subj === 'group4series' ? hasGroup4SeriesAccess() : hasFullAccess();
+  if(!hasSubjectAccess && !isFreePYQSubject){
+    requireLogin('இந்த practice section Admin access மட்டும்.');
+    toast('Subject-wise practice-க்கு Paid access தேவை.');
+    return;
+  }
   currentSubject = subj;
   const meta = SUBJECT_META[subj] || {label:subj, emoji:'📘'};
   const isSeries = subj === 'group4series' || subj === 'gsseries';
@@ -1935,7 +1907,6 @@ function openSubject(subj){
     ? `${meta.emoji} ${meta.label} — Unit தேர்வு செய்யவும்`
     : `${meta.emoji} ${meta.label} — வகுப்பு / ஆண்டு தேர்வு செய்யவும்`;
 
-  const subjectQuestions = allQuestionsCache.filter(q => q.subject === subj);
   const classCounts = {};
   subjectQuestions.forEach(q => {
     const k = q.class || 'பொது';
@@ -2005,9 +1976,17 @@ let qSelectedAnswer = [];    // stores the selected option index per question (f
 // so that navigating back via the question navigator or re-answering never desyncs the tally.
 
 function startQuiz(subj, klass){
-  if(!requirePaid('Subject quiz')) return;
   const pool = allQuestionsCache.filter(q => q.subject===subj && (q.class||'பொது')===klass);
   if(pool.length === 0){ toast('இந்த பிரிவில் வினாக்கள் இல்லை.'); return; }
+  const isFreePYQPool = pool.every(isPYQQuestion);
+  const hasPoolAccess = subj === 'group4series' ? hasGroup4SeriesAccess() : hasFullAccess();
+  if(!hasPoolAccess && !isFreePYQPool){
+    if(!auth.currentUser) requireLogin('Tamil Unit-wise Series attempt செய்ய Login அவசியம்.');
+    else toast('Tamil Series access இல்லை. ₹199 payment செய்து access பெறுங்கள்.');
+    if(subj === 'group4series') showGroup4PaywallModal();
+    return;
+  }
+  if(isFreePYQPool && !requireLogin('PYQ test attempt செய்ய Login அவசியம்.')) return;
 
   // Shuffled every attempt — so retrying the same subject/class doesn't show
   // the exact same sequence (helps against answer-position memorization).
@@ -2023,17 +2002,19 @@ function startQuiz(subj, klass){
 // Mix Mode pre-shuffles the pool itself before calling this, so no extra
 // shuffling happens here either way — this function just wires up state.
 async function startQuizWithPool(orderedPool, titleText, subjForRetry, klassForRetry){
-  // Guest OK — practice without login. Save results needs login (handled at finish).
-
   const isMixMode = subjForRetry === 'MIX_MODE';
   const isBookmark = subjForRetry === 'BOOKMARK_MODE';
+  const poolIsPYQ = (orderedPool || []).length > 0 && (orderedPool || []).every(isPYQQuestion);
 
-  // Subject quizzes: paid / testing / series free-trial path
-  const isSeries = subjForRetry === 'group4series' || subjForRetry === 'gsseries';
-  if(!isMixMode && !isBookmark && !isSeries && !hasFullAccess()){
-    toast('Subject quizzes Paid users மட்டும். Random Mix use பண்ணுங்க.');
+  // All non-PYQ test types, including series and Random Mix, require paid access.
+  const hasSeriesAccess = subjForRetry === 'group4series' ? hasGroup4SeriesAccess() : hasFullAccess();
+  if(!hasSeriesAccess && !poolIsPYQ){
+    if(!auth.currentUser) requireLogin('Quiz attempt செய்ய Login அவசியம்.');
+    else toast('இந்த test-க்கு access இல்லை.');
     return;
   }
+  // Every free PYQ attempt requires an authenticated account.
+  if(poolIsPYQ && !requireLogin('PYQ test attempt செய்ய Login அவசியம்.')) return;
 
   // Daily limit only for unpaid on mix is optional — unpaid can use mix freely
   if(!isMixMode && !isBookmark){
@@ -2079,14 +2060,18 @@ function shuffleArray(arr){
 // testing / power users); everyone else (guest + free) is capped to 10–25 —
 // this is what makes unlimited Mix Test attempts sustainable for free users.
 function getMixQuestionRange(){
-  const isUnrestricted = isAdminUser() || currentUserIsPremium || currentUserIsPaid;
+  const isUnrestricted = isAdminUser();
   return isUnrestricted
     ? {min:25, max:200, step:5, defaultVal:50}
     : {min:10, max:25, step:5, defaultVal:15};
 }
 
 function openMixModeSetup(){
-  // Guest can use Random Mix without login
+  if(!hasFullAccess()){
+    requireLogin('Random Mix Test Admin access மட்டும்.');
+    toast('Random Mix Test தற்போது Admin preview மட்டும். அனைத்து PYQ tests-உம் free users-க்கு கிடைக்கும்.');
+    return;
+  }
   const subjectsPresent = [...new Set(allQuestionsCache.filter(q => !PAID_ONLY_SUBJECTS.has(q.subject)).map(q => q.subject))];
   const checksContainer = document.getElementById('mix-subject-checks');
   checksContainer.innerHTML = '';
@@ -3250,9 +3235,8 @@ async function loadStreakForDisplay(){
 
 // ============================================================
 // FREE / PREMIUM DAILY QUIZ LIMIT
-// Premium flag lives at users/{uid}.isPremium — toggle it manually in the
-// Firebase Console for now (payment gateway integration is a separate,
-// bigger piece of work — see chat notes).
+// Tamil Series access is granted through batch membership in the admin panel.
+// PYQ practice remains free for every signed-in user.
 //
 // ADMIN BYPASS: emails listed in ADMIN_EMAILS get unlimited quizzes
 // (no daily limit, no upsell popup) — so you can test/verify questions
@@ -3262,8 +3246,7 @@ async function loadStreakForDisplay(){
 const ADMIN_EMAILS = ['arunrajac3sac@gmail.com'];
 const FREE_DAILY_QUIZ_LIMIT = 3;
 const GUEST_QUIZ_COUNT_KEY = 'vetrivel_guest_quizcount';
-let currentUserIsPremium = false;
-let currentUserIsPaid = false; // hasGroup4Series || isPremium || admin
+let currentUserHasGroup4Series = false; // Tamil Series batch entitlement
 
 function isAdminUser(){
   const user = auth.currentUser;
@@ -3273,26 +3256,19 @@ function isAdminUser(){
 async function loadPremiumStatus(){
   const user = auth.currentUser;
   if(!user){
-    currentUserIsPremium = false;
-    currentUserIsPaid = false;
+    currentUserHasGroup4Series = false;
     return;
   }
   if(isAdminUser()){
-    currentUserIsPremium = true;
-    currentUserIsPaid = true;
+    currentUserHasGroup4Series = true;
     return;
   }
   try{
     const doc = await db.collection('users').doc(user.uid).get();
     const d = doc.exists ? doc.data() : {};
-    currentUserIsPremium = !!d.isPremium;
-    // Paid = batch series unlock OR premium flag
-    currentUserIsPaid = !!(d.hasGroup4Series || d.isPremium);
-    currentUserGroup4FreeUsed = d.group4SeriesFreeUsed || 0;
+    currentUserHasGroup4Series = !!d.hasGroup4Series;
   }catch(e){
-    currentUserIsPremium = false;
-    currentUserIsPaid = false;
-    currentUserGroup4FreeUsed = 0;
+    currentUserHasGroup4Series = false;
   }
 }
 
