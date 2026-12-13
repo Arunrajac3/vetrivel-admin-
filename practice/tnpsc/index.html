@@ -906,8 +906,7 @@ auth.onAuthStateChanged(async user => {
         await userRef.set({
           name: displayName,
           email: (user.email || '').toLowerCase(),
-          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-          hasGroup4Series: false
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
       } else {
         const d = userDoc.data();
@@ -1015,8 +1014,7 @@ document.getElementById('login-submit-btn').addEventListener('click', async () =
       await db.collection('users').doc(cred.user.uid).set({
         name: name,
         email: email.toLowerCase(),
-        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-        hasGroup4Series: false
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       toast('✅ கணக்கு உருவாக்கப்பட்டது! வரவேற்கிறோம், ' + name + '!');
     } else {
@@ -1751,7 +1749,7 @@ async function updateGSSeriesCard(){
 }
 
 async function startGSSeries(){
-  // Guest can enter GS series when TESTING_MODE / free files available
+  if(!requirePaid('GS Unit-wise practice')) return;
   try{
     const idx = await loadGSSeriesIndex();
     const units = idx.units || [];
@@ -1825,39 +1823,14 @@ function showGroup4PaywallModal(){
 
 /** Returns true if user may start a series unit test. Consumes free trial on first use. */
 async function canStartGroup4SeriesTest(){
-  if(hasFullAccess()) return true;
-  const user = auth.currentUser;
-  if(!user) return false;
-
-  try{
-    const ref = db.collection('users').doc(user.uid);
-    const doc = await ref.get();
-    const used = doc.exists ? (doc.data().group4SeriesFreeUsed || 0) : 0;
-    currentUserGroup4FreeUsed = used;
-
-    if(used >= FREE_GROUP4_SERIES_LIMIT){
-      showGroup4PaywallModal();
-      return false;
-    }
-
-    // Consume free trial now (start counts as used)
-    await ref.set({
-      group4SeriesFreeUsed: used + 1,
-      group4SeriesFreeUsedAt: firebase.firestore.FieldValue.serverTimestamp()
-    }, { merge: true });
-    currentUserGroup4FreeUsed = used + 1;
-    toast('🎁 Free series test — இது உங்கள் 1 free attempt');
-    return true;
-  }catch(e){
-    toast('Access check failed: ' + e.message, 'error');
-    return false;
-  }
+  // Group 4 series is a paid feature; no free-trial counter is used.
+  return hasFullAccess();
 }
 
 async function startGroup4Series(){
-  // Guest can try series when TESTING_MODE; paywall still applies when not testing
+  if(!requirePaid('Group 4 Unit-wise practice')) return;
 
-  const isPaid = hasFullAccess();
+  const isPaid = true;
   const freeLeft = Math.max(0, FREE_GROUP4_SERIES_LIMIT - (currentUserGroup4FreeUsed || 0));
 
   if(!isPaid && freeLeft <= 0){
