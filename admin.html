@@ -2746,8 +2746,21 @@ function renderAllUsersList(){
       const email = btn.dataset.email || btn.dataset.uid;
       if(!confirm(`Revoke Tamil Unit-wise Series access for ${email}?`)) return;
       try{
+        // Remove this user from every batch as well, so a later batch refresh
+        // cannot accidentally restore access after an explicit revoke.
+        const userEmail = (btn.dataset.email || '').trim().toLowerCase();
+        if(userEmail){
+          const batchSnap = await db.collection(BATCHES_COLLECTION)
+            .where('memberEmails', 'array-contains', userEmail).get();
+          await Promise.all(batchSnap.docs.map(doc => doc.ref.update({
+            memberEmails: firebase.firestore.FieldValue.arrayRemove(userEmail),
+            memberUids: firebase.firestore.FieldValue.arrayRemove(btn.dataset.uid)
+          })));
+        }
         await db.collection(USERS_COLLECTION).doc(btn.dataset.uid).set({
           hasGroup4Series: false,
+          batchId: null,
+          batchName: null,
           group4ExpiresAt: null,
           group4AccessSource: null,
           group4RevokedAt: firebase.firestore.FieldValue.serverTimestamp()
