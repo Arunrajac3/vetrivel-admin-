@@ -1664,7 +1664,6 @@ async function loadGSSeriesIndex(){
 // ============================================================
 const TESTING_MODE = false;
 const FREE_GROUP4_SERIES_LIMIT = 1; // used only when TESTING_MODE = false
-let currentUserGroup4FreeUsed = 0;
 
 function hasFullAccess(){
   // TNPSC Paid unlocks the general practice library.
@@ -1684,7 +1683,6 @@ async function updateGroup4SeriesCard(){
     return;
   }
   const isPaid = true;
-  const freeLeft = Math.max(0, FREE_GROUP4_SERIES_LIMIT - (currentUserGroup4FreeUsed || 0));
 
   try{
     const idx = await loadSeriesIndex();
@@ -1842,7 +1840,6 @@ async function startGroup4Series(){
   }
 
   const isPaid = true;
-  const freeLeft = Math.max(0, FREE_GROUP4_SERIES_LIMIT - (currentUserGroup4FreeUsed || 0));
 
   if(!isPaid && freeLeft <= 0){
     showGroup4PaywallModal();
@@ -1867,7 +1864,6 @@ function openSeriesUnitList(units, seriesSubject){
   const isGS = subj === 'gsseries';
   currentSubject = subj;
   const isPaid = isGS ? hasFullAccess() : hasGroup4SeriesAccess();
-  const freeLeft = Math.max(0, FREE_GROUP4_SERIES_LIMIT - (currentUserGroup4FreeUsed || 0));
   // GS series: free in testing mode / full access; Tamil keeps free-trial paywall when not testing
   const applyTamilPaywall = !isGS && !isPaid;
   const subtitle = isGS
@@ -3337,7 +3333,6 @@ async function loadPremiumStatus(){
     currentUserIsPremium = false;
     currentUserIsPaid = false;
     currentUserHasGroup4Series = false;
-    currentUserGroup4FreeUsed = 0;
   }
 }
 
