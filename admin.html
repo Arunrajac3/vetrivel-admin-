@@ -2664,7 +2664,8 @@ function renderAllUsersList(){
   emptyEl.style.display = 'none';
 
   users.forEach(u => {
-    const paid = !!(u.hasGroup4Series || u.isPremium);
+    const hasStandalonePaid = !!u.isPremium;
+    const hasGroup4Series = !!u.hasGroup4Series;
     const div = document.createElement('div');
     div.style.cssText = 'background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;';
     div.innerHTML = `
@@ -2673,15 +2674,16 @@ function renderAllUsersList(){
           <div style="font-weight:700;font-size:.9rem;">${(u.name || '—').replace(/</g,'&lt;')}</div>
           <div class="helptext">${(u.email || u.uid || '').replace(/</g,'&lt;')}</div>
           <div style="margin-top:6px;font-size:.78rem;">
-            Status:
-            <strong style="color:${paid ? 'var(--green)' : 'var(--muted)'}">${paid ? 'PAID ✅' : 'FREE'}</strong>
+            Access:
+            <strong style="color:${hasStandalonePaid ? 'var(--green)' : 'var(--muted)'}">${hasStandalonePaid ? 'TNPSC PAID ✅' : 'TNPSC FREE'}</strong>
+            · <strong style="color:${hasGroup4Series ? 'var(--green)' : 'var(--muted)'}">${hasGroup4Series ? 'GROUP 4 SERIES ✅' : 'NO GROUP 4 SERIES'}</strong>
             · Batch: <strong>${(u.batchName || u.batchId || '—').toString().replace(/</g,'&lt;')}</strong>
           </div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${paid
-            ? `<button class="btn danger user-revoke-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">Revoke Paid</button>`
-            : `<button class="btn green user-grant-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">Grant Paid</button>`
+          ${hasStandalonePaid
+            ? `<button class="btn danger user-revoke-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">Revoke TNPSC Paid</button>`
+            : `<button class="btn green user-grant-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">Grant TNPSC Paid</button>`
           }
           <button class="btn secondary user-perf-btn" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">📊 Results</button>
           <button class="btn danger user-delete-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">🗑️ Delete</button>
