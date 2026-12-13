@@ -35,6 +35,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/components.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
 <style>
   /* Vetrivel TNPSC — "notice board" direction.
      Ivory paper, serif display, hairline rules, numbered sections, navy + gold from the logo. */
@@ -346,23 +349,83 @@
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;}}
 
 </style>
+
+<style id="ve-practice-shared-theme">
+  /* Practice page uses the same Vetrivel site-wide design system as the home page. */
+  :root {
+    --paper:#FFFFFF; --paper2:#EBF0F7; --card:#FFFFFF; --ink:#101828; --navy:#0B1F44;
+    --blue:#1D4E9E; --gold:#B08534; --gold-bright:#E2C27A;
+    --muted:#546176; --rule:#DDE3EE; --rule-strong:#BCC7D8;
+    --green:#1C7243; --green-bg:#E6F4EC; --red:#A81E1E; --red-bg:#FBECEC; --gold-bg:#F7F1E4;
+    --serif:'Noto Sans Tamil','Segoe UI',system-ui,sans-serif;
+    --sans:'Noto Sans Tamil','Segoe UI',system-ui,sans-serif;
+  }
+  body, body.ve-body { background:#fff; color:var(--ink); font-family:var(--sans); }
+  .wrap { max-width:1152px; padding:0 16px 80px; }
+  h1,h2,h3,.section-title,.q-text,.result-score,.mix-title,.trust-num,.subj-card .name { font-family:var(--sans); }
+  .user-bar { padding:14px 0 8px; }
+  .hero { background:var(--brand-ink); color:#fff; border:0; border-radius:14px; margin:0 0 24px; padding:38px 34px; box-shadow:var(--shadow-2); }
+  .hero::before { display:none; }
+  .hero h1 { color:#fff; font-size:clamp(1.9rem,4vw,2.8rem); line-height:1.2; }
+  .hero .tagline { color:var(--text-on-dark-muted); }
+  .hero .sub-pill { background:rgba(226,194,122,.13); color:var(--brand-gold-on-dark); border:1px solid rgba(226,194,122,.45); border-radius:999px; }
+  .hero > img { border:0; border-radius:50%; padding:10px; width:124px; }
+  .btn { min-height:44px; border-radius:6px; background:var(--brand-blue); border-color:var(--brand-blue); padding:10px 18px; }
+  .btn:hover { background:var(--brand-blue-hover); border-color:var(--brand-blue-hover); }
+  .btn.secondary { background:#fff; color:var(--brand-navy); border:1px solid var(--border-strong); }
+  .btn.secondary:hover { background:var(--brand-blue-soft); color:var(--brand-blue); border-color:var(--brand-blue); }
+  .btn.green { background:var(--success); border-color:var(--success); }
+  .sales-banner { border-radius:14px; box-shadow:var(--shadow-2); }
+  .subj-grid { gap:14px; border:0; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  @media(min-width:700px) { .subj-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  .subj-card { border:1px solid var(--border); border-top:3px solid var(--brand-blue); border-radius:12px; padding:20px; background:#fff; box-shadow:var(--shadow-1); }
+  .subj-card::before { display:none; }
+  .subj-card:hover { background:var(--brand-blue-soft); border-color:#C9D9F3; }
+  .subj-card:hover .name,.subj-card:hover .count { color:var(--brand-navy); }
+  .subj-card:hover .count { border-color:var(--border-strong); }
+  .subj-card .name { color:var(--brand-navy); font-size:1rem; }
+  .subj-card .count { border-radius:999px; border-color:var(--border); }
+  .section-title { color:var(--brand-navy); font-size:1.35rem; margin:34px 0 16px; }
+  .section-title::before { color:var(--brand-gold); }
+  .section-title::after { background:var(--border); }
+  .card,.login-card,.report-modal { background:#fff; border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow-1); }
+  .login-card { border-top:3px solid var(--brand-blue); }
+  .login-card h2 { color:var(--brand-navy); }
+  .login-field input,.field input,.field textarea,.report-modal textarea { border:1px solid var(--border-strong); border-radius:6px; }
+  .chip-row { border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  .chip { background:#fff; border-right:1px solid var(--border); }
+  .chip.active { background:var(--brand-blue); }
+  .mix-card { border-radius:12px; border-bottom:3px solid var(--brand-gold); }
+  .trust-strip { background:#fff; border-color:var(--border); border-radius:12px; }
+  .trust-num,.result-score { color:var(--brand-navy); }
+  .quiz-top { border-color:var(--border); }
+  .opt { border-color:var(--border); border-radius:8px; background:#fff; }
+  .opt:hover,.opt.selected { border-color:var(--brand-blue); }
+  .progress-bar { background:var(--surface-2); border-radius:99px; overflow:hidden; }
+  .progress-fill { background:var(--brand-blue); }
+  #q-nav-panel { background:var(--surface); border-color:var(--border); border-radius:10px; }
+  .qn-cell { border-color:var(--border); border-radius:6px; }
+  .result-stats { border-color:var(--border); border-radius:10px; overflow:hidden; }
+  .result-stats .stat { background:var(--surface); border-color:var(--border); }
+  .empty { background:var(--surface); border:1px dashed var(--border-strong); border-radius:12px; }
+  #toast { border-radius:8px; box-shadow:var(--shadow-2); }
+  @media(max-width:760px) {
+    .wrap { padding:0 14px 76px; }
+    .hero { margin:0 0 20px; padding:26px 20px; border-radius:12px; grid-template-columns:minmax(0,1fr) 78px; }
+    .hero > img { width:76px; height:76px; grid-column:2; grid-row:1 / span 4; }
+    .hero h1 { font-size:clamp(1.5rem,7vw,2.1rem); }
+    .subj-grid { gap:10px; }
+    .subj-card { min-height:110px; padding:16px 13px; }
+  }
+  @media(max-width:380px) {
+    .hero { grid-template-columns:minmax(0,1fr) 64px; }
+    .hero > img { width:62px; height:62px; }
+  }
+</style>
+
 </head>
-<body class="light-mode">
-<header class="ve-practice-header">
-  <div class="ve-practice-header__inner">
-    <a class="ve-brand" href="/" aria-label="Vetrivel Exams home">
-      <img src="/assets/logo.png" alt="Vetrivel logo" width="44" height="44">
-      <span><strong>Vetrivel</strong><small>TNPSC Practice</small></span>
-    </a>
-    <nav class="ve-practice-nav" aria-label="Main navigation">
-      <a href="/">Home</a><a href="/exams/">Exams</a><a class="is-active" href="/practice/tnpsc/" aria-current="page">Practice</a><a href="/mock/">Mock Tests</a>
-    </nav>
-    <a class="ve-header-cta" href="#home-screen">Start Practice <span aria-hidden="true">→</span></a>
-  </div>
-</header>
-<div class="ticker" aria-hidden="true"><div class="ticker-track"><span>TNPSC Group 4 · Tamil &amp; English</span><span>அரசியலமைப்பு · Polity</span><span>தமிழ் Unit-wise Series</span><span>Unit-wise Practice</span><span>தமிழ் இலக்கணம்</span><span>வரலாறு · Geography</span><span>TNPSC Group 4 · Tamil &amp; English</span><span>அரசியலமைப்பு · Polity</span><span>Tamil Unit-wise Series</span><span>Unit-wise Practice</span><span>தமிழ் இலக்கணம்</span><span>வரலாறு · Geography</span></div></div>
-
-
+<body class="light-mode ve-body">
+<div id="ve-header"></div>
 <!-- ===== LOGIN / SIGNUP SCREEN ===== -->
 <div id="login-screen">
   <div class="login-card">
@@ -688,6 +751,7 @@
 </div>
 </div>
 
+<div id="ve-footer"></div>
 <div id="toast"></div>
 
 <script>
@@ -3260,5 +3324,6 @@ showScreen('home');
   }
 })();
 </script>
+<script src="/assets/js/layout.js"></script>
 </body>
 </html>
