@@ -925,8 +925,6 @@ auth.onAuthStateChanged(async user => {
     loadStreakForDisplay();
   } else {
     currentUserProfile = null;
-    currentUserIsPremium = false;
-    currentUserIsPaid = false;
     currentUserHasGroup4Series = false;
     userBar.textContent = '👤 Guest';
     loginLinkBtn.textContent = 'Login / Sign Up';
@@ -1533,23 +1531,9 @@ function isPYQQuestion(q){
 
 async function loadSubjects(){
   try{
-    // Public free pool contains PYQ only. Paid regular questions live in a
-    // separate public JSON file and are fetched only after paid access is granted.
+    // Free practice pool contains PYQ only. Tamil units load on demand from series-index.json.
     const pyqQuestions = await fetchJsonArray(DATA_DIR + 'questions-free.json');
-    let combinedQuestions = pyqQuestions.filter(q => q.active !== false && isPYQQuestion(q));
-
-    if(hasFullAccess()){
-      try{
-        const paidQuestions = await fetchJsonArray(DATA_DIR + 'questions-paid.json');
-        combinedQuestions = combinedQuestions.concat(
-          paidQuestions.filter(q => q.active !== false && !isPYQQuestion(q))
-        );
-      }catch(paidLoadError){
-        console.error('Paid question JSON could not be loaded:', paidLoadError);
-        toast('Paid question file load ஆகவில்லை. Admin-ல் questions-paid.json export செய்து data/ folder-ல் upload செய்யவும்.');
-      }
-    }
-
+    const combinedQuestions = pyqQuestions.filter(q => q.active !== false && isPYQQuestion(q));
     allQuestionsCache = combinedQuestions.filter(q => !PAID_ONLY_SUBJECTS.has(q.subject));
     document.getElementById('subj-loading').style.display = 'none';
 
@@ -1599,7 +1583,7 @@ async function loadSubjects(){
       note.innerHTML = `
         <div style="font-size:1.35rem;margin-bottom:6px;">🔓</div>
         <div style="font-weight:700;margin-bottom:4px;">அனைத்து PYQ தேர்வுகளும் இலவசம்</div>
-        <div class="helptext">Login செய்து TNPSC Previous Year Questions-ஐ எத்தனை முறை வேண்டுமானாலும் practice செய்யலாம். Unit-wise, subject-wise, aptitude மற்றும் mock tests Paid access-ல் கிடைக்கும்.</div>`;
+        <div class="helptext">Login செய்து TNPSC Previous Year Questions-ஐ எத்தனை முறை வேண்டுமானாலும் practice செய்யலாம். Tamil 50-unit series மட்டும் ₹199 paid batch members-க்கு கிடைக்கும்.</div>`;
       grid.appendChild(note);
     }
 
@@ -1658,28 +1642,25 @@ async function loadGSSeriesIndex(){
 }
 
 // ============================================================
-// TESTING MODE — set false when selling starts (₹199 paywall back)
-// true  = all logged-in users: full series + all subjects
-// false = paid / 1 free series test rules
-// ============================================================
+// TESTING MODE — keep disabled while selling the Tamil Unit-wise Series.
 const TESTING_MODE = false;
-const FREE_GROUP4_SERIES_LIMIT = 1; // used only when TESTING_MODE = false
 
 function hasFullAccess(){
-  // TNPSC Paid unlocks the general practice library.
-  return TESTING_MODE || currentUserIsPaid || isAdminUser();
+  return TESTING_MODE || isAdminUser();
 }
 
 function hasGroup4SeriesAccess(){
-  // Group 4 batch access is separate from general TNPSC Paid access.
-  return TESTING_MODE || currentUserHasGroup4Series || hasFullAccess();
+  return TESTING_MODE || currentUserHasGroup4Series || isAdminUser();
 }
 
 async function updateGroup4SeriesCard(){
   const actions = document.getElementById('group4-series-actions');
   if(!actions) return;
   if(!hasGroup4SeriesAccess()){
-    actions.innerHTML = '<span style="font-size:.78rem;color:#a5b4fc;">🔒 Group 4 Series members only</span>';
+    actions.innerHTML = `
+      <button type="button" id="unlock-group4-series-btn" class="btn">🔒 Unlock Tamil Series · ₹199</button>
+      <span style="font-size:.75rem;color:#a5b4fc;">50 unit-wise tests · PYQ access</span>`;
+    document.getElementById('unlock-group4-series-btn')?.addEventListener('click', showGroup4PaywallModal);
     return;
   }
   const isPaid = true;
@@ -1695,25 +1676,11 @@ async function updateGroup4SeriesCard(){
       return;
     }
 
-    if(isPaid){
-      actions.innerHTML = `
-        <button type="button" id="enter-group4-series-btn" class="btn" style="background:#22c55e;border:none;padding:8px 16px;font-size:.85rem;border-radius:10px;font-weight:700;cursor:pointer;">
-          🚀 Enter Series (${unitN} tests · ${count} Q)
-        </button>
-        <span style="font-size:.75rem;color:#a5b4fc;">${TESTING_MODE ? '🧪 Testing — all tests free' : 'Paid — unlimited tests'}</span>`;
-    } else if(freeLeft > 0){
-      actions.innerHTML = `
-        <button type="button" id="enter-group4-series-btn" class="btn" style="background:#22c55e;border:none;padding:8px 16px;font-size:.85rem;border-radius:10px;font-weight:700;cursor:pointer;">
-          🚀 Try 1 Free Test
-        </button>
-        <span style="font-size:.75rem;color:#a5b4fc;">${unitN} tests · Next tests → ₹199</span>`;
-    } else {
-      actions.innerHTML = `
-        <button type="button" id="enter-group4-series-btn" class="btn" style="background:#4f46e5;border:none;padding:8px 16px;font-size:.85rem;border-radius:10px;font-weight:700;cursor:pointer;">
-          🔒 Unlock Full Series · ₹199
-        </button>
-        <span style="font-size:.75rem;color:#a5b4fc;">Free trial used — pay to continue</span>`;
-    }
+    actions.innerHTML = `
+      <button type="button" id="enter-group4-series-btn" class="btn" style="background:#22c55e;border:none;padding:8px 16px;font-size:.85rem;border-radius:10px;font-weight:700;cursor:pointer;">
+        🚀 Enter Tamil Series (${unitN} units · ${count} Q)
+      </button>
+      <span style="font-size:.75rem;color:#a5b4fc;">Paid batch access · Unlimited tests</span>`;
     document.getElementById('enter-group4-series-btn')?.addEventListener('click', startGroup4Series);
   }catch(e){
     actions.innerHTML = `
@@ -1834,8 +1801,9 @@ async function canStartGroup4SeriesTest(){
 
 async function startGroup4Series(){
   if(!hasGroup4SeriesAccess()){
-    requireLogin('Group 4 Unit-wise practice — Login + Group 4 Series access');
-    toast('Group 4 Series access தேவை.');
+    if(!auth.currentUser) requireLogin('Tamil Unit-wise Series attempt செய்ய Login அவசியம்.');
+    else toast('Tamil Series access இல்லை. ₹199 payment செய்து access பெறுங்கள்.');
+    showGroup4PaywallModal();
     return;
   }
 
@@ -1864,25 +1832,16 @@ function openSeriesUnitList(units, seriesSubject){
   const isGS = subj === 'gsseries';
   currentSubject = subj;
   const isPaid = isGS ? hasFullAccess() : hasGroup4SeriesAccess();
-  // GS series: free in testing mode / full access; Tamil keeps free-trial paywall when not testing
   const applyTamilPaywall = !isGS && !isPaid;
   const subtitle = isGS
-    ? (TESTING_MODE || isPaid
-      ? '🔬 GS Unit-wise Series — Unit தேர்வு செய்யவும்'
-      : '🔬 GS Unit-wise Series — Login required')
-    : (isPaid
-      ? (TESTING_MODE
-        ? '🧪 Testing — எல்லா Tamil unit tests-உம் free'
-        : '📚 Tamil Unit-wise Series — எல்லா tests available')
-      : (freeLeft > 0
-        ? '📚 Tamil Unit-wise — 1 free test choose பண்ணுங்க'
-        : '📚 Tamil Unit-wise — Free trial முடிந்தது'));
+    ? '🔬 GS Unit-wise Series — Admin preview only'
+    : '📚 Tamil Unit-wise Series — எல்லா tests available';
 
   document.getElementById('class-subject-title').textContent = subtitle;
   const chipRow = document.getElementById('class-chip-row');
   chipRow.innerHTML = '';
 
-  if(applyTamilPaywall && freeLeft <= 0){
+  if(applyTamilPaywall){
     const note = document.createElement('div');
     note.className = 'card';
     note.style.cssText = 'margin-bottom:12px;text-align:center;';
@@ -2112,7 +2071,7 @@ function shuffleArray(arr){
 // testing / power users); everyone else (guest + free) is capped to 10–25 —
 // this is what makes unlimited Mix Test attempts sustainable for free users.
 function getMixQuestionRange(){
-  const isUnrestricted = isAdminUser() || currentUserIsPremium || currentUserIsPaid;
+  const isUnrestricted = isAdminUser();
   return isUnrestricted
     ? {min:25, max:200, step:5, defaultVal:50}
     : {min:10, max:25, step:5, defaultVal:15};
@@ -3299,9 +3258,7 @@ async function loadStreakForDisplay(){
 const ADMIN_EMAILS = ['arunrajac3sac@gmail.com'];
 const FREE_DAILY_QUIZ_LIMIT = 3;
 const GUEST_QUIZ_COUNT_KEY = 'vetrivel_guest_quizcount';
-let currentUserIsPremium = false;
-let currentUserIsPaid = false; // standalone TNPSC Paid access
-let currentUserHasGroup4Series = false; // Group 4 batch entitlement
+let currentUserHasGroup4Series = false; // Tamil Series batch entitlement
 
 function isAdminUser(){
   const user = auth.currentUser;
@@ -3311,27 +3268,19 @@ function isAdminUser(){
 async function loadPremiumStatus(){
   const user = auth.currentUser;
   if(!user){
-    currentUserIsPremium = false;
-    currentUserIsPaid = false;
     currentUserHasGroup4Series = false;
     return;
   }
   if(isAdminUser()){
-    currentUserIsPremium = true;
-    currentUserIsPaid = true;
     currentUserHasGroup4Series = true;
     return;
   }
   try{
     const doc = await db.collection('users').doc(user.uid).get();
     const d = doc.exists ? doc.data() : {};
-    currentUserIsPremium = !!d.isPremium;
-    currentUserIsPaid = !!d.isPremium;
     currentUserHasGroup4Series = !!d.hasGroup4Series;
     currentUserGroup4FreeUsed = d.group4SeriesFreeUsed || 0;
   }catch(e){
-    currentUserIsPremium = false;
-    currentUserIsPaid = false;
     currentUserHasGroup4Series = false;
   }
 }
