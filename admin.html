@@ -2511,7 +2511,6 @@ async function removeMemberFromBatch(batchId, email){
   const batchRef = db.collection(BATCHES_COLLECTION).doc(batchId);
   const batchDoc = await batchRef.get();
   if(!batchDoc.exists) return;
-  const b = batchDoc.data();
 
   const user = await findUserByEmail(email);
   const updates = {
@@ -2519,14 +2518,27 @@ async function removeMemberFromBatch(batchId, email){
   };
   if(user){
     updates.memberUids = firebase.firestore.FieldValue.arrayRemove(user.uid);
-    // Revoke series access if they are only in this batch
+  }
+
+  // Remove the member first, then check whether they still belong to another batch.
+  await batchRef.update(updates);
+
+  if(user){
+    const remainingBatches = await db.collection(BATCHES_COLLECTION)
+      .where('memberEmails', 'array-contains', email)
+      .get();
+    const remainingBatch = remainingBatches.empty
+      ? null
+      : remainingBatches.docs[0];
+
+    // Keep Group 4 access while another batch membership exists.
+    // Do not change isPremium: standalone paid access is independent.
     await db.collection(USERS_COLLECTION).doc(user.uid).set({
-      hasGroup4Series: false,
-      batchId: null,
-      batchName: null
+      hasGroup4Series: !remainingBatches.empty,
+      batchId: remainingBatch ? remainingBatch.id : null,
+      batchName: remainingBatch ? (remainingBatch.data().name || '') : null
     }, { merge: true });
   }
-  await batchRef.update(updates);
 }
 
 document.getElementById('perf-lookup-btn')?.addEventListener('click', async () => {
