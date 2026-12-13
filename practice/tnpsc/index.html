@@ -297,7 +297,15 @@
   #my-bookmarks-tab-btn,#my-performance-tab-btn,#install-app-btn{font-size:.86rem;}
 
   /* ===== Tamil Series launch banner ===== */
-  .sales-banner{position:relative;overflow:hidden;margin:22px 0 24px;padding:28px 26px 24px;
+.sales-banner.is-ready{visibility:visible}
+.sales-banner.member-banner{background:linear-gradient(130deg,#0B1F44,#174A86 58%,#1D4E9E)}
+.member-banner .sales-banner__price{display:none}
+.member-banner .sales-banner__stats>div:last-child{display:none}
+.member-banner .sales-banner__stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.member-banner .sales-banner__member-badge{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(151,225,184,.55);background:rgba(30,122,69,.24);color:#B8F0CE;border-radius:999px;padding:6px 12px;font-size:.72rem;font-weight:800}
+.member-banner .sales-banner__member-note{color:#D7E7FB;font-size:.86rem;line-height:1.65;margin:14px 0 0}
+.member-banner .sales-btn--primary{background:#fff;color:#0B1F44;border-color:#fff}
+  .sales-banner{visibility:hidden;position:relative;overflow:hidden;margin:22px 0 24px;padding:28px 26px 24px;
     color:#fff;background:linear-gradient(130deg,#102D62 0%,#1D4E9E 58%,#245FB5 100%);
     border:1px solid rgba(255,255,255,.18);border-radius:22px;box-shadow:0 16px 38px rgba(11,31,68,.14);}
   .sales-banner::after{content:'';position:absolute;width:250px;height:250px;right:-95px;bottom:-145px;
@@ -488,7 +496,7 @@
 
   <!-- Motivating banners -->
   <!-- Tamil Unit-wise Series launch advertisement -->
-  <section class="sales-banner" aria-labelledby="sales-banner-title">
+  <section class="sales-banner" id="sales-banner" aria-labelledby="sales-banner-title">
     <div class="sales-banner__top">
       <span class="sales-banner__eyebrow">VETRIVEL TNPSC · GROUP 4</span>
       <span class="sales-banner__price">₹199</span>
@@ -779,6 +787,21 @@ let isSignupMode = false;
 
 let currentUserProfile = null; // cached {name, email} for the logged-in user
 
+function renderSeriesBanner(){
+ const banner=document.getElementById('sales-banner'); if(!banner)return;
+ banner.classList.remove('member-banner');
+ if(hasGroup4SeriesAccess()){
+  banner.classList.add('member-banner');
+  banner.innerHTML='<div class="sales-banner__top"><span class="sales-banner__eyebrow">VETRIVEL TNPSC · YOUR LEARNING SPACE</span><span class="sales-banner__member-badge">✓ MEMBER ACCESS</span></div><h2 id="sales-banner-title">வெற்றிப் பயணம் தொடரட்டும்!</h2><p class="sales-banner__lead">உங்கள் Tamil Unit-wise Series அணுகல் செயல்பாட்டில் உள்ளது. தொடர்ந்து பயிற்சி செய்து உங்கள் இலக்கை அடையுங்கள்!</p><div class="sales-banner__stats"><div><strong>50</strong><span>Units Unlocked</span></div><div><strong>8,700+</strong><span>Practice Questions</span></div></div><div class="sales-banner__actions"><button type="button" class="sales-btn sales-btn--primary" id="member-continue-btn">Continue Learning →</button><button type="button" class="sales-btn sales-btn--secondary" id="member-pyq-btn">Practice PYQ</button></div><p class="sales-banner__member-note">🔓 உங்கள் உறுப்பினர் அணுகல் உறுதி செய்யப்பட்டுள்ளது.</p>';
+  document.getElementById('member-continue-btn')?.addEventListener('click',()=>startGroup4Series());
+  document.getElementById('member-pyq-btn')?.addEventListener('click',()=>openSubject('pyq'));
+ }else{
+  banner.innerHTML='<div class="sales-banner__top"><span class="sales-banner__eyebrow">VETRIVEL TNPSC · GROUP 4</span><span class="sales-banner__price">₹199</span></div><h2 id="sales-banner-title">தமிழ் Unit-wise Test Series</h2><p class="sales-banner__lead">Group 4 தேர்வுக்கான 50 அலகுகள் · திட்டமிட்ட பயிற்சி · தேர்வு முறையிலான வினாக்கள்</p><div class="sales-banner__stats"><div><strong id="trust-q-count">8,700+</strong><span>வினாக்கள்</span></div><div><strong id="trust-unit-count">50</strong><span>Units</span></div><div><strong>₹199</strong><span>ஒருமுறை கட்டணம்</span></div></div><div class="sales-banner__actions"><button type="button" class="sales-btn sales-btn--primary" id="sales-start-quiz-btn">Start Quiz</button><button type="button" class="sales-btn sales-btn--secondary" id="sales-free-test-btn">1 Free Test · PYQ</button></div><p class="sales-banner__note">இலவச PYQ பயிற்சியும் கிடைக்கும் · வேலுடன் வெற்றியை நோக்கி.</p>';
+  document.getElementById('sales-start-quiz-btn')?.addEventListener('click',async()=>{if(!auth.currentUser){showLoginOverlay();return;}const card=document.getElementById('group4-series-card');card?.scrollIntoView({behavior:'smooth',block:'center'});await updateGroup4SeriesCard();const enter=document.getElementById('enter-group4-series-btn');const unlock=document.getElementById('unlock-group4-series-btn');if(enter)enter.click();else if(unlock)unlock.click();else showGroup4PaywallModal();});
+  document.getElementById('sales-free-test-btn')?.addEventListener('click',()=>openSubject('pyq')); updateTrustStrip();
+ }
+ banner.classList.add('is-ready');
+}
 auth.onAuthStateChanged(async user => {
   const userBar = document.getElementById('user-bar-email');
   const loginLinkBtn = document.getElementById('logout-link-btn');
@@ -813,11 +836,13 @@ auth.onAuthStateChanged(async user => {
     currentUserProfile = {name: displayName, email: user.email};
     userBar.textContent = '👤 ' + displayName;
     await loadPremiumStatus();
+    renderSeriesBanner();
     loadSubjects();
     loadStreakForDisplay();
   } else {
     currentUserProfile = null;
     currentUserHasGroup4Series = false;
+    renderSeriesBanner();
     userBar.textContent = '👤 Guest';
     loginLinkBtn.textContent = 'Login / Sign Up';
     if(myPerfTab) myPerfTab.style.display = 'none';
@@ -1506,24 +1531,7 @@ async function updateTrustStrip(){
   if(uEl) uEl.textContent = units > 0 ? String(units) : '—';
 }
 
-document.getElementById('sales-start-quiz-btn')?.addEventListener('click', async () => {
-  if(!auth.currentUser){
-    showLoginOverlay();
-    return;
-  }
-  const card = document.getElementById('group4-series-card');
-  card?.scrollIntoView({ behavior:'smooth', block:'center' });
-  await updateGroup4SeriesCard();
-  const enterButton = document.getElementById('enter-group4-series-btn');
-  const unlockButton = document.getElementById('unlock-group4-series-btn');
-  if(enterButton) enterButton.click();
-  else if(unlockButton) unlockButton.click();
-  else showGroup4PaywallModal();
-});
 
-document.getElementById('sales-free-test-btn')?.addEventListener('click', () => {
-  openSubject('pyq');
-});
 
 async function loadSeriesIndex(){
   if(seriesIndexCache) return seriesIndexCache;
