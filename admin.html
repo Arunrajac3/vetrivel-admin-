@@ -990,7 +990,7 @@ select option{background:#fff;color:#263f5b;}
             <h3 style="margin-top:0;font-size:1rem;">⚡ Selective export (everyday use)</h3>
             <div class="helptext" style="margin-bottom:10px;">புது unit add / correction → <strong>அந்த file மட்டும்</strong> download + GitHub replace.</div>
 
-            <button class="btn green" id="export-free-only-btn" style="width:100%;margin-bottom:12px;">⬇️ Export Free only (questions-free.json)</button>
+            <button class="btn green" id="export-free-only-btn" style="width:100%;margin-bottom:12px;">⬇️ Export PYQ only (questions-free.json)</button>
 
             <div class="field">
               <label>Series type</label>
@@ -1672,6 +1672,12 @@ function mapQuestionDoc(doc){
   };
 }
 
+function isPYQExportQuestion(q){
+  return !!q && (q.isPYQ === true
+    || String(q.questionType || '').toUpperCase() === 'PYQ'
+    || String(q.subject || '').toLowerCase() === 'pyq');
+}
+
 function downloadJsonFile(filename, data){
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   const url = URL.createObjectURL(blob);
@@ -1695,6 +1701,7 @@ document.getElementById('export-split-btn')?.addEventListener('click', async () 
   try {
     const snap = await db.collection(QUESTIONS_COLLECTION).where('active', '==', true).get();
     const free = [];
+    const paid = [];
     const seriesByClass = {};
 
     const gsByClass = {};
@@ -1716,8 +1723,10 @@ document.getElementById('export-split-btn')?.addEventListener('click', async () 
         const k = q.class || 'பொது';
         if(!gsByClass[k]) gsByClass[k] = [];
         gsByClass[k].push(q);
-      } else {
+      } else if(isPYQExportQuestion(q)){
         free.push(q);
+      } else {
+        paid.push(q);
       }
     });
 
@@ -1745,8 +1754,10 @@ document.getElementById('export-split-btn')?.addEventListener('click', async () 
       units
     };
 
-    // Download free pool
+    // Free users receive PYQ only. Regular TNPSC questions are a separate paid pool.
     downloadJsonFile('questions-free.json', free);
+    await sleep(400);
+    downloadJsonFile('questions-paid.json', paid);
     await sleep(400);
 
     // Download series index
@@ -1832,18 +1843,18 @@ document.getElementById('export-free-only-btn')?.addEventListener('click', async
   const btn = document.getElementById('export-free-only-btn');
   resultEl.style.display = 'block';
   resultEl.style.color = 'var(--muted)';
-  resultEl.textContent = 'Loading free (non-series) questions...';
+  resultEl.textContent = 'Loading active PYQ questions...';
   btn.disabled = true;
   try{
     const snap = await db.collection(QUESTIONS_COLLECTION).where('active','==',true).get();
     const free = [];
     snap.forEach(doc => {
       const q = mapQuestionDoc(doc);
-      if(q.subject !== 'group4series' && q.subject !== 'gsseries') free.push(q);
+      if(q.subject !== 'group4series' && q.subject !== 'gsseries' && isPYQExportQuestion(q)) free.push(q);
     });
     downloadJsonFile('questions-free.json', free);
     resultEl.style.color = 'var(--green)';
-    resultEl.textContent = `✅ questions-free.json → ${free.length} Q\n\ndata/ folder-ல replace பண்ணுங்க.`;
+    resultEl.textContent = `✅ questions-free.json (PYQ only) → ${free.length} Q\n\ndata/ folder-ல replace பண்ணுங்க. Paid regular questions மாற்றினால் Full Export செய்து questions-paid.json-யும் replace செய்யவும்.`;
     toast(`✅ Free ${free.length} exported`, 'success');
   }catch(e){
     resultEl.style.color = 'var(--red)';
