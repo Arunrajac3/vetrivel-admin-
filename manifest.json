@@ -1,7 +1,7 @@
 {
   "name": "Vetrivel Exams",
   "short_name": "Vetrivel Exams",
-  "description": "TNPSC, SSC, RRB தேர்வுகளுக்கான Practice — வேலுடன் வெற்றியை நோக்கி",
+  "description": "TNPSC தேர்வுகளுக்கான பயிற்சி — வேலுடன் வெற்றியை நோக்கி",
   "start_url": "/practice/tnpsc/",
   "scope": "/",
   "display": "standalone",
