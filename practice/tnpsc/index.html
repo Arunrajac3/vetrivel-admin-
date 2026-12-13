@@ -3175,7 +3175,8 @@ async function loadPremiumStatus(){
   try{
     const doc = await db.collection('users').doc(user.uid).get();
     const d = doc.exists ? doc.data() : {};
-    currentUserHasGroup4Series = !!d.hasGroup4Series;
+    const expiry = d.group4ExpiresAt && d.group4ExpiresAt.toDate ? d.group4ExpiresAt.toDate() : null;
+    currentUserHasGroup4Series = !!d.hasGroup4Series && (!expiry || expiry.getTime() > Date.now());
   }catch(e){
     currentUserHasGroup4Series = false;
   }
