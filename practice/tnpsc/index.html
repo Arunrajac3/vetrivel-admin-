@@ -1525,25 +1525,37 @@ function normalizeQuestion(q){
   };
 }
 
+function isPYQQuestion(q){
+  if(!q) return false;
+  return q.isPYQ === true
+    || String(q.questionType || '').toUpperCase() === 'PYQ'
+    || String(q.subject || '').toLowerCase() === 'pyq';
+}
+
 async function loadSubjects(){
   try{
-    // Prefer data/questions-free.json. Fallback: root questions.json
-    let freeQuestions = [];
-    try{
-      freeQuestions = await fetchJsonArray(DATA_DIR + 'questions-free.json');
-    }catch(e1){
+    // Public free pool contains PYQ only. Paid regular questions live in a
+    // separate public JSON file and are fetched only after paid access is granted.
+    const pyqQuestions = await fetchJsonArray(DATA_DIR + 'questions-free.json');
+    let combinedQuestions = pyqQuestions.filter(q => q.active !== false && isPYQQuestion(q));
+
+    if(hasFullAccess()){
       try{
-        const all = await fetchJsonArray(DATA_DIR + 'questions.json');
-        freeQuestions = all.filter(q => q.subject !== 'group4series' && q.subject !== 'gsseries');
-      }catch(e2){
-        const all = await fetchJsonArray('/questions.json');
-        freeQuestions = all.filter(q => q.subject !== 'group4series' && q.subject !== 'gsseries');
+        const paidQuestions = await fetchJsonArray(DATA_DIR + 'questions-paid.json');
+        combinedQuestions = combinedQuestions.concat(
+          paidQuestions.filter(q => q.active !== false && !isPYQQuestion(q))
+        );
+      }catch(paidLoadError){
+        console.error('Paid question JSON could not be loaded:', paidLoadError);
+        toast('Paid question file load ஆகவில்லை. Admin-ல் questions-paid.json export செய்து data/ folder-ல் upload செய்யவும்.');
       }
     }
 
-    allQuestionsCache = freeQuestions.filter(q => q.active !== false && !PAID_ONLY_SUBJECTS.has(q.subject));
-
+    allQuestionsCache = combinedQuestions.filter(q => !PAID_ONLY_SUBJECTS.has(q.subject));
     document.getElementById('subj-loading').style.display = 'none';
+
+    const grid = document.getElementById('subj-grid');
+    grid.innerHTML = '';
 
     if(allQuestionsCache.length === 0){
       document.getElementById('subj-empty').style.display = 'block';
@@ -1554,44 +1566,42 @@ async function loadSubjects(){
 
     const subjectCounts = {};
     allQuestionsCache.forEach(q => {
-      subjectCounts[q.subject] = (subjectCounts[q.subject]||0) + 1;
+      subjectCounts[q.subject] = (subjectCounts[q.subject] || 0) + 1;
     });
 
-    const grid = document.getElementById('subj-grid');
-    grid.innerHTML = '';
-
-    if(allQuestionsCache.length >= 10){
+    if(hasFullAccess() && allQuestionsCache.length >= 10){
       const mixCard = document.createElement('div');
       mixCard.className = 'mix-card';
       mixCard.innerHTML = `
         <div class="mix-emoji">🎲</div>
         <div class="mix-text">
           <div class="mix-title">Random Mix Test</div>
-          <div class="mix-sub">${hasFullAccess() ? 'பல பாடங்களையும் கலந்து custom quiz' : 'Free users — Random Mix மட்டும் available'}</div>
+          <div class="mix-sub">பல பாடங்களையும் கலந்து custom quiz</div>
         </div>
         <div class="mix-arrow">›</div>`;
       mixCard.addEventListener('click', openMixModeSetup);
       grid.appendChild(mixCard);
     }
 
-    if(hasFullAccess()){
-      Object.keys(subjectCounts).forEach(subj => {
-        const meta = SUBJECT_META[subj] || {label:subj, emoji:'📘', accent:'blue'};
-        const card = document.createElement('div');
-        card.className = 'subj-card accent-' + (meta.accent || 'blue');
-        card.innerHTML = `<div class="emoji">${meta.emoji}</div><div class="name">${meta.label}</div><div class="count">${subjectCounts[subj]} வினாக்கள்</div>`;
-        card.addEventListener('click', () => openSubject(subj));
-        grid.appendChild(card);
-      });
-    } else {
-      const lockNote = document.createElement('div');
-      lockNote.className = 'card';
-      lockNote.style.cssText = 'grid-column:1/-1;text-align:center;padding:16px;';
-      lockNote.innerHTML = `
-        <div style="font-size:1.4rem;margin-bottom:6px;">🔒</div>
-        <div style="font-weight:700;margin-bottom:4px;">Subject-wise Practice — Paid only</div>
-        <div class="helptext">Free account-ல Random Mix மட்டும். எல்லா subjects access பண்ண Paid ஆக upgrade பண்ணுங்க.</div>`;
-      grid.appendChild(lockNote);
+    Object.keys(subjectCounts).sort().forEach(subj => {
+      const meta = SUBJECT_META[subj] || {label:subj, emoji:'📘', accent:'blue'};
+      const card = document.createElement('div');
+      card.className = 'subj-card accent-' + (meta.accent || 'blue');
+      const typeLabel = hasFullAccess() ? 'வினாக்கள்' : 'PYQ வினாக்கள்';
+      card.innerHTML = `<div class="emoji">${meta.emoji}</div><div class="name">${meta.label}</div><div class="count">${subjectCounts[subj]} ${typeLabel}</div>`;
+      card.addEventListener('click', () => openSubject(subj));
+      grid.appendChild(card);
+    });
+
+    if(!hasFullAccess()){
+      const note = document.createElement('div');
+      note.className = 'card';
+      note.style.cssText = 'grid-column:1/-1;text-align:center;padding:16px;';
+      note.innerHTML = `
+        <div style="font-size:1.35rem;margin-bottom:6px;">🔓</div>
+        <div style="font-weight:700;margin-bottom:4px;">அனைத்து PYQ தேர்வுகளும் இலவசம்</div>
+        <div class="helptext">Login செய்து TNPSC Previous Year Questions-ஐ எத்தனை முறை வேண்டுமானாலும் practice செய்யலாம். Unit-wise, subject-wise, aptitude மற்றும் mock tests Paid access-ல் கிடைக்கும்.</div>`;
+      grid.appendChild(note);
     }
 
     updateGroup4SeriesCard();
@@ -1653,7 +1663,7 @@ async function loadGSSeriesIndex(){
 // true  = all logged-in users: full series + all subjects
 // false = paid / 1 free series test rules
 // ============================================================
-const TESTING_MODE = true;
+const TESTING_MODE = false;
 const FREE_GROUP4_SERIES_LIMIT = 1; // used only when TESTING_MODE = false
 let currentUserGroup4FreeUsed = 0;
 
@@ -1664,7 +1674,11 @@ function hasFullAccess(){
 async function updateGroup4SeriesCard(){
   const actions = document.getElementById('group4-series-actions');
   if(!actions) return;
-  const isPaid = hasFullAccess();
+  if(!hasFullAccess()){
+    actions.innerHTML = '<span style="font-size:.78rem;color:#a5b4fc;">🔒 Paid members only</span>';
+    return;
+  }
+  const isPaid = true;
   const freeLeft = Math.max(0, FREE_GROUP4_SERIES_LIMIT - (currentUserGroup4FreeUsed || 0));
 
   try{
@@ -1708,6 +1722,10 @@ async function updateGroup4SeriesCard(){
 async function updateGSSeriesCard(){
   const actions = document.getElementById('gs-series-actions');
   if(!actions) return;
+  if(!hasFullAccess()){
+    actions.innerHTML = '<span style="font-size:.78rem;color:#a5b4fc;">🔒 Paid members only</span>';
+    return;
+  }
   const isPaid = hasFullAccess();
   try{
     const idx = await loadGSSeriesIndex();
@@ -1947,7 +1965,13 @@ function openSeriesUnitList(units, seriesSubject){
 let currentSubject = null;
 
 function openSubject(subj){
-  if(!requirePaid('Subject practice')) return;
+  const subjectQuestions = allQuestionsCache.filter(q => q.subject === subj);
+  const isFreePYQSubject = subjectQuestions.length > 0 && subjectQuestions.every(isPYQQuestion);
+  if(!hasFullAccess() && !isFreePYQSubject){
+    requireLogin('இந்த practice section Paid users மட்டும்.');
+    toast('Subject-wise practice-க்கு Paid access தேவை.');
+    return;
+  }
   currentSubject = subj;
   const meta = SUBJECT_META[subj] || {label:subj, emoji:'📘'};
   const isSeries = subj === 'group4series' || subj === 'gsseries';
@@ -1955,7 +1979,6 @@ function openSubject(subj){
     ? `${meta.emoji} ${meta.label} — Unit தேர்வு செய்யவும்`
     : `${meta.emoji} ${meta.label} — வகுப்பு / ஆண்டு தேர்வு செய்யவும்`;
 
-  const subjectQuestions = allQuestionsCache.filter(q => q.subject === subj);
   const classCounts = {};
   subjectQuestions.forEach(q => {
     const k = q.class || 'பொது';
@@ -2025,9 +2048,15 @@ let qSelectedAnswer = [];    // stores the selected option index per question (f
 // so that navigating back via the question navigator or re-answering never desyncs the tally.
 
 function startQuiz(subj, klass){
-  if(!requirePaid('Subject quiz')) return;
   const pool = allQuestionsCache.filter(q => q.subject===subj && (q.class||'பொது')===klass);
   if(pool.length === 0){ toast('இந்த பிரிவில் வினாக்கள் இல்லை.'); return; }
+  const isFreePYQPool = pool.every(isPYQQuestion);
+  if(!hasFullAccess() && !isFreePYQPool){
+    requireLogin('இந்த test Paid users மட்டும்.');
+    toast('இந்த test-க்கு Paid access தேவை.');
+    return;
+  }
+  if(isFreePYQPool && !requireLogin('PYQ test attempt செய்ய Login அவசியம்.')) return;
 
   // Shuffled every attempt — so retrying the same subject/class doesn't show
   // the exact same sequence (helps against answer-position memorization).
@@ -2043,17 +2072,18 @@ function startQuiz(subj, klass){
 // Mix Mode pre-shuffles the pool itself before calling this, so no extra
 // shuffling happens here either way — this function just wires up state.
 async function startQuizWithPool(orderedPool, titleText, subjForRetry, klassForRetry){
-  // Guest OK — practice without login. Save results needs login (handled at finish).
-
   const isMixMode = subjForRetry === 'MIX_MODE';
   const isBookmark = subjForRetry === 'BOOKMARK_MODE';
+  const poolIsPYQ = (orderedPool || []).length > 0 && (orderedPool || []).every(isPYQQuestion);
 
-  // Subject quizzes: paid / testing / series free-trial path
-  const isSeries = subjForRetry === 'group4series' || subjForRetry === 'gsseries';
-  if(!isMixMode && !isBookmark && !isSeries && !hasFullAccess()){
-    toast('Subject quizzes Paid users மட்டும். Random Mix use பண்ணுங்க.');
+  // All non-PYQ test types, including series and Random Mix, require paid access.
+  if(!hasFullAccess() && !poolIsPYQ){
+    requireLogin('இந்த test Paid users மட்டும்.');
+    toast('இந்த test-க்கு Paid access தேவை.');
     return;
   }
+  // Every free PYQ attempt requires an authenticated account.
+  if(poolIsPYQ && !requireLogin('PYQ test attempt செய்ய Login அவசியம்.')) return;
 
   // Daily limit only for unpaid on mix is optional — unpaid can use mix freely
   if(!isMixMode && !isBookmark){
@@ -2106,7 +2136,11 @@ function getMixQuestionRange(){
 }
 
 function openMixModeSetup(){
-  // Guest can use Random Mix without login
+  if(!hasFullAccess()){
+    requireLogin('Random Mix Test Paid users மட்டும்.');
+    toast('Random Mix Test-க்கு Paid access தேவை. Free-ல் அனைத்து PYQ tests-உம் கிடைக்கும்.');
+    return;
+  }
   const subjectsPresent = [...new Set(allQuestionsCache.filter(q => !PAID_ONLY_SUBJECTS.has(q.subject)).map(q => q.subject))];
   const checksContainer = document.getElementById('mix-subject-checks');
   checksContainer.innerHTML = '';
