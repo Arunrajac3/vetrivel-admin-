@@ -2692,6 +2692,7 @@ function renderAllUsersList(){
   emptyEl.style.display = 'none';
 
   users.forEach(u => {
+    const hasGroup4Series = !!u.hasGroup4Series;
     const expiryDate = u.group4ExpiresAt && u.group4ExpiresAt.toDate ? u.group4ExpiresAt.toDate() : null;
     const isExpired = !!(hasGroup4Series && expiryDate && expiryDate.getTime() <= Date.now());
     const isActive = !!(hasGroup4Series && !isExpired);
