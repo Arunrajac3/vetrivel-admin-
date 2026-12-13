@@ -2384,13 +2384,28 @@ async function loadBatches(){
     // delete batch
     listEl.querySelectorAll('.batch-delete-btn').forEach(btn => {
       btn.addEventListener('click', async () => {
-        if(!confirm(`Delete batch "${btn.dataset.name}"? Members will keep hasGroup4Series unless you remove them first.`)) return;
+        if(!confirm(`Delete batch "${btn.dataset.name}"? Members will lose access from this batch unless they have another batch or TNPSC Paid access.`)) return;
         try{
-          await db.collection(BATCHES_COLLECTION).doc(btn.dataset.id).delete();
-          toast('Batch deleted', 'success');
+          const batchId = btn.dataset.id;
+          const batchRef = db.collection(BATCHES_COLLECTION).doc(batchId);
+          const batchDoc = await batchRef.get();
+          if(!batchDoc.exists) throw new Error('Batch not found');
+
+          // Revoke this batch's entitlement for each member, while preserving
+          // access from any other batch or standalone TNPSC Paid entitlement.
+          const memberEmails = batchDoc.data().memberEmails || [];
+          for(const email of memberEmails){
+            await removeMemberFromBatch(batchId, email);
+          }
+
+          // Delete only after every member cleanup succeeds.
+          await batchRef.delete();
+          toast('Batch deleted and memberships updated', 'success');
           loadBatches();
+          loadAllUsers();
+          loadStats();
         }catch(e){
-          toast('Error: ' + e.message, 'error');
+          toast('Batch delete stopped: ' + e.message, 'error');
         }
       });
     });
@@ -2757,25 +2772,23 @@ function renderAllUsersList(){
         const uid = btn.dataset.uid;
         const userEmail = (btn.dataset.email || '').toLowerCase();
 
-        // Remove from batches
-        try{
-          const batchSnap = await db.collection(BATCHES_COLLECTION).get();
-          const updates = [];
-          batchSnap.forEach(doc => {
-            const b = doc.data();
-            const emails = b.memberEmails || [];
-            const uids = b.memberUids || [];
-            if(emails.includes(userEmail) || uids.includes(uid)){
-              updates.push(doc.ref.update({
-                memberEmails: firebase.firestore.FieldValue.arrayRemove(userEmail),
-                memberUids: firebase.firestore.FieldValue.arrayRemove(uid)
-              }));
-            }
-          });
-          await Promise.all(updates);
-        }catch(batchErr){
-          console.warn('Batch cleanup:', batchErr);
-        }
+        // Remove from every batch before deleting the user profile.
+        // If cleanup fails, stop here so the profile is not deleted while
+        // stale batch membership records remain.
+        const batchSnap = await db.collection(BATCHES_COLLECTION).get();
+        const updates = [];
+        batchSnap.forEach(doc => {
+          const b = doc.data();
+          const emails = b.memberEmails || [];
+          const uids = b.memberUids || [];
+          if(emails.includes(userEmail) || uids.includes(uid)){
+            updates.push(doc.ref.update({
+              memberEmails: firebase.firestore.FieldValue.arrayRemove(userEmail),
+              memberUids: firebase.firestore.FieldValue.arrayRemove(uid)
+            }));
+          }
+        });
+        await Promise.all(updates);
 
         await db.collection(USERS_COLLECTION).doc(uid).delete();
         toast('User deleted from list', 'success');
