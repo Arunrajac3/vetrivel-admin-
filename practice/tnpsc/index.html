@@ -927,6 +927,7 @@ auth.onAuthStateChanged(async user => {
     currentUserProfile = null;
     currentUserIsPremium = false;
     currentUserIsPaid = false;
+    currentUserHasGroup4Series = false;
     userBar.textContent = '👤 Guest';
     loginLinkBtn.textContent = 'Login / Sign Up';
     if(myPerfTab) myPerfTab.style.display = 'none';
@@ -1666,14 +1667,20 @@ const FREE_GROUP4_SERIES_LIMIT = 1; // used only when TESTING_MODE = false
 let currentUserGroup4FreeUsed = 0;
 
 function hasFullAccess(){
+  // TNPSC Paid unlocks the general practice library.
   return TESTING_MODE || currentUserIsPaid || isAdminUser();
+}
+
+function hasGroup4SeriesAccess(){
+  // Group 4 batch access is separate from general TNPSC Paid access.
+  return TESTING_MODE || currentUserHasGroup4Series || hasFullAccess();
 }
 
 async function updateGroup4SeriesCard(){
   const actions = document.getElementById('group4-series-actions');
   if(!actions) return;
-  if(!hasFullAccess()){
-    actions.innerHTML = '<span style="font-size:.78rem;color:#a5b4fc;">🔒 Paid members only</span>';
+  if(!hasGroup4SeriesAccess()){
+    actions.innerHTML = '<span style="font-size:.78rem;color:#a5b4fc;">🔒 Group 4 Series members only</span>';
     return;
   }
   const isPaid = true;
@@ -1823,12 +1830,16 @@ function showGroup4PaywallModal(){
 
 /** Returns true if user may start a series unit test. Consumes free trial on first use. */
 async function canStartGroup4SeriesTest(){
-  // Group 4 series is a paid feature; no free-trial counter is used.
-  return hasFullAccess();
+  // Group 4 series access is granted by its batch membership or TNPSC Paid.
+  return hasGroup4SeriesAccess();
 }
 
 async function startGroup4Series(){
-  if(!requirePaid('Group 4 Unit-wise practice')) return;
+  if(!hasGroup4SeriesAccess()){
+    requireLogin('Group 4 Unit-wise practice — Login + Group 4 Series access');
+    toast('Group 4 Series access தேவை.');
+    return;
+  }
 
   const isPaid = true;
   const freeLeft = Math.max(0, FREE_GROUP4_SERIES_LIMIT - (currentUserGroup4FreeUsed || 0));
@@ -1855,7 +1866,7 @@ function openSeriesUnitList(units, seriesSubject){
   const subj = seriesSubject || 'group4series';
   const isGS = subj === 'gsseries';
   currentSubject = subj;
-  const isPaid = hasFullAccess();
+  const isPaid = isGS ? hasFullAccess() : hasGroup4SeriesAccess();
   const freeLeft = Math.max(0, FREE_GROUP4_SERIES_LIMIT - (currentUserGroup4FreeUsed || 0));
   // GS series: free in testing mode / full access; Tamil keeps free-trial paywall when not testing
   const applyTamilPaywall = !isGS && !isPaid;
@@ -1940,7 +1951,8 @@ let currentSubject = null;
 function openSubject(subj){
   const subjectQuestions = allQuestionsCache.filter(q => q.subject === subj);
   const isFreePYQSubject = subjectQuestions.length > 0 && subjectQuestions.every(isPYQQuestion);
-  if(!hasFullAccess() && !isFreePYQSubject){
+  const hasSubjectAccess = subj === 'group4series' ? hasGroup4SeriesAccess() : hasFullAccess();
+  if(!hasSubjectAccess && !isFreePYQSubject){
     requireLogin('இந்த practice section Paid users மட்டும்.');
     toast('Subject-wise practice-க்கு Paid access தேவை.');
     return;
@@ -2024,7 +2036,8 @@ function startQuiz(subj, klass){
   const pool = allQuestionsCache.filter(q => q.subject===subj && (q.class||'பொது')===klass);
   if(pool.length === 0){ toast('இந்த பிரிவில் வினாக்கள் இல்லை.'); return; }
   const isFreePYQPool = pool.every(isPYQQuestion);
-  if(!hasFullAccess() && !isFreePYQPool){
+  const hasPoolAccess = subj === 'group4series' ? hasGroup4SeriesAccess() : hasFullAccess();
+  if(!hasPoolAccess && !isFreePYQPool){
     requireLogin('இந்த test Paid users மட்டும்.');
     toast('இந்த test-க்கு Paid access தேவை.');
     return;
@@ -2050,7 +2063,8 @@ async function startQuizWithPool(orderedPool, titleText, subjForRetry, klassForR
   const poolIsPYQ = (orderedPool || []).length > 0 && (orderedPool || []).every(isPYQQuestion);
 
   // All non-PYQ test types, including series and Random Mix, require paid access.
-  if(!hasFullAccess() && !poolIsPYQ){
+  const hasSeriesAccess = subjForRetry === 'group4series' ? hasGroup4SeriesAccess() : hasFullAccess();
+  if(!hasSeriesAccess && !poolIsPYQ){
     requireLogin('இந்த test Paid users மட்டும்.');
     toast('இந்த test-க்கு Paid access தேவை.');
     return;
@@ -3290,7 +3304,8 @@ const ADMIN_EMAILS = ['arunrajac3sac@gmail.com'];
 const FREE_DAILY_QUIZ_LIMIT = 3;
 const GUEST_QUIZ_COUNT_KEY = 'vetrivel_guest_quizcount';
 let currentUserIsPremium = false;
-let currentUserIsPaid = false; // hasGroup4Series || isPremium || admin
+let currentUserIsPaid = false; // standalone TNPSC Paid access
+let currentUserHasGroup4Series = false; // Group 4 batch entitlement
 
 function isAdminUser(){
   const user = auth.currentUser;
@@ -3302,23 +3317,26 @@ async function loadPremiumStatus(){
   if(!user){
     currentUserIsPremium = false;
     currentUserIsPaid = false;
+    currentUserHasGroup4Series = false;
     return;
   }
   if(isAdminUser()){
     currentUserIsPremium = true;
     currentUserIsPaid = true;
+    currentUserHasGroup4Series = true;
     return;
   }
   try{
     const doc = await db.collection('users').doc(user.uid).get();
     const d = doc.exists ? doc.data() : {};
     currentUserIsPremium = !!d.isPremium;
-    // Paid = batch series unlock OR premium flag
-    currentUserIsPaid = !!(d.hasGroup4Series || d.isPremium);
+    currentUserIsPaid = !!d.isPremium;
+    currentUserHasGroup4Series = !!d.hasGroup4Series;
     currentUserGroup4FreeUsed = d.group4SeriesFreeUsed || 0;
   }catch(e){
     currentUserIsPremium = false;
     currentUserIsPaid = false;
+    currentUserHasGroup4Series = false;
     currentUserGroup4FreeUsed = 0;
   }
 }
