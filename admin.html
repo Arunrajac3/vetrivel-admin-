@@ -2695,9 +2695,10 @@ function renderAllUsersList(){
     btn.addEventListener('click', async () => {
       if(!confirm(`Grant Paid access to ${btn.dataset.email}?`)) return;
       try{
+        // Standalone Paid grant is separate from Group 4 batch membership.
         await db.collection(USERS_COLLECTION).doc(btn.dataset.uid).set({
-          hasGroup4Series: true,
-          group4PurchasedAt: firebase.firestore.FieldValue.serverTimestamp()
+          isPremium: true,
+          premiumGrantedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
         toast('Paid access granted', 'success');
         loadAllUsers();
@@ -2710,11 +2711,22 @@ function renderAllUsersList(){
     btn.addEventListener('click', async () => {
       if(!confirm(`Revoke Paid access for ${btn.dataset.email}?`)) return;
       try{
+        // Revoke standalone Paid access, but retain Group 4 access if
+        // the user is still listed in any active batch.
+        const user = allUsersCache.find(u => u.uid === btn.dataset.uid);
+        const email = (user?.email || btn.dataset.email || '').trim().toLowerCase();
+        const memberships = email
+          ? await db.collection(BATCHES_COLLECTION)
+              .where('memberEmails', 'array-contains', email)
+              .get()
+          : { empty: true, docs: [] };
+        const remainingBatch = memberships.empty ? null : memberships.docs[0];
+
         await db.collection(USERS_COLLECTION).doc(btn.dataset.uid).set({
-          hasGroup4Series: false,
           isPremium: false,
-          batchId: null,
-          batchName: null
+          hasGroup4Series: !memberships.empty,
+          batchId: remainingBatch ? remainingBatch.id : null,
+          batchName: remainingBatch ? (remainingBatch.data().name || '') : null
         }, { merge: true });
         toast('Paid access revoked', 'success');
         loadAllUsers();
