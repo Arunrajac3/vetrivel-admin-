@@ -3496,9 +3496,12 @@ let allQuestionsCache = [];
 let currentPage = 1;
 const PAGE_SIZE = 20;
 let filteredList = [];
+let appliedBrowseFilters = null;
+let browseLoadVersion = 0;
 let selectedIds = new Set(); // persists across pages/filters until manually cleared
 
 async function loadBrowseList(){
+  const loadVersion = ++browseLoadVersion;
   const tbody = document.getElementById('browse-tbody');
   const emptyEl = document.getElementById('browse-empty');
   if(emptyEl) emptyEl.style.display = 'none';
@@ -3537,6 +3540,8 @@ async function loadBrowseList(){
       }
     }
 
+    if(loadVersion !== browseLoadVersion) return;
+
     allQuestionsCache = [];
     snap.forEach(doc => {
       const data=doc.data();
@@ -3560,6 +3565,7 @@ async function loadBrowseList(){
       return true;
     });
 
+    appliedBrowseFilters = { examCategory, examName, subj, klassRaw, search };
     currentPage = 1;
     renderBrowseTable();
     updateRenameInfo();
@@ -3608,6 +3614,9 @@ function updateBulkQuestionTypePreview(){
 document.getElementById('bulk-question-type-btn')?.addEventListener('click', async () => {
   const subject = (document.getElementById('filter-subject')?.value || '').trim();
   const klass = (document.getElementById('filter-class')?.value || '').trim();
+  const examCategory = (document.getElementById('filter-exam-category')?.value || '').trim();
+  const examName = (document.getElementById('filter-exam-name')?.value || '').trim();
+  const search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
   const targetType = document.getElementById('bulk-question-type-target')?.value || 'PYQ';
   const yearInput = (document.getElementById('bulk-question-type-year')?.value || '').trim();
   const resultEl = document.getElementById('bulk-question-type-result');
@@ -3619,43 +3628,96 @@ document.getElementById('bulk-question-type-btn')?.addEventListener('click', asy
     resultEl.textContent = '❌ Subject + Class/Unit filter இரண்டும் கட்டாயம்.';
     return;
   }
-  const targets = filteredList.filter(q => q && q.id && q.active !== false);
-  if(!targets.length){
+  const filtersMatch = appliedBrowseFilters
+    && appliedBrowseFilters.examCategory === examCategory
+    && appliedBrowseFilters.examName === examName
+    && appliedBrowseFilters.subj === subject
+    && appliedBrowseFilters.klassRaw === klass
+    && appliedBrowseFilters.search === search;
+  if(!filtersMatch){
     resultEl.style.color = 'var(--red)';
-    resultEl.textContent = '❌ Filter result-ல் active questions இல்லை.';
+    resultEl.textContent = '❌ Filter values மாற்றப்பட்டுள்ளன. முதலில் Filter button அழுத்தி புதிய result load செய்யவும்.';
+    updateBulkQuestionTypePreview();
     return;
   }
-  const label = targetType === 'PYQ' ? 'PYQ' : 'Regular Practice';
-  const scopeText = `Subject: ${subject}\nClass/Unit contains: ${klass}\nQuestions: ${targets.length}\nNew type: ${label}`;
-  if(!confirm(`இந்த filter result-ல் உள்ள ${targets.length} questions-க்கு Question Type = ${label} மாற்றவா?\n\n${scopeText}\n\nQuestion content மாற்றப்படாது.`)) return;
 
+  const label = targetType === 'PYQ' ? 'PYQ' : 'Regular Practice';
   const originalLabel = btn.textContent;
   btn.disabled = true;
-  btn.textContent = 'Updating...';
+  btn.textContent = 'Loading complete result...';
   resultEl.style.color = 'var(--muted)';
-  resultEl.textContent = `Updating 0/${targets.length}...`;
+  resultEl.textContent = 'Matching questions முழுவதும் fetch செய்யப்படுகிறது...';
+
   try{
+    // The browse table is intentionally capped. Bulk operations fetch every
+    // document for the selected subject, then apply the exact UI filters.
+    const PAGE_SIZE_BULK = 400;
+    const baseQuery = db.collection(QUESTIONS_COLLECTION)
+      .where('subject', '==', subject)
+      .orderBy(firebase.firestore.FieldPath.documentId())
+      .limit(PAGE_SIZE_BULK);
+    let lastDoc = null;
+    let scanned = 0;
+    const targets = [];
+
+    while(true){
+      const query = lastDoc ? baseQuery.startAfter(lastDoc) : baseQuery;
+      const snap = await query.get();
+      if(snap.empty) break;
+
+      snap.forEach(doc => {
+        const data = doc.data();
+        const q = { id: doc.id, examCategory: data.examCategory || 'TNPSC', examName: data.examName || 'TNPSC_LEGACY', ...data };
+        const qCategory = String(q.examCategory || 'TNPSC').toUpperCase();
+        if(examCategory && qCategory !== examCategory) return;
+        if(examName && (q.examName || 'TNPSC_LEGACY') !== examName) return;
+        if(q.subject !== subject) return;
+        const qClass = String(q.class || '').toLowerCase();
+        const wantedClass = klass.toLowerCase();
+        if(qClass !== wantedClass && !qClass.includes(wantedClass)) return;
+        if(search && !String(q.questionText || '').toLowerCase().includes(search)) return;
+        if(q.active === false) return;
+        targets.push(q);
+      });
+
+      scanned += snap.size;
+      lastDoc = snap.docs[snap.docs.length - 1];
+      resultEl.textContent = `Scanned ${scanned} documents · ${targets.length} matching active questions...`;
+      if(snap.size < PAGE_SIZE_BULK) break;
+    }
+
+    if(!targets.length){
+      resultEl.style.color = 'var(--red)';
+      resultEl.textContent = '❌ இந்த filter-க்கு active questions கிடைக்கவில்லை.';
+      return;
+    }
+
+    const scopeText = `Subject: ${subject}\nClass/Unit contains: ${klass}\nExam Category: ${examCategory || 'All'}\nSpecific Exam: ${examName || 'All'}\nSearch: ${search || 'None'}\nMatching active questions: ${targets.length}\nNew type: ${label}`;
+    if(!confirm(`முழுமையாக fetch செய்யப்பட்ட ${targets.length} questions-க்கு Question Type = ${label} மாற்றவா?\n\n${scopeText}\n\nQuestion content மாற்றப்படாது.`)) return;
+
+    btn.textContent = 'Updating...';
+    resultEl.textContent = `Updating 0/${targets.length}...`;
     const BATCH_SIZE = 450;
     let updated = 0;
     for(let i = 0; i < targets.length; i += BATCH_SIZE){
       const chunk = targets.slice(i, i + BATCH_SIZE);
       const batch = db.batch();
       chunk.forEach(q => {
-        const updates = {
+        batch.update(db.collection(QUESTIONS_COLLECTION).doc(q.id), {
           questionType: targetType,
           isPYQ: targetType === 'PYQ',
           pyqYear: targetType === 'PYQ' ? (yearInput || q.pyqYear || null) : null,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
           updatedBy: auth.currentUser.email
-        };
-        batch.update(db.collection(QUESTIONS_COLLECTION).doc(q.id), updates);
+        });
       });
       await batch.commit();
       updated += chunk.length;
       resultEl.textContent = `Updating ${updated}/${targets.length}...`;
     }
+
     resultEl.style.color = 'var(--green)';
-    resultEl.textContent = `✅ ${updated} questions updated.\nQuestion Type: ${label}\nQuestion content and Difficulty were not changed.`;
+    resultEl.textContent = `✅ ${updated} questions updated.\nQuestion Type: ${label}\nAll matching documents were fetched before update.\nQuestion content and Difficulty were not changed.`;
     toast(`${updated} questions → ${label}`, 'success');
     await loadBrowseList();
     loadStats();
