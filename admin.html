@@ -3658,6 +3658,8 @@ document.getElementById('bulk-question-type-btn')?.addEventListener('click', asy
   resultEl.style.color = 'var(--muted)';
   resultEl.textContent = 'Matching questions முழுவதும் fetch செய்யப்படுகிறது...';
 
+  let completedCount = 0;
+  let requestedCount = 0;
   try{
     // The browse table is intentionally capped. Bulk operations fetch every
     // document for the selected subject, then apply the exact UI filters.
@@ -3701,6 +3703,7 @@ document.getElementById('bulk-question-type-btn')?.addEventListener('click', asy
       resultEl.textContent = '❌ இந்த filter-க்கு active questions கிடைக்கவில்லை.';
       return;
     }
+    requestedCount = targets.length;
 
     const scopeText = `Subject: ${subject}\nClass/Unit contains: ${klass}\nExam Category: ${examCategory || 'All'}\nSpecific Exam: ${examName || 'All'}\nSearch: ${search || 'None'}\nMatching active questions: ${targets.length}\nNew type: ${label}`;
     if(!confirm(`முழுமையாக fetch செய்யப்பட்ட ${targets.length} questions-க்கு Question Type = ${label} மாற்றவா?\n\n${scopeText}\n\nQuestion content மாற்றப்படாது.`)) return;
@@ -3719,7 +3722,6 @@ document.getElementById('bulk-question-type-btn')?.addEventListener('click', asy
     // Re-read only these target questions inside the transaction so concurrent
     // conversions calculate the delta from the latest committed state.
     const BATCH_SIZE = 450;
-    let updated = 0;
     let totalPyqDelta = 0;
     for(let i = 0; i < targets.length; i += BATCH_SIZE){
       const chunk = targets.slice(i, i + BATCH_SIZE);
@@ -3769,18 +3771,18 @@ document.getElementById('bulk-question-type-btn')?.addEventListener('click', asy
 
       // The question metadata and matching cached count have committed together.
       totalPyqDelta += chunkPyqDelta;
-      updated += chunk.length;
+      completedCount += chunk.length;
       resultEl.textContent = 'Updating ' + updated + '/' + targets.length + '...';
     }
 
     resultEl.style.color = 'var(--green)';
-    resultEl.textContent = `✅ ${updated} questions updated.\nQuestion Type: ${label}\nPYQ dashboard count adjusted by ${totalPyqDelta >= 0 ? '+' : ''}${totalPyqDelta}.\nQuestion content and Difficulty were not changed.`;
+    resultEl.textContent = `✅ ${completedCount} questions updated.\nQuestion Type: ${label}\nPYQ dashboard count adjusted by ${totalPyqDelta >= 0 ? '+' : ''}${totalPyqDelta}.\nQuestion content and Difficulty were not changed.`;
     toast(`${updated} questions → ${label}`, 'success');
     await loadBrowseList();
     loadStats();
   }catch(e){
     resultEl.style.color = 'var(--red)';
-    resultEl.textContent = '❌ Update stopped after ' + updated + '/' + targets.length + ' questions: ' + e.message + '\nCompleted chunks saved question metadata + PYQ count atomically. The current chunk was not partially saved. Stats cache missing/invalid என்று error வந்தால் மட்டும் Export Stats மூலம் rebuild செய்து retry செய்யவும்.';
+    resultEl.textContent = '❌ Update stopped after ' + completedCount + '/' + requestedCount + ' questions: ' + e.message + '\nCompleted chunks saved question metadata + PYQ count atomically. The current chunk was not partially saved. Stats cache missing/invalid என்று error வந்தால் மட்டும் Export Stats மூலம் rebuild செய்து retry செய்யவும்.';
     toast('Bulk Question Type update failed: ' + e.message, 'error');
   }finally{
     btn.textContent = originalLabel;
