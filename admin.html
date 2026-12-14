@@ -2228,9 +2228,14 @@ document.getElementById('exam-export-download-btn')?.addEventListener('click',as
   const selectedDate=sscPyq ? (document.getElementById('exam-export-date')?.value||'') : '';
   const selectedShift=sscPyq ? (document.getElementById('exam-export-shift')?.value||'') : '';
   if(sscPyq && (!selectedDate || !selectedShift)){ toast('SSC PYQ export-க்கு Exam Date மற்றும் Shift தேர்வு செய்யவும்','error'); return; }
+  // TNPSC GS Series is consumed directly by the public practice page.
+  // Keep its export filenames identical to the website's data loader contract.
+  const isTnpscGsSeries = category === 'TNPSC' && subject === 'gsseries' && !sscPyq;
   const prefix=sscPyq
     ? `${category.toLowerCase()}-${classToSlug(examName)}-${selectedDate}-${classToSlug(selectedShift)}`
-    : `${category.toLowerCase()}-${classToSlug(examName)}-${classToSlug(subject)}`;
+    : isTnpscGsSeries
+      ? 'gs-series'
+      : `${category.toLowerCase()}-${classToSlug(examName)}-${classToSlug(subject)}`;
   const indexFile=`${prefix}-index.json`;
   const indexUnits=[];
   let total=0;
