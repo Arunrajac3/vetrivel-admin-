@@ -735,7 +735,7 @@ select option{background:#fff;color:#263f5b;}
         <div class="card" style="background:var(--card2);margin-bottom:14px;padding:14px;border:1px solid #0d9488;">
           <h3 style="margin-top:0;font-size:.95rem;">🏷️ Bulk Change Question Type — PYQ / Regular</h3>
           <div class="helptext">
-            மேலே Subject + Class/Unit filter செய்து questions load பண்ணவும். கீழே உள்ள action அந்த filter result-ல் உள்ள active questions-க்கு மட்டும் metadata மாற்றும். Question text, options, answer, explanation, difficulty எதுவும் மாறாது.
+            மேலே Exam Category = TNPSC, Subject + Class/Unit filter செய்து questions load பண்ணவும். இந்த bulk action TNPSC questions-க்கு மட்டும். கீழே உள்ள action அந்த filter result-ல் உள்ள active questions-க்கு மட்டும் metadata மாற்றும். Question text, options, answer, explanation, difficulty எதுவும் மாறாது.
           </div>
           <div class="row" style="margin-top:10px;">
             <div class="field">
@@ -3626,6 +3626,16 @@ document.getElementById('bulk-question-type-btn')?.addEventListener('click', asy
   if(!subject || !klass){
     resultEl.style.color = 'var(--red)';
     resultEl.textContent = '❌ Subject + Class/Unit filter இரண்டும் கட்டாயம்.';
+    return;
+  }
+  if(examCategory !== 'TNPSC'){
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = '❌ இந்த bulk update TNPSC questions-க்கு மட்டும். Exam Category = TNPSC தேர்வு செய்து Filter அழுத்தவும்.';
+    return;
+  }
+  if(targetType === 'REGULAR' && subject.toLowerCase() === 'pyq'){
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = '❌ Reserved PYQ subject-ஐ Regular ஆக மாற்ற முடியாது. Subject = pyq என்ற classification எப்போதும் PYQ ஆகவே இருக்கும்.';
     return;
   }
   const filtersMatch = appliedBrowseFilters
