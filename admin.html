@@ -3723,7 +3723,7 @@ document.getElementById('bulk-question-type-btn')?.addEventListener('click', asy
     loadStats();
   }catch(e){
     resultEl.style.color = 'var(--red)';
-    resultEl.textContent = `❌ Update error: ${e.message}\nசில batches ஏற்கனவே save ஆகியிருக்கலாம். மீண்டும் Filter செய்து status verify செய்யவும்.`;
+    resultEl.textContent = `❌ Update error: ${e.message}\nசில question batches save ஆகியிருக்கலாம். Stats transaction தோல்வியடைந்திருந்தால் dashboard PYQ count-ஐ Export Stats மூலம் rebuild செய்து reconcile செய்யவும்.`;
     toast('Bulk Question Type update failed: ' + e.message, 'error');
   }finally{
     btn.textContent = originalLabel;
