@@ -732,6 +732,29 @@ select option{background:#fff;color:#263f5b;}
           <div id="rename-result" style="margin-top:10px;font-size:.85rem;display:none;"></div>
         </div>
 
+        <div class="card" style="background:var(--card2);margin-bottom:14px;padding:14px;border:1px solid #0d9488;">
+          <h3 style="margin-top:0;font-size:.95rem;">🏷️ Bulk Change Question Type — PYQ / Regular</h3>
+          <div class="helptext">
+            மேலே Subject + Class/Unit filter செய்து questions load பண்ணவும். கீழே உள்ள action அந்த filter result-ல் உள்ள active questions-க்கு மட்டும் metadata மாற்றும். Question text, options, answer, explanation, difficulty எதுவும் மாறாது.
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <div class="field">
+              <label>New Question Type</label>
+              <select id="bulk-question-type-target">
+                <option value="PYQ">Previous Year Question (PYQ)</option>
+                <option value="REGULAR">Regular Practice</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>PYQ Year (optional)</label>
+              <input type="text" id="bulk-question-type-year" placeholder="எ.கா: 2022">
+            </div>
+          </div>
+          <div id="bulk-question-type-preview" class="helptext">முதலில் Subject + Class/Unit filter செய்து Filter அழுத்தவும்.</div>
+          <button class="btn green" type="button" id="bulk-question-type-btn" style="margin-top:10px;">✅ Filter Questions-க்கு Apply செய்</button>
+          <div id="bulk-question-type-result" style="margin-top:10px;font-size:.85rem;display:none;white-space:pre-wrap;"></div>
+        </div>
+
         <div class="card" style="background:var(--card2);margin-bottom:14px;padding:14px;border:1px solid #eab308;">
           <h3 style="margin-top:0;font-size:.95rem;">🧹 Remove duplicates — Series</h3>
           <div class="helptext">
@@ -3565,7 +3588,86 @@ function updateRenameInfo(){
   } else {
     infoEl.value = `${filteredList.length} வினாக்கள் தேர்வுசெய்யப்பட்டன`;
   }
+  updateBulkQuestionTypePreview();
 }
+
+function updateBulkQuestionTypePreview(){
+  const preview = document.getElementById('bulk-question-type-preview');
+  const btn = document.getElementById('bulk-question-type-btn');
+  if(!preview || !btn) return;
+  const subject = (document.getElementById('filter-subject')?.value || '').trim();
+  const klass = (document.getElementById('filter-class')?.value || '').trim();
+  const count = filteredList.length;
+  const scoped = !!subject && !!klass;
+  preview.textContent = scoped
+    ? `Filter result: ${count} active questions · Subject: ${subject} · Class/Unit contains: ${klass}`
+    : 'பாதுகாப்புக்காக Subject மற்றும் Class/Unit இரண்டையும் filter செய்ய வேண்டும்.';
+  btn.disabled = !scoped || count === 0;
+}
+
+document.getElementById('bulk-question-type-btn')?.addEventListener('click', async () => {
+  const subject = (document.getElementById('filter-subject')?.value || '').trim();
+  const klass = (document.getElementById('filter-class')?.value || '').trim();
+  const targetType = document.getElementById('bulk-question-type-target')?.value || 'PYQ';
+  const yearInput = (document.getElementById('bulk-question-type-year')?.value || '').trim();
+  const resultEl = document.getElementById('bulk-question-type-result');
+  const btn = document.getElementById('bulk-question-type-btn');
+  resultEl.style.display = 'block';
+
+  if(!subject || !klass){
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = '❌ Subject + Class/Unit filter இரண்டும் கட்டாயம்.';
+    return;
+  }
+  const targets = filteredList.filter(q => q && q.id && q.active !== false);
+  if(!targets.length){
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = '❌ Filter result-ல் active questions இல்லை.';
+    return;
+  }
+  const label = targetType === 'PYQ' ? 'PYQ' : 'Regular Practice';
+  const scopeText = `Subject: ${subject}\nClass/Unit contains: ${klass}\nQuestions: ${targets.length}\nNew type: ${label}`;
+  if(!confirm(`இந்த filter result-ல் உள்ள ${targets.length} questions-க்கு Question Type = ${label} மாற்றவா?\n\n${scopeText}\n\nQuestion content மாற்றப்படாது.`)) return;
+
+  const originalLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Updating...';
+  resultEl.style.color = 'var(--muted)';
+  resultEl.textContent = `Updating 0/${targets.length}...`;
+  try{
+    const BATCH_SIZE = 450;
+    let updated = 0;
+    for(let i = 0; i < targets.length; i += BATCH_SIZE){
+      const chunk = targets.slice(i, i + BATCH_SIZE);
+      const batch = db.batch();
+      chunk.forEach(q => {
+        const updates = {
+          questionType: targetType,
+          isPYQ: targetType === 'PYQ',
+          pyqYear: targetType === 'PYQ' ? (yearInput || q.pyqYear || null) : null,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedBy: auth.currentUser.email
+        };
+        batch.update(db.collection(QUESTIONS_COLLECTION).doc(q.id), updates);
+      });
+      await batch.commit();
+      updated += chunk.length;
+      resultEl.textContent = `Updating ${updated}/${targets.length}...`;
+    }
+    resultEl.style.color = 'var(--green)';
+    resultEl.textContent = `✅ ${updated} questions updated.\nQuestion Type: ${label}\nQuestion content and Difficulty were not changed.`;
+    toast(`${updated} questions → ${label}`, 'success');
+    await loadBrowseList();
+    loadStats();
+  }catch(e){
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = `❌ Update error: ${e.message}\nசில batches ஏற்கனவே save ஆகியிருக்கலாம். மீண்டும் Filter செய்து status verify செய்யவும்.`;
+    toast('Bulk Question Type update failed: ' + e.message, 'error');
+  }finally{
+    btn.textContent = originalLabel;
+    updateBulkQuestionTypePreview();
+  }
+});
 
 function renderBrowseTable(){
   const tbody = document.getElementById('browse-tbody');
