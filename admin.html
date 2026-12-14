@@ -3695,14 +3695,27 @@ document.getElementById('bulk-question-type-btn')?.addEventListener('click', asy
     const scopeText = `Subject: ${subject}\nClass/Unit contains: ${klass}\nExam Category: ${examCategory || 'All'}\nSpecific Exam: ${examName || 'All'}\nSearch: ${search || 'None'}\nMatching active questions: ${targets.length}\nNew type: ${label}`;
     if(!confirm(`முழுமையாக fetch செய்யப்பட்ட ${targets.length} questions-க்கு Question Type = ${label} மாற்றவா?\n\n${scopeText}\n\nQuestion content மாற்றப்படாது.`)) return;
 
+    // Validate the cached counter before changing any questions.
+    const statsRef = db.collection('settings').doc('questionStats');
+    const statsPreflight = await statsRef.get();
+    if(!statsPreflight.exists || !Number.isFinite(statsPreflight.data()?.pyqCount)){
+      throw new Error('PYQ stats cache is missing or invalid. Rebuild Question Stats (Export Stats) first; no questions were changed.');
+    }
+
     btn.textContent = 'Updating...';
     resultEl.textContent = `Updating 0/${targets.length}...`;
     const BATCH_SIZE = 450;
     let updated = 0;
+    let totalPyqDelta = 0;
     for(let i = 0; i < targets.length; i += BATCH_SIZE){
       const chunk = targets.slice(i, i + BATCH_SIZE);
       const batch = db.batch();
+      let chunkPyqDelta = 0;
       chunk.forEach(q => {
+        // Match rebuildQuestionStatsCache(): subject === 'pyq' || isPYQ.
+        const wasPyq = q.subject === 'pyq' || q.isPYQ === true;
+        const willBePyq = q.subject === 'pyq' || targetType === 'PYQ';
+        chunkPyqDelta += Number(willBePyq) - Number(wasPyq);
         batch.update(db.collection(QUESTIONS_COLLECTION).doc(q.id), {
           questionType: targetType,
           isPYQ: targetType === 'PYQ',
@@ -3712,12 +3725,27 @@ document.getElementById('bulk-question-type-btn')?.addEventListener('click', asy
         });
       });
       await batch.commit();
+
+      // One stats document transaction per changed batch; no full collection scan.
+      if(chunkPyqDelta !== 0){
+        await db.runTransaction(async transaction => {
+          const statsSnap = await transaction.get(statsRef);
+          if(!statsSnap.exists || !Number.isFinite(statsSnap.data()?.pyqCount)){
+            throw new Error('PYQ stats cache is missing or invalid during update. Rebuild Question Stats (Export Stats) to reconcile the dashboard count.');
+          }
+          transaction.update(statsRef, {
+            pyqCount: statsSnap.data().pyqCount + chunkPyqDelta,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        });
+      }
+      totalPyqDelta += chunkPyqDelta;
       updated += chunk.length;
       resultEl.textContent = `Updating ${updated}/${targets.length}...`;
     }
 
     resultEl.style.color = 'var(--green)';
-    resultEl.textContent = `✅ ${updated} questions updated.\nQuestion Type: ${label}\nAll matching documents were fetched before update.\nQuestion content and Difficulty were not changed.`;
+    resultEl.textContent = `✅ ${updated} questions updated.\nQuestion Type: ${label}\nPYQ dashboard count adjusted by ${totalPyqDelta >= 0 ? '+' : ''}${totalPyqDelta}.\nQuestion content and Difficulty were not changed.`;
     toast(`${updated} questions → ${label}`, 'success');
     await loadBrowseList();
     loadStats();
