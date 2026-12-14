@@ -732,6 +732,29 @@ select option{background:#fff;color:#263f5b;}
           <div id="rename-result" style="margin-top:10px;font-size:.85rem;display:none;"></div>
         </div>
 
+        <div class="card" style="background:var(--card2);margin-bottom:14px;padding:14px;border:1px solid #0d9488;">
+          <h3 style="margin-top:0;font-size:.95rem;">🏷️ Bulk Change Question Type — PYQ / Regular</h3>
+          <div class="helptext">
+            மேலே Exam Category = TNPSC, Subject + Class/Unit filter செய்து questions load பண்ணவும். இந்த bulk action TNPSC questions-க்கு மட்டும். கீழே உள்ள action அந்த filter result-ல் உள்ள active questions-க்கு மட்டும் metadata மாற்றும். Question text, options, answer, explanation, difficulty எதுவும் மாறாது.
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <div class="field">
+              <label>New Question Type</label>
+              <select id="bulk-question-type-target">
+                <option value="PYQ">Previous Year Question (PYQ)</option>
+                <option value="REGULAR">Regular Practice</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>PYQ Year (optional)</label>
+              <input type="text" id="bulk-question-type-year" placeholder="எ.கா: 2022">
+            </div>
+          </div>
+          <div id="bulk-question-type-preview" class="helptext">முதலில் Subject + Class/Unit filter செய்து Filter அழுத்தவும்.</div>
+          <button class="btn green" type="button" id="bulk-question-type-btn" style="margin-top:10px;">✅ Filter Questions-க்கு Apply செய்</button>
+          <div id="bulk-question-type-result" style="margin-top:10px;font-size:.85rem;display:none;white-space:pre-wrap;"></div>
+        </div>
+
         <div class="card" style="background:var(--card2);margin-bottom:14px;padding:14px;border:1px solid #eab308;">
           <h3 style="margin-top:0;font-size:.95rem;">🧹 Remove duplicates — Series</h3>
           <div class="helptext">
@@ -3473,9 +3496,12 @@ let allQuestionsCache = [];
 let currentPage = 1;
 const PAGE_SIZE = 20;
 let filteredList = [];
+let appliedBrowseFilters = null;
+let browseLoadVersion = 0;
 let selectedIds = new Set(); // persists across pages/filters until manually cleared
 
 async function loadBrowseList(){
+  const loadVersion = ++browseLoadVersion;
   const tbody = document.getElementById('browse-tbody');
   const emptyEl = document.getElementById('browse-empty');
   if(emptyEl) emptyEl.style.display = 'none';
@@ -3514,6 +3540,8 @@ async function loadBrowseList(){
       }
     }
 
+    if(loadVersion !== browseLoadVersion) return;
+
     allQuestionsCache = [];
     snap.forEach(doc => {
       const data=doc.data();
@@ -3537,6 +3565,7 @@ async function loadBrowseList(){
       return true;
     });
 
+    appliedBrowseFilters = { examCategory, examName, subj, klassRaw, search };
     currentPage = 1;
     renderBrowseTable();
     updateRenameInfo();
@@ -3565,7 +3594,201 @@ function updateRenameInfo(){
   } else {
     infoEl.value = `${filteredList.length} வினாக்கள் தேர்வுசெய்யப்பட்டன`;
   }
+  updateBulkQuestionTypePreview();
 }
+
+function updateBulkQuestionTypePreview(){
+  const preview = document.getElementById('bulk-question-type-preview');
+  const btn = document.getElementById('bulk-question-type-btn');
+  if(!preview || !btn) return;
+  const subject = (document.getElementById('filter-subject')?.value || '').trim();
+  const klass = (document.getElementById('filter-class')?.value || '').trim();
+  const count = filteredList.length;
+  const scoped = !!subject && !!klass;
+  preview.textContent = scoped
+    ? `Filter result: ${count} active questions · Subject: ${subject} · Class/Unit contains: ${klass}`
+    : 'பாதுகாப்புக்காக Subject மற்றும் Class/Unit இரண்டையும் filter செய்ய வேண்டும்.';
+  btn.disabled = !scoped || count === 0;
+}
+
+document.getElementById('bulk-question-type-btn')?.addEventListener('click', async () => {
+  const subject = (document.getElementById('filter-subject')?.value || '').trim();
+  const klass = (document.getElementById('filter-class')?.value || '').trim();
+  const examCategory = (document.getElementById('filter-exam-category')?.value || '').trim();
+  const examName = (document.getElementById('filter-exam-name')?.value || '').trim();
+  const search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+  const targetType = document.getElementById('bulk-question-type-target')?.value || 'PYQ';
+  const yearInput = (document.getElementById('bulk-question-type-year')?.value || '').trim();
+  const resultEl = document.getElementById('bulk-question-type-result');
+  const btn = document.getElementById('bulk-question-type-btn');
+  resultEl.style.display = 'block';
+
+  if(!subject || !klass){
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = '❌ Subject + Class/Unit filter இரண்டும் கட்டாயம்.';
+    return;
+  }
+  if(examCategory !== 'TNPSC'){
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = '❌ இந்த bulk update TNPSC questions-க்கு மட்டும். Exam Category = TNPSC தேர்வு செய்து Filter அழுத்தவும்.';
+    return;
+  }
+  if(targetType === 'REGULAR' && subject.toLowerCase() === 'pyq'){
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = '❌ Reserved PYQ subject-ஐ Regular ஆக மாற்ற முடியாது. Subject = pyq என்ற classification எப்போதும் PYQ ஆகவே இருக்கும்.';
+    return;
+  }
+  const filtersMatch = appliedBrowseFilters
+    && appliedBrowseFilters.examCategory === examCategory
+    && appliedBrowseFilters.examName === examName
+    && appliedBrowseFilters.subj === subject
+    && appliedBrowseFilters.klassRaw === klass
+    && appliedBrowseFilters.search === search;
+  if(!filtersMatch){
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = '❌ Filter values மாற்றப்பட்டுள்ளன. முதலில் Filter button அழுத்தி புதிய result load செய்யவும்.';
+    updateBulkQuestionTypePreview();
+    return;
+  }
+
+  const label = targetType === 'PYQ' ? 'PYQ' : 'Regular Practice';
+  const originalLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Loading complete result...';
+  resultEl.style.color = 'var(--muted)';
+  resultEl.textContent = 'Matching questions முழுவதும் fetch செய்யப்படுகிறது...';
+
+  let completedCount = 0;
+  let requestedCount = 0;
+  try{
+    // The browse table is intentionally capped. Bulk operations fetch every
+    // document for the selected subject, then apply the exact UI filters.
+    const PAGE_SIZE_BULK = 400;
+    const baseQuery = db.collection(QUESTIONS_COLLECTION)
+      .where('subject', '==', subject)
+      .orderBy(firebase.firestore.FieldPath.documentId())
+      .limit(PAGE_SIZE_BULK);
+    let lastDoc = null;
+    let scanned = 0;
+    const targets = [];
+
+    while(true){
+      const query = lastDoc ? baseQuery.startAfter(lastDoc) : baseQuery;
+      const snap = await query.get();
+      if(snap.empty) break;
+
+      snap.forEach(doc => {
+        const data = doc.data();
+        const q = { id: doc.id, examCategory: data.examCategory || 'TNPSC', examName: data.examName || 'TNPSC_LEGACY', ...data };
+        const qCategory = String(q.examCategory || 'TNPSC').toUpperCase();
+        if(examCategory && qCategory !== examCategory) return;
+        if(examName && (q.examName || 'TNPSC_LEGACY') !== examName) return;
+        if(q.subject !== subject) return;
+        const qClass = String(q.class || '').toLowerCase();
+        const wantedClass = klass.toLowerCase();
+        if(qClass !== wantedClass && !qClass.includes(wantedClass)) return;
+        if(search && !String(q.questionText || '').toLowerCase().includes(search)) return;
+        if(q.active === false) return;
+        targets.push(q);
+      });
+
+      scanned += snap.size;
+      lastDoc = snap.docs[snap.docs.length - 1];
+      resultEl.textContent = `Scanned ${scanned} documents · ${targets.length} matching active questions...`;
+      if(snap.size < PAGE_SIZE_BULK) break;
+    }
+
+    if(!targets.length){
+      resultEl.style.color = 'var(--red)';
+      resultEl.textContent = '❌ இந்த filter-க்கு active questions கிடைக்கவில்லை.';
+      return;
+    }
+    requestedCount = targets.length;
+
+    const scopeText = `Subject: ${subject}\nClass/Unit contains: ${klass}\nExam Category: ${examCategory || 'All'}\nSpecific Exam: ${examName || 'All'}\nSearch: ${search || 'None'}\nMatching active questions: ${targets.length}\nNew type: ${label}`;
+    if(!confirm(`முழுமையாக fetch செய்யப்பட்ட ${targets.length} questions-க்கு Question Type = ${label} மாற்றவா?\n\n${scopeText}\n\nQuestion content மாற்றப்படாது.`)) return;
+
+    // Validate the cached counter before changing any questions.
+    const statsRef = db.collection('settings').doc('questionStats');
+    const statsPreflight = await statsRef.get();
+    if(!statsPreflight.exists || !Number.isFinite(statsPreflight.data()?.pyqCount)){
+      throw new Error('PYQ stats cache is missing or invalid. Rebuild Question Stats (Export Stats) first; no questions were changed.');
+    }
+
+    btn.textContent = 'Updating...';
+    resultEl.textContent = `Updating 0/${targets.length}...`;
+    // Keep each chunk within Firestore's 500-write transaction limit:
+    // at most 450 question updates + 1 questionStats update.
+    // Re-read only these target questions inside the transaction so concurrent
+    // conversions calculate the delta from the latest committed state.
+    const BATCH_SIZE = 450;
+    let totalPyqDelta = 0;
+    for(let i = 0; i < targets.length; i += BATCH_SIZE){
+      const chunk = targets.slice(i, i + BATCH_SIZE);
+      const questionRefs = chunk.map(q => db.collection(QUESTIONS_COLLECTION).doc(q.id));
+
+      const chunkPyqDelta = await db.runTransaction(async transaction => {
+        // Firestore requires all transaction reads to finish before writes.
+        const statsSnap = await transaction.get(statsRef);
+        if(!statsSnap.exists || !Number.isFinite(statsSnap.data()?.pyqCount)){
+          throw new Error('PYQ stats cache is missing or invalid during update. Rebuild Question Stats (Export Stats) before retrying.');
+        }
+
+        const questionSnaps = await Promise.all(
+          questionRefs.map(ref => transaction.get(ref))
+        );
+        const missingIndex = questionSnaps.findIndex(snap => !snap.exists);
+        if(missingIndex !== -1){
+          throw new Error('Question ' + chunk[missingIndex].id + ' no longer exists. This chunk was not changed; reload the filters and retry.');
+        }
+
+        let actualPyqDelta = 0;
+        questionSnaps.forEach((questionSnap, index) => {
+          const currentQuestion = questionSnap.data();
+          // Match rebuildQuestionStatsCache(): subject === 'pyq' || isPYQ.
+          const wasPyq = currentQuestion.subject === 'pyq' || currentQuestion.isPYQ === true;
+          const willBePyq = currentQuestion.subject === 'pyq' || targetType === 'PYQ';
+          actualPyqDelta += Number(willBePyq) - Number(wasPyq);
+
+          transaction.update(questionRefs[index], {
+            questionType: targetType,
+            isPYQ: targetType === 'PYQ',
+            pyqYear: targetType === 'PYQ' ? (yearInput || currentQuestion.pyqYear || null) : null,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedBy: auth.currentUser.email
+          });
+        });
+
+        if(actualPyqDelta !== 0){
+          transaction.update(statsRef, {
+            pyqCount: statsSnap.data().pyqCount + actualPyqDelta,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+
+        return actualPyqDelta;
+      });
+
+      // The question metadata and matching cached count have committed together.
+      totalPyqDelta += chunkPyqDelta;
+      completedCount += chunk.length;
+      resultEl.textContent = 'Updating ' + completedCount + '/' + targets.length + '...';
+    }
+
+    resultEl.style.color = 'var(--green)';
+    resultEl.textContent = `✅ ${completedCount} questions updated.\nQuestion Type: ${label}\nPYQ dashboard count adjusted by ${totalPyqDelta >= 0 ? '+' : ''}${totalPyqDelta}.\nQuestion content and Difficulty were not changed.`;
+    toast(`${completedCount} questions → ${label}`, 'success');
+    await loadBrowseList();
+    loadStats();
+  }catch(e){
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = '❌ Update stopped after ' + completedCount + '/' + requestedCount + ' questions: ' + e.message + '\nCompleted chunks saved question metadata + PYQ count atomically. The current chunk was not partially saved. Stats cache missing/invalid என்று error வந்தால் மட்டும் Export Stats மூலம் rebuild செய்து retry செய்யவும்.';
+    toast('Bulk Question Type update failed: ' + e.message, 'error');
+  }finally{
+    btn.textContent = originalLabel;
+    updateBulkQuestionTypePreview();
+  }
+});
 
 function renderBrowseTable(){
   const tbody = document.getElementById('browse-tbody');
