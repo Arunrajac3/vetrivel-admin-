@@ -3772,12 +3772,12 @@ document.getElementById('bulk-question-type-btn')?.addEventListener('click', asy
       // The question metadata and matching cached count have committed together.
       totalPyqDelta += chunkPyqDelta;
       completedCount += chunk.length;
-      resultEl.textContent = 'Updating ' + updated + '/' + targets.length + '...';
+      resultEl.textContent = 'Updating ' + completedCount + '/' + targets.length + '...';
     }
 
     resultEl.style.color = 'var(--green)';
     resultEl.textContent = `✅ ${completedCount} questions updated.\nQuestion Type: ${label}\nPYQ dashboard count adjusted by ${totalPyqDelta >= 0 ? '+' : ''}${totalPyqDelta}.\nQuestion content and Difficulty were not changed.`;
-    toast(`${updated} questions → ${label}`, 'success');
+    toast(`${completedCount} questions → ${label}`, 'success');
     await loadBrowseList();
     loadStats();
   }catch(e){
