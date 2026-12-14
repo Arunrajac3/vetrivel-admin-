@@ -1,0 +1,19 @@
+{
+  "updatedAt": "2026-12-14T19:42:05.914Z",
+  "examCategory": "TNPSC",
+  "examName": "TNPSC_LEGACY",
+  "subject": "gsseries",
+  "totalQuestions": 158,
+  "units": [
+    {
+      "class": "PYQ - Unit 3 - சிந்து சமவெளி நாகரிகம்",
+      "file": "gs-series-pyq-unit-3-சிந்து-சமவெளி-நாகரிகம்.json",
+      "count": 58
+    },
+    {
+      "class": "Unit 3 - சிந்து சமவெளி நாகரிகம்",
+      "file": "gs-series-unit-3-சிந்து-சமவெளி-நாகரிகம்.json",
+      "count": 100
+    }
+  ]
+}
