@@ -1946,8 +1946,10 @@ async function startQuizWithPool(orderedPool, titleText, subjForRetry, klassForR
   const isBookmark = subjForRetry === 'BOOKMARK_MODE';
   const poolIsPYQ = (orderedPool || []).length > 0 && (orderedPool || []).every(isPYQQuestion);
 
-  // All non-PYQ test types, including series and Random Mix, require paid access.
-  const hasSeriesAccess = subjForRetry === 'group4series' ? hasGroup4SeriesAccess() : hasFullAccess();
+  // Series pools use their own entitlement; other non-PYQ quiz types keep the existing full-access rule.
+  const hasSeriesAccess = subjForRetry === 'group4series' ? hasGroup4SeriesAccess()
+    : subjForRetry === 'gsseries' ? hasGSSeriesAccess()
+    : hasFullAccess();
   if(!hasSeriesAccess && !poolIsPYQ){
     if(!auth.currentUser) requireLogin('Quiz attempt செய்ய Login அவசியம்.');
     else toast('இந்த test-க்கு access இல்லை.');
