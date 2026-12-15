@@ -842,6 +842,7 @@ auth.onAuthStateChanged(async user => {
   } else {
     currentUserProfile = null;
     currentUserHasGroup4Series = false;
+    currentUserHasGSSeries = false;
     renderSeriesBanner();
     userBar.textContent = '👤 Guest';
     loginLinkBtn.textContent = 'Login / Sign Up';
@@ -1562,6 +1563,10 @@ function hasGroup4SeriesAccess(){
   return TESTING_MODE || currentUserHasGroup4Series || isAdminUser();
 }
 
+function hasGSSeriesAccess(){
+  return currentUserHasGSSeries || isAdminUser();
+}
+
 async function updateGroup4SeriesCard(){
   const actions = document.getElementById('group4-series-actions');
   if(!actions) return;
@@ -1599,11 +1604,15 @@ async function updateGroup4SeriesCard(){
 async function updateGSSeriesCard(){
   const actions = document.getElementById('gs-series-actions');
   if(!actions) return;
-  if(!hasFullAccess()){
-    actions.innerHTML = '<span style="font-size:.78rem;color:#a5b4fc;">🔒 Paid members only</span>';
+  if(!hasGSSeriesAccess()){
+    actions.innerHTML = '<button type="button" id="unlock-gs-series-btn" class="btn" style="background:#0ea5e9;border:none;padding:8px 16px;font-size:.85rem;border-radius:10px;font-weight:700;cursor:pointer;">🔒 GS Series Access</button><span style="font-size:.75rem;color:#7dd3fc;">GS paid members only</span>';
+    document.getElementById('unlock-gs-series-btn')?.addEventListener('click', () => {
+      if(!auth.currentUser) requireLogin('GS Unit-wise Series attempt செய்ய Login அவசியம்.');
+      else toast('GS Series access இல்லை. Admin-ஐ தொடர்பு கொள்ளுங்கள்.');
+    });
     return;
   }
-  const isPaid = hasFullAccess();
+  const isPaid = hasGSSeriesAccess();
   try{
     const idx = await loadGSSeriesIndex();
     const count = idx.totalQuestions || (idx.units || []).reduce((s,u) => s + (u.count||0), 0);
@@ -1628,7 +1637,11 @@ async function updateGSSeriesCard(){
 }
 
 async function startGSSeries(){
-  if(!requirePaid('GS Unit-wise practice')) return;
+  if(!hasGSSeriesAccess()){
+    if(!auth.currentUser) requireLogin('GS Unit-wise Series attempt செய்ய Login அவசியம்.');
+    else toast('GS Series access இல்லை. Admin-ஐ தொடர்பு கொள்ளுங்கள்.');
+    return;
+  }
   try{
     const idx = await loadGSSeriesIndex();
     const units = idx.units || [];
@@ -1730,10 +1743,11 @@ function openSeriesUnitList(units, seriesSubject){
   const subj = seriesSubject || 'group4series';
   const isGS = subj === 'gsseries';
   currentSubject = subj;
-  const isPaid = isGS ? hasFullAccess() : hasGroup4SeriesAccess();
+  const isPaid = isGS ? hasGSSeriesAccess() : hasGroup4SeriesAccess();
   const applyTamilPaywall = !isGS && !isPaid;
+  const locked = !isPaid;
   const subtitle = isGS
-    ? '🔬 GS Unit-wise Series — Admin preview only'
+    ? (isPaid ? '🔬 GS Unit-wise Series — எல்லா tests available' : '🔬 GS Unit-wise Series — Access required')
     : (isPaid ? '📚 Tamil Unit-wise Series — எல்லா tests available' : '📚 Tamil Unit-wise Series — ₹199 unlock');
 
   document.getElementById('class-subject-title').textContent = subtitle;
@@ -1750,25 +1764,40 @@ function openSeriesUnitList(units, seriesSubject){
       <button type="button" class="btn" id="g4-list-paywall-btn" style="margin-top:10px;background:#4f46e5;">Unlock Tamil Series</button>`;
     chipRow.appendChild(note);
     note.querySelector('#g4-list-paywall-btn')?.addEventListener('click', showGroup4PaywallModal);
+  } else if(isGS && !isPaid){
+    const note = document.createElement('div');
+    note.className = 'card';
+    note.style.cssText = 'margin-bottom:12px;text-align:center;';
+    note.innerHTML = '<div style="font-weight:700;margin-bottom:6px;">🔒 GS Series Access Required</div><div class="helptext">GS Series வாங்கிய பயனர்களுக்கு மட்டும் இந்த tests கிடைக்கும். Access பெற Admin-ஐ தொடர்பு கொள்ளுங்கள்.</div>';
+    chipRow.appendChild(note);
   }
 
   units.forEach(u => {
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 14px;margin-bottom:10px;';
-    const locked = applyTamilPaywall;
+    const rowIsLocked = !isPaid;
     row.innerHTML = `
       <div style="flex:1;min-width:0;">
         <div style="font-weight:700;font-size:.92rem;line-height:1.35;">${(u.class||'').replace(/</g,'&lt;')}</div>
-        <div class="helptext" style="margin-top:4px;">${u.count||0} questions${locked ? ' · 🔒' : ''}</div>
+        <div class="helptext" style="margin-top:4px;">${u.count||0} questions${rowIsLocked ? ' · 🔒' : ''}</div>
       </div>
-      <button type="button" class="btn series-start-btn" style="flex-shrink:0;background:${locked ? '#64748b' : '#22c55e'};padding:8px 14px;font-size:.82rem;border-radius:10px;">${locked ? '🔒 Locked' : 'Start Test'}</button>
+      <button type="button" class="btn series-start-btn" style="flex-shrink:0;background:${rowIsLocked ? '#64748b' : '#22c55e'};padding:8px 14px;font-size:.82rem;border-radius:10px;">${rowIsLocked ? '🔒 Locked' : 'Start Test'}</button>
     `;
     row.querySelector('.series-start-btn').addEventListener('click', async () => {
       const btn = row.querySelector('.series-start-btn');
-      if(locked){ showGroup4PaywallModal(); return; }
+      if(rowIsLocked){
+        if(isGS){
+          if(!auth.currentUser) requireLogin('GS Unit-wise Series attempt செய்ய Login அவசியம்.');
+          else toast('GS Series access இல்லை. Admin-ஐ தொடர்பு கொள்ளுங்கள்.');
+        } else {
+          showGroup4PaywallModal();
+        }
+        return;
+      }
       btn.disabled = true;
       btn.textContent = 'Loading...';
       try{
+        if(isGS && !hasGSSeriesAccess()) throw new Error('GS Series access இல்லை.');
         if(!isGS && !await canStartGroup4SeriesTest()) return;
 
         const fileName = (u.file || '').replace(/^data\//, '');
@@ -1786,7 +1815,7 @@ function openSeriesUnitList(units, seriesSubject){
         toast('File load failed: ' + (err.message || u.file));
       }finally{
         btn.disabled = false;
-        btn.textContent = locked ? '🔒 Locked' : 'Start Test';
+        btn.textContent = rowIsLocked ? '🔒 Locked' : 'Start Test';
       }
     });
     chipRow.appendChild(row);
@@ -1803,7 +1832,9 @@ let currentSubject = null;
 function openSubject(subj){
   const subjectQuestions = allQuestionsCache.filter(q => q.subject === subj);
   const isFreePYQSubject = subjectQuestions.length > 0 && subjectQuestions.every(isPYQQuestion);
-  const hasSubjectAccess = subj === 'group4series' ? hasGroup4SeriesAccess() : hasFullAccess();
+  const hasSubjectAccess = subj === 'group4series' ? hasGroup4SeriesAccess()
+    : subj === 'gsseries' ? hasGSSeriesAccess()
+    : hasFullAccess();
   if(!hasSubjectAccess && !isFreePYQSubject){
     requireLogin('இந்த practice section Admin access மட்டும்.');
     toast('Subject-wise practice-க்கு Paid access தேவை.');
@@ -1888,7 +1919,9 @@ function startQuiz(subj, klass){
   const pool = allQuestionsCache.filter(q => q.subject===subj && (q.class||'பொது')===klass);
   if(pool.length === 0){ toast('இந்த பிரிவில் வினாக்கள் இல்லை.'); return; }
   const isFreePYQPool = pool.every(isPYQQuestion);
-  const hasPoolAccess = subj === 'group4series' ? hasGroup4SeriesAccess() : hasFullAccess();
+  const hasPoolAccess = subj === 'group4series' ? hasGroup4SeriesAccess()
+    : subj === 'gsseries' ? hasGSSeriesAccess()
+    : hasFullAccess();
   if(!hasPoolAccess && !isFreePYQPool){
     if(!auth.currentUser) requireLogin('Tamil Unit-wise Series attempt செய்ய Login அவசியம்.');
     else toast('Tamil Series access இல்லை. ₹199 payment செய்து access பெறுங்கள்.');
@@ -1915,8 +1948,10 @@ async function startQuizWithPool(orderedPool, titleText, subjForRetry, klassForR
   const isBookmark = subjForRetry === 'BOOKMARK_MODE';
   const poolIsPYQ = (orderedPool || []).length > 0 && (orderedPool || []).every(isPYQQuestion);
 
-  // All non-PYQ test types, including series and Random Mix, require paid access.
-  const hasSeriesAccess = subjForRetry === 'group4series' ? hasGroup4SeriesAccess() : hasFullAccess();
+  // Series pools use their own entitlement; other non-PYQ quiz types keep the existing full-access rule.
+  const hasSeriesAccess = subjForRetry === 'group4series' ? hasGroup4SeriesAccess()
+    : subjForRetry === 'gsseries' ? hasGSSeriesAccess()
+    : hasFullAccess();
   if(!hasSeriesAccess && !poolIsPYQ){
     if(!auth.currentUser) requireLogin('Quiz attempt செய்ய Login அவசியம்.');
     else toast('இந்த test-க்கு access இல்லை.');
@@ -3156,6 +3191,7 @@ const ADMIN_EMAILS = ['arunrajac3sac@gmail.com'];
 const FREE_DAILY_QUIZ_LIMIT = 3;
 const GUEST_QUIZ_COUNT_KEY = 'vetrivel_guest_quizcount';
 let currentUserHasGroup4Series = false; // Tamil Series batch entitlement
+let currentUserHasGSSeries = false; // GS Series entitlement
 
 function isAdminUser(){
   const user = auth.currentUser;
@@ -3166,19 +3202,24 @@ async function loadPremiumStatus(){
   const user = auth.currentUser;
   if(!user){
     currentUserHasGroup4Series = false;
+    currentUserHasGSSeries = false;
     return;
   }
   if(isAdminUser()){
     currentUserHasGroup4Series = true;
+    currentUserHasGSSeries = true;
     return;
   }
   try{
     const doc = await db.collection('users').doc(user.uid).get();
     const d = doc.exists ? doc.data() : {};
     const expiry = d.group4ExpiresAt && d.group4ExpiresAt.toDate ? d.group4ExpiresAt.toDate() : null;
+    const gsExpiry = d.gsExpiresAt && d.gsExpiresAt.toDate ? d.gsExpiresAt.toDate() : null;
     currentUserHasGroup4Series = !!d.hasGroup4Series && (!expiry || expiry.getTime() > Date.now());
+    currentUserHasGSSeries = !!d.hasGSSeries && !!gsExpiry && gsExpiry.getTime() > Date.now();
   }catch(e){
     currentUserHasGroup4Series = false;
+    currentUserHasGSSeries = false;
   }
 }
 
