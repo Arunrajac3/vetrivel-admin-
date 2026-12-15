@@ -1,0 +1,75 @@
+/* Vetrivel TNPSC — animated hero exam dashboard. Scoped to the hero only. */
+.ve-hero__panel--dashboard {
+  position: relative; overflow: hidden; min-width: 0; padding: clamp(12px, 2vw, 22px);
+  color: #14213a; background: linear-gradient(145deg,#f8fbff 0%,#edf3fb 100%);
+  border: 1px solid rgba(255,255,255,.72); border-radius: 18px;
+  box-shadow: 0 22px 58px rgba(2,14,38,.32);
+}
+.ve-hero__panel--dashboard::before,
+.ve-hero__panel--dashboard::after {
+  content: ""; position: absolute; border: 1px solid rgba(29,78,158,.10);
+  border-radius: 50%; pointer-events: none;
+}
+.ve-hero__panel--dashboard::before { width: 330px; height: 330px; right: -155px; top: -175px; }
+.ve-hero__panel--dashboard::after { width: 240px; height: 240px; left: -145px; bottom: -150px; }
+.ve-dash { position: relative; z-index: 1; max-width: 650px; margin: auto; }
+.ve-dash__top {
+  display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;
+}
+.ve-dash__brand { display:flex; align-items:center; gap:9px; min-width:0; }
+.ve-dash__brand img { width:34px; height:34px; object-fit:contain; border-radius:9px; background:#fff; padding:3px; }
+.ve-dash__brand strong { display:block; color:#102b55; font-size:13px; line-height:1.2; }
+.ve-dash__brand small { display:block; color:#64748b; font-size:9px; margin-top:3px; }
+.ve-dash__tnpsc { display:flex; align-items:center; gap:7px; padding:6px 9px; border:1px solid #dce5f1; border-radius:10px; background:#fff; }
+.ve-dash__tnpsc img { width:27px; height:27px; object-fit:contain; }
+.ve-dash__tnpsc span { font-size:9px; font-weight:800; letter-spacing:.06em; color:#173b70; }
+.ve-dash__body { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(112px,.78fr); gap:12px; align-items:stretch; }
+.ve-dash__main, .ve-dash__side { background:#fff; border:1px solid #e1e8f2; border-radius:13px; }
+.ve-dash__main { padding:clamp(12px,2vw,17px); overflow:hidden; }
+.ve-dash__meta { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+.ve-dash__tag { display:inline-flex; align-items:center; gap:5px; color:#1d4e9e; background:#eaf1fc; border-radius:99px; padding:5px 8px; font-size:9px; font-weight:800; }
+.ve-dash__live { color:#718096; font-size:9px; font-weight:700; }
+.ve-dash__question { color:#182b49; font-size:clamp(12px,1.5vw,15px); line-height:1.55; font-weight:750; margin:0 0 12px; }
+.ve-dash__options { display:grid; gap:7px; }
+.ve-dash__option { display:flex; align-items:center; gap:8px; min-height:34px; border:1px solid #e5eaf2; border-radius:8px; padding:6px 9px; color:#526176; font-size:10px; background:#fff; }
+.ve-dash__option b { display:grid; place-items:center; flex:0 0 19px; width:19px; height:19px; border-radius:6px; background:#f0f3f8; color:#61718a; font-size:9px; }
+.ve-dash__option--correct { border-color:#79c69b; background:#effaf3; color:#17623a; animation: veDashAnswer 7s ease-in-out infinite; }
+.ve-dash__option--correct b { background:#d5f2df; color:#17623a; }
+.ve-dash__feedback { display:flex; align-items:center; gap:6px; margin-top:9px; color:#21804c; font-size:9px; font-weight:800; opacity:0; animation:veDashFeedback 7s ease-in-out infinite; }
+.ve-dash__side { padding:12px; display:flex; flex-direction:column; gap:11px; }
+.ve-dash__timer-label { color:#8290a4; font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+.ve-dash__timer { color:#183c73; font-size:clamp(19px,2.6vw,27px); font-weight:850; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+.ve-dash__timer span { color:#7b8ba2; font-size:10px; font-weight:600; letter-spacing:0; }
+.ve-dash__progress-head { display:flex; justify-content:space-between; gap:5px; color:#718096; font-size:9px; }
+.ve-dash__track { height:6px; background:#edf1f7; border-radius:99px; overflow:hidden; margin-top:6px; }
+.ve-dash__track i { display:block; width:0; height:100%; border-radius:99px; background:linear-gradient(90deg,#1d4e9e,#4c83d1); animation:veDashProgress 7s ease-in-out infinite; }
+.ve-dash__stat { border-top:1px solid #edf1f6; padding-top:9px; }
+.ve-dash__stat strong { display:block; color:#183c73; font-size:18px; line-height:1.2; }
+.ve-dash__stat small { color:#8290a4; font-size:9px; }
+.ve-dash__result { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; padding:10px 12px; border:1px solid #e1e9f5; border-radius:10px; background:rgba(255,255,255,.88); animation:veDashFloat 5s ease-in-out infinite; }
+.ve-dash__result-label { color:#738198; font-size:9px; font-weight:700; }
+.ve-dash__result strong { display:block; color:#173b70; font-size:13px; margin-top:2px; }
+.ve-dash__score { display:grid; place-items:center; width:38px; height:38px; border-radius:50%; color:#17623a; background:#e4f6eb; border:3px solid #b9e6ca; font-size:10px; font-weight:850; }
+.ve-dash__chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:11px; }
+.ve-dash__chip { border:1px solid #dce5f1; border-radius:99px; background:#fff; color:#52647e; padding:5px 9px; font-size:9px; font-weight:750; }
+.ve-dash__chip--active { color:#fff; background:#1d4e9e; border-color:#1d4e9e; }
+@keyframes veDashAnswer { 0%,15%,100% { box-shadow:none; transform:translateY(0); } 28%,72% { box-shadow:0 0 0 3px rgba(46,160,93,.10); transform:translateY(-1px); } }
+@keyframes veDashFeedback { 0%,25%,100% { opacity:0; transform:translateY(4px); } 35%,80% { opacity:1; transform:translateY(0); } }
+@keyframes veDashProgress { 0%,12% { width:24%; } 65%,100% { width:68%; } }
+@keyframes veDashFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
+@media (max-width: 520px) {
+  .ve-hero__panel--dashboard { padding:10px; border-radius:14px; }
+  .ve-dash__body { grid-template-columns:minmax(0,1fr) 105px; gap:7px; }
+  .ve-dash__side { padding:9px 8px; gap:9px; }
+  .ve-dash__option { font-size:9px; padding:5px 6px; min-height:31px; }
+  .ve-dash__result { margin-top:8px; padding:8px 9px; }
+}
+@media (max-width: 360px) {
+  .ve-dash__body { grid-template-columns:minmax(0,1fr) 88px; }
+  .ve-dash__tnpsc span { display:none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ve-dash__option--correct, .ve-dash__feedback, .ve-dash__track i, .ve-dash__result { animation:none; }
+  .ve-dash__feedback { opacity:1; }
+  .ve-dash__track i { width:48%; }
+}
