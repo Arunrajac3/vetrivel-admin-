@@ -1,25 +1,9 @@
 /* Vetrivel TNPSC — animated hero exam dashboard. Scoped to the hero only. */
 .ve-hero__panel--dashboard {
   position: relative; overflow: hidden; min-width: 0; padding: clamp(12px, 2vw, 22px);
-  color: #14213a; background: linear-gradient(145deg,#f8fbff 0%,#edf3fb 100%);
-  border: 1px solid rgba(255,255,255,.72); border-radius: 18px;
-  box-shadow: 0 22px 58px rgba(2,14,38,.32);
-}
-.ve-hero__panel--dashboard::before,
-.ve-hero__panel--dashboard::after {
-  content: ""; position: absolute; border: 1px dashed rgba(29,78,158,.24);
-  border-radius: 50%; pointer-events: none; z-index: 0;
-  background: radial-gradient(circle at 50% 0%, #d6a64b 0 5px, transparent 6px),
-              radial-gradient(circle at 0% 50%, #4c83d1 0 4px, transparent 5px);
-  box-shadow: 0 0 0 1px rgba(255,255,255,.45), inset 0 0 18px rgba(29,78,158,.035);
-}
-.ve-hero__panel--dashboard::before {
-  width: 390px; height: 390px; right: -178px; top: -208px;
-  animation: veDashOrbit 18s linear infinite;
-}
-.ve-hero__panel--dashboard::after {
-  width: 290px; height: 290px; left: -168px; bottom: -178px;
-  animation: veDashOrbit 24s linear infinite reverse;
+  color: #14213a; background: transparent;
+  border: 0; border-radius: 0;
+  box-shadow: none;
 }
 .ve-dash { position: relative; z-index: 1; max-width: 650px; margin: auto; }
 .ve-dash__top {
@@ -66,7 +50,6 @@
 .ve-dash__chip:nth-child(4) { animation-delay:1.05s; }
 .ve-dash__chip:nth-child(5) { animation-delay:1.4s; }
 .ve-dash__chip--active { color:#fff; background:#1d4e9e; border-color:#1d4e9e; }
-@keyframes veDashOrbit { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
 @keyframes veDashTimerPulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.78; transform:scale(1.045); } }
 @keyframes veDashChipFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-3px); } }
 @keyframes veDashAnswer { 0%,15%,100% { box-shadow:none; transform:translateY(0); } 28%,72% { box-shadow:0 0 0 3px rgba(46,160,93,.10); transform:translateY(-1px); } }
@@ -85,7 +68,6 @@
   .ve-dash__tnpsc span { display:none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ve-hero__panel--dashboard::before, .ve-hero__panel--dashboard::after,
   .ve-dash__option--correct, .ve-dash__feedback, .ve-dash__track i,
   .ve-dash__result, .ve-dash__timer, .ve-dash__chip { animation:none; }
   .ve-dash__feedback { opacity:1; }
