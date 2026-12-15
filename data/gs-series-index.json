@@ -1,9 +1,7 @@
 {
-  "updatedAt": "2026-12-14T19:42:05.914Z",
-  "examCategory": "TNPSC",
-  "examName": "TNPSC_LEGACY",
+  "updatedAt": "2026-12-15T05:17:46.098Z",
   "subject": "gsseries",
-  "totalQuestions": 158,
+  "totalQuestions": 414,
   "units": [
     {
       "class": "PYQ - Unit 3 - சிந்து சமவெளி நாகரிகம்",
@@ -11,9 +9,19 @@
       "count": 58
     },
     {
+      "class": "Unit 3 - குப்தர்கள்",
+      "file": "gs-series-unit-3-குப்தர்கள்.json",
+      "count": 100
+    },
+    {
       "class": "Unit 3 - சிந்து சமவெளி நாகரிகம்",
       "file": "gs-series-unit-3-சிந்து-சமவெளி-நாகரிகம்.json",
       "count": 100
+    },
+    {
+      "class": "Unit 3 - தில்லி சுல்தானியம்",
+      "file": "gs-series-unit-3-தில்லி-சுல்தானியம்.json",
+      "count": 156
     }
   ]
 }
