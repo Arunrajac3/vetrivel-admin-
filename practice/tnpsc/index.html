@@ -1919,7 +1919,9 @@ function startQuiz(subj, klass){
   const pool = allQuestionsCache.filter(q => q.subject===subj && (q.class||'பொது')===klass);
   if(pool.length === 0){ toast('இந்த பிரிவில் வினாக்கள் இல்லை.'); return; }
   const isFreePYQPool = pool.every(isPYQQuestion);
-  const hasPoolAccess = subj === 'group4series' ? hasGroup4SeriesAccess() : hasFullAccess();
+  const hasPoolAccess = subj === 'group4series' ? hasGroup4SeriesAccess()
+    : subj === 'gsseries' ? hasGSSeriesAccess()
+    : hasFullAccess();
   if(!hasPoolAccess && !isFreePYQPool){
     if(!auth.currentUser) requireLogin('Tamil Unit-wise Series attempt செய்ய Login அவசியம்.');
     else toast('Tamil Series access இல்லை. ₹199 payment செய்து access பெறுங்கள்.');
@@ -3214,7 +3216,7 @@ async function loadPremiumStatus(){
     const expiry = d.group4ExpiresAt && d.group4ExpiresAt.toDate ? d.group4ExpiresAt.toDate() : null;
     const gsExpiry = d.gsExpiresAt && d.gsExpiresAt.toDate ? d.gsExpiresAt.toDate() : null;
     currentUserHasGroup4Series = !!d.hasGroup4Series && (!expiry || expiry.getTime() > Date.now());
-    currentUserHasGSSeries = !!d.hasGSSeries && (!gsExpiry || gsExpiry.getTime() > Date.now());
+    currentUserHasGSSeries = !!d.hasGSSeries && !!gsExpiry && gsExpiry.getTime() > Date.now();
   }catch(e){
     currentUserHasGroup4Series = false;
     currentUserHasGSSeries = false;
