@@ -2667,19 +2667,23 @@ async function loadAllUsers(){
     snap.forEach(doc => {
       allUsersCache.push({ uid: doc.id, ...doc.data() });
     });
-    // Sort: paid first, then email
+    // Sort users with either active series entitlement first.
+    const isEntitlementActive = (flag, expiry) => {
+      if(!flag) return false;
+      if(!expiry || !expiry.toDate) return true; // preserve legacy no-expiry Tamil access
+      return expiry.toDate().getTime() > Date.now();
+    };
     allUsersCache.sort((a, b) => {
-      const ap = a.hasGroup4Series ? 1 : 0;
-      const bp = b.hasGroup4Series ? 1 : 0;
+      const ap = isEntitlementActive(a.hasGroup4Series, a.group4ExpiresAt) || isEntitlementActive(a.hasGSSeries, a.gsExpiresAt) ? 1 : 0;
+      const bp = isEntitlementActive(b.hasGroup4Series, b.group4ExpiresAt) || isEntitlementActive(b.hasGSSeries, b.gsExpiresAt) ? 1 : 0;
       if(bp !== ap) return bp - ap;
       return (a.email || '').localeCompare(b.email || '');
     });
 
-    const paidCount = allUsersCache.filter(u => {
-      if(!u.hasGroup4Series) return false;
-      if(!u.group4ExpiresAt || !u.group4ExpiresAt.toDate) return true; // legacy access awaiting admin migration
-      return u.group4ExpiresAt.toDate().getTime() > Date.now();
-    }).length;
+    const paidCount = allUsersCache.filter(u =>
+      isEntitlementActive(u.hasGroup4Series, u.group4ExpiresAt) ||
+      isEntitlementActive(u.hasGSSeries, u.gsExpiresAt)
+    ).length;
     const total = allUsersCache.length;
     const freeCount = total - paidCount;
     const badge = document.getElementById('all-users-count-badge');
@@ -2720,28 +2724,38 @@ function renderAllUsersList(){
   emptyEl.style.display = 'none';
 
   users.forEach(u => {
-    const hasGroup4Series = !!u.hasGroup4Series;
-    const expiryDate = u.group4ExpiresAt && u.group4ExpiresAt.toDate ? u.group4ExpiresAt.toDate() : null;
-    const isExpired = !!(hasGroup4Series && expiryDate && expiryDate.getTime() <= Date.now());
-    const isActive = !!(hasGroup4Series && !isExpired);
+    const getStatus = (flag, expiry) => {
+      if(!flag) return {active:false, expired:false, date:null};
+      const date = expiry && expiry.toDate ? expiry.toDate() : null;
+      const expired = !!(date && date.getTime() <= Date.now());
+      return {active:!expired, expired, date};
+    };
+    const tamil = getStatus(u.hasGroup4Series, u.group4ExpiresAt);
+    const gs = getStatus(u.hasGSSeries, u.gsExpiresAt);
+    const tamilLabel = tamil.active ? 'ACTIVE' : tamil.expired ? 'EXPIRED' : 'NO ACCESS';
+    const gsLabel = gs.active ? 'ACTIVE' : gs.expired ? 'EXPIRED' : 'NO ACCESS';
     const div = document.createElement('div');
     div.style.cssText = 'background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;';
     div.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
-        <div style="flex:1;min-width:160px;">
+        <div style="flex:1;min-width:190px;">
           <div style="font-weight:700;font-size:.9rem;">${(u.name || '—').replace(/</g,'&lt;')}</div>
           <div class="helptext">${(u.email || u.uid || '').replace(/</g,'&lt;')}</div>
-          <div style="margin-top:6px;font-size:.78rem;">
-            Access:
-<strong style="color:${isActive ? 'var(--green)' : isExpired ? 'var(--red)' : 'var(--muted)'}">${isActive ? 'TAMIL SERIES ACTIVE ✅' : isExpired ? 'EXPIRED' : 'NO TAMIL SERIES'}</strong>
-            · Valid until: <strong>${expiryDate ? expiryDate.toLocaleDateString('en-IN') : (hasGroup4Series ? 'Legacy access' : '—')}</strong>
-            · Batch: <strong>${(u.batchName || u.batchId || '—').toString().replace(/</g,'&lt;')}</strong>
+          <div style="margin-top:7px;font-size:.78rem;line-height:1.65;">
+            <div><strong style="color:${tamil.active ? 'var(--green)' : tamil.expired ? 'var(--red)' : 'var(--muted)'}">TAMIL: ${tamilLabel}</strong> · Valid until: <strong>${tamil.date ? tamil.date.toLocaleDateString('en-IN') : (u.hasGroup4Series ? 'Legacy access' : '—')}</strong></div>
+            <div><strong style="color:${gs.active ? 'var(--green)' : gs.expired ? 'var(--red)' : 'var(--muted)'}">GS: ${gsLabel}</strong> · Valid until: <strong>${gs.date ? gs.date.toLocaleDateString('en-IN') : '—'}</strong></div>
+            <div>Batch: <strong>${(u.batchName || u.batchId || '—').toString().replace(/</g,'&lt;')}</strong></div>
           </div>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${isActive
-            ? `<button class="btn danger user-revoke-access-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">⛔ Revoke Access</button>`
-            : `<button class="btn green user-grant-access-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">✅ Grant 1-Year Access</button>`}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <select class="user-access-plan" data-uid="${u.uid}" style="max-width:175px;padding:7px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);">
+            <option value="tamil">Tamil Series · 1 Year</option>
+            <option value="gs">GS Series · 1 Year</option>
+            <option value="combo">Tamil + GS · 1 Year</option>
+          </select>
+          <button class="btn green user-grant-plan-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">✅ Grant</button>
+          ${tamil.active ? `<button class="btn danger user-revoke-tamil-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">Revoke Tamil</button>` : ''}
+          ${gs.active ? `<button class="btn danger user-revoke-gs-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">Revoke GS</button>` : ''}
           <button class="btn secondary user-perf-btn" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">📊 Results</button>
           <button class="btn danger user-delete-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">🗑️ Delete</button>
         </div>
@@ -2750,33 +2764,43 @@ function renderAllUsersList(){
     listEl.appendChild(div);
   });
 
-  listEl.querySelectorAll('.user-grant-access-btn').forEach(btn => {
+  listEl.querySelectorAll('.user-grant-plan-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
-      const email = btn.dataset.email || btn.dataset.uid;
-      if(!confirm(`Grant Tamil Unit-wise Series access to ${email} for 365 days?`)) return;
+      const uid = btn.dataset.uid;
+      const email = btn.dataset.email || uid;
+      const plan = listEl.querySelector(`.user-access-plan[data-uid="${uid}"]`)?.value || 'tamil';
+      const planNames = {tamil:'Tamil Series',gs:'GS Series',combo:'Tamil + GS Series'};
+      if(!confirm(`Grant ${planNames[plan]} access to ${email} for 365 days from today? Existing access in the other series will be preserved.`)) return;
       try{
         const activatedAt = new Date();
-        const expiresAt = new Date(activatedAt.getTime() + 365 * 24 * 60 * 60 * 1000);
-        await db.collection(USERS_COLLECTION).doc(btn.dataset.uid).set({
-          hasGroup4Series: true,
-          group4AccessSource: 'manual',
-          group4PurchasedAt: firebase.firestore.Timestamp.fromDate(activatedAt),
-          group4ExpiresAt: firebase.firestore.Timestamp.fromDate(expiresAt),
-          group4RevokedAt: null
-        }, { merge: true });
-        toast('Tamil Series access granted for 1 year', 'success');
+        const expiresAt = firebase.firestore.Timestamp.fromDate(new Date(activatedAt.getTime() + 365 * 24 * 60 * 60 * 1000));
+        const update = {};
+        if(plan === 'tamil' || plan === 'combo'){
+          update.hasGroup4Series = true;
+          update.group4AccessSource = 'manual';
+          update.group4PurchasedAt = firebase.firestore.Timestamp.fromDate(activatedAt);
+          update.group4ExpiresAt = expiresAt;
+          update.group4RevokedAt = null;
+        }
+        if(plan === 'gs' || plan === 'combo'){
+          update.hasGSSeries = true;
+          update.gsAccessSource = 'manual';
+          update.gsPurchasedAt = firebase.firestore.Timestamp.fromDate(activatedAt);
+          update.gsExpiresAt = expiresAt;
+          update.gsRevokedAt = null;
+        }
+        await db.collection(USERS_COLLECTION).doc(uid).set(update, {merge:true});
+        toast(planNames[plan] + ' access granted for 1 year', 'success');
         await loadAllUsers();
       }catch(e){ toast('Grant failed: ' + e.message, 'error'); }
     });
   });
 
-  listEl.querySelectorAll('.user-revoke-access-btn').forEach(btn => {
+  listEl.querySelectorAll('.user-revoke-tamil-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
       const email = btn.dataset.email || btn.dataset.uid;
-      if(!confirm(`Revoke Tamil Unit-wise Series access for ${email}?`)) return;
+      if(!confirm(`Revoke Tamil Series access for ${email}? GS access, if any, will remain unchanged.`)) return;
       try{
-        // Remove this user from every batch as well, so a later batch refresh
-        // cannot accidentally restore access after an explicit revoke.
         const userEmail = (btn.dataset.email || '').trim().toLowerCase();
         if(userEmail){
           const batchSnap = await db.collection(BATCHES_COLLECTION)
@@ -2793,10 +2817,27 @@ function renderAllUsersList(){
           group4ExpiresAt: null,
           group4AccessSource: null,
           group4RevokedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
+        }, {merge:true});
         toast('Tamil Series access revoked', 'success');
         await loadAllUsers();
-      }catch(e){ toast('Revoke failed: ' + e.message, 'error'); }
+      }catch(e){ toast('Tamil revoke failed: ' + e.message, 'error'); }
+    });
+  });
+
+  listEl.querySelectorAll('.user-revoke-gs-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const email = btn.dataset.email || btn.dataset.uid;
+      if(!confirm(`Revoke GS Series access for ${email}? Tamil access, if any, will remain unchanged.`)) return;
+      try{
+        await db.collection(USERS_COLLECTION).doc(btn.dataset.uid).set({
+          hasGSSeries: false,
+          gsExpiresAt: null,
+          gsAccessSource: null,
+          gsRevokedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, {merge:true});
+        toast('GS Series access revoked', 'success');
+        await loadAllUsers();
+      }catch(e){ toast('GS revoke failed: ' + e.message, 'error'); }
     });
   });
 
