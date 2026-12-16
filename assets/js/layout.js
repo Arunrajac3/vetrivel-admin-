@@ -153,11 +153,10 @@
   }
 
 
-  // Global PWA install control: available on every page using the shared layout.
+  // Global PWA install control: show a floating action on every shared-layout page.
   function buildPwaInstallButton() {
     if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
     if (navigator.standalone === true) return;
-    try { if (localStorage.getItem('ve-pwa-installed') === '1') return; } catch (_) {}
 
     var button = document.createElement('button');
     button.type = 'button';
@@ -165,33 +164,34 @@
     button.setAttribute('aria-label', 'Install Vetrivel TNPSC app');
     button.title = 'Install Vetrivel TNPSC App';
     button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg><span>Install App</span>';
-    button.hidden = true;
     document.body.appendChild(button);
 
     var installPrompt = null;
-    function hide() { button.hidden = true; }
     window.addEventListener('beforeinstallprompt', function (event) {
       event.preventDefault();
       installPrompt = event;
       button.hidden = false;
+      button.classList.add('ve-pwa-install-ready');
     });
     button.addEventListener('click', async function () {
-      if (!installPrompt) return;
+      if (!installPrompt) {
+        var isApple = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        alert(isApple
+          ? 'To install Vetrivel TNPSC: tap Share in Safari, then choose “Add to Home Screen”.'
+          : 'To install Vetrivel TNPSC: open the browser menu (⋮) and choose “Install app” or “Add to Home screen”.');
+        return;
+      }
       var promptEvent = installPrompt;
       installPrompt = null;
       try {
         await promptEvent.prompt();
-        var choice = await promptEvent.userChoice;
-        if (choice && choice.outcome === 'accepted') hide();
-        else hide();
+        await promptEvent.userChoice;
       } catch (error) {
         console.warn('PWA install prompt failed:', error);
-        hide();
       }
     });
     window.addEventListener('appinstalled', function () {
-      try { localStorage.setItem('ve-pwa-installed', '1'); } catch (_) {}
-      hide();
+      button.hidden = true;
     });
 
     var style = document.createElement('style');
