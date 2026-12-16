@@ -136,7 +136,8 @@
           '<div><h2>Learn</h2><ul id="ve-f-learn"></ul></div>' +
           '<div><h2>Contact</h2><ul>' +
             '<li><a href="mailto:admin.vetrilveltnpsc@gmail.com">admin.vetrilveltnpsc@gmail.com</a></li>' +
-            '<li><a href="tel:+918344092651">+91 83440 92651</a></li>' +
+            '<li><a href="tel:+918344092651">+91 83440 92651</a></li>
+            <li><a href="https://www.instagram.com/vetriveltnpsc/" target="_blank" rel="noopener noreferrer" aria-label="Follow Vetrivel TNPSC on Instagram">Instagram · @vetriveltnpsc</a></li>' +
           '</ul></div>' +
         '</div>' +
         '<div class="ve-footer__legal"><span>© 2026 Vetrivel Exams. All rights reserved.</span>' +
