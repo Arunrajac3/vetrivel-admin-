@@ -747,8 +747,6 @@ const QUESTIONS_COLLECTION = "questions";
 // ============================================================
 // AUTH — LOGIN / SIGNUP
 // ============================================================
-let isSignupMode = false;
-
 let currentUserProfile = null; // cached {name, email} for the logged-in user
 
 function renderSeriesBanner(){
@@ -855,53 +853,6 @@ function requirePaid(featureLabel){
 }
 
 // Login and account creation are handled only by /auth/login/.
-// Password show / hide (SVG icons)
-document.getElementById('toggle-password-btn')?.addEventListener('click', () => {
-  const inp = document.getElementById('login-password');
-  const btn = document.getElementById('toggle-password-btn');
-  const iconShow = document.getElementById('pw-icon-show');
-  const iconHide = document.getElementById('pw-icon-hide');
-  if(!inp) return;
-  if(inp.type === 'password'){
-    inp.type = 'text';
-    if(iconShow) iconShow.style.display = 'none';
-    if(iconHide) iconHide.style.display = 'block';
-    if(btn) btn.title = 'Hide password';
-  } else {
-    inp.type = 'password';
-    if(iconShow) iconShow.style.display = 'block';
-    if(iconHide) iconHide.style.display = 'none';
-    if(btn) btn.title = 'Show password';
-  }
-});
-
-// Forgot password — Firebase reset email
-document.getElementById('forgot-password-link')?.addEventListener('click', async (e) => {
-  e.preventDefault();
-  const errEl = document.getElementById('login-error');
-  const email = document.getElementById('login-email').value.trim();
-  if(!email){
-    errEl.style.color = 'var(--red)';
-    errEl.textContent = 'முதலில் Email போட்டு, பிறகு Forgot password அழுத்துங்க.';
-    return;
-  }
-  errEl.textContent = 'Reset link அனுப்பப்படுகிறது...';
-  errEl.style.color = 'var(--muted)';
-  try{
-    await auth.sendPasswordResetEmail(email);
-    errEl.style.color = 'var(--green)';
-    errEl.textContent = '✅ Reset link உங்கள் Email-க்கு அனுப்பப்பட்டது. Inbox / Spam check பண்ணுங்க.';
-    toast('Password reset email அனுப்பப்பட்டது');
-  }catch(err){
-    errEl.style.color = 'var(--red)';
-    let msg = err.message;
-    if(err.code === 'auth/user-not-found') msg = 'இந்த Email-க்கு கணக்கு இல்லை.';
-    if(err.code === 'auth/invalid-email') msg = 'சரியான Email போடுங்க.';
-    if(err.code === 'auth/too-many-requests') msg = 'ரொம்ப requests. சிறிது நேரம் கழித்து try பண்ணுங்க.';
-    errEl.textContent = msg;
-  }
-});
-
 // ============================================================
 // i18n — Tamil / English toggle
 // ============================================================
