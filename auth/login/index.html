@@ -65,18 +65,21 @@
     VE.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
       .then(function(){ return VE.auth.signInWithEmailAndPassword(email, password); })
       .then(function(cred){
-        var profileWrite = VE.db
-          ? VE.db.collection('users').doc(cred.user.uid).set({
-              email: (email || '').toLowerCase(),
-              lastLoginAt: VE.FieldValue.serverTimestamp()
-            }, {merge:true}).catch(function(profileError){ console.warn('Profile update skipped:', profileError); })
-          : Promise.resolve();
-        return profileWrite.then(function(){
-          if(!VE.auth.currentUser || VE.auth.currentUser.uid !== cred.user.uid) {
-            throw new Error('Login session could not be confirmed. Please try again.');
-          }
-          window.location.replace(next());
-        });
+        if(!VE.auth.currentUser || VE.auth.currentUser.uid !== cred.user.uid) {
+          throw new Error('Login session could not be confirmed. Please try again.');
+        }
+
+        // Fire-and-forget metadata: a slow/offline Firestore write must never block login.
+        if(VE.db) {
+          VE.db.collection('users').doc(cred.user.uid).set({
+            email: (email || '').toLowerCase(),
+            lastLoginAt: VE.FieldValue.serverTimestamp()
+          }, {merge:true}).catch(function(profileError){
+            console.warn('Profile update skipped:', profileError);
+          });
+        }
+
+        window.location.replace(next());
       })
       .catch(function(error){
         showError(VE.errorText ? VE.errorText(error) : 'Unable to sign in. Please check your details and try again.');
