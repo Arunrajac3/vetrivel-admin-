@@ -30,8 +30,8 @@ img { max-width: 100%; height: auto; }
 .ve-nav a:hover { color: #fff; }
 .ve-nav a[aria-current="page"] { color: #fff; border-bottom-color: var(--brand-gold-on-dark); font-weight: var(--fw-semibold); }
 .ve-header__actions { display: flex; align-items: center; gap: var(--s2); }
-.ve-btn-login { white-space: nowrap; padding: 0 var(--s3); display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--s4); border: 1px solid rgba(255,255,255,.5); border-radius: var(--r-sm); color: #fff; text-decoration: none; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
-.ve-btn-login:hover { background: rgba(255,255,255,.08); }
+.ve-btn-login { white-space: nowrap; padding: 0 var(--s3); display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 var(--s4); box-sizing: border-box; border: 1px solid #fff; border-radius: var(--r-sm); background: #fff; color: var(--brand-ink); text-decoration: none; font-size: var(--fs-sm); font-weight: var(--fw-semibold); line-height: 1; }
+.ve-btn-login:hover { background: #f2f6fb; border-color: #f2f6fb; color: var(--brand-ink); }
 .ve-menu-btn { display: inline-flex; align-items: center; justify-content: center; width: var(--tap-min); height: var(--tap-min); background: transparent; border: 1px solid rgba(255,255,255,.3); border-radius: var(--r-sm); color: #fff; cursor: pointer; }
 .ve-menu-btn svg { width: 22px; height: 22px; }
 .ve-drawer { display: none; border-top: 1px solid rgba(255,255,255,.12); padding: var(--s3) 0 var(--s4); }
