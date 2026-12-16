@@ -125,3 +125,27 @@ img { max-width: 100%; height: auto; }
 .ve-md { display: none; }
 @media (min-width: 480px) { .ve-md { display: inline; } }
 @media (min-width: 900px) { .ve-brand > span { font-size: var(--fs-lg); } }
+
+
+/* Header account controls: prevent long usernames from colliding with the brand. */
+.ve-header__bar { min-width: 0; }
+.ve-brand { min-width: 0; flex: 0 1 auto; }
+.ve-brand > span { min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+.ve-header__actions { flex: 0 0 auto; min-width: 0; }
+#ve-account-link { display: inline-block; min-width: 0; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.ve-logout-icon { display: none; width: 19px; height: 19px; flex: none; }
+@media (max-width: 899px) {
+  .ve-header__bar { gap: 8px; }
+  .ve-brand { flex: 1 1 0; gap: 8px; }
+  .ve-brand img { flex: 0 0 40px; }
+  .ve-brand > span { font-size: 14px; }
+  .ve-header__actions { gap: 6px; }
+  #ve-account-link { max-width: clamp(64px, 22vw, 112px); padding: 0 8px; font-size: 12px; }
+  #ve-logout-btn { width: 40px; min-width: 40px; height: 40px; padding: 0; justify-content: center; }
+  #ve-logout-btn .ve-logout-label { display: none; }
+  #ve-logout-btn .ve-logout-icon { display: block; }
+}
+@media (max-width: 380px) {
+  .ve-brand > span { font-size: 12px; }
+  #ve-account-link { max-width: 68px; }
+}
