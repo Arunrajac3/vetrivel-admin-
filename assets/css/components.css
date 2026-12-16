@@ -55,6 +55,22 @@ img { max-width: 100%; height: auto; }
 .ve-bottombar a[aria-current="page"] svg { stroke: var(--brand-blue); }
 @media (min-width: 900px) { .ve-bottombar { display: none; } }
 
+/* Keep the mobile navigation pinned above the phone's safe-area/browser UI. */
+@media (max-width: 899px) {
+  body.ve-body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  body.ve-body > .ve-bottombar {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    z-index: 9999 !important;
+  }
+}
+
 /* ---------- Footer ---------- */
 .ve-footer { background: var(--brand-ink); color: var(--text-on-dark); margin-top: var(--s8); padding: var(--s7) 0 var(--s5); }
 .ve-footer__grid { display: grid; gap: var(--s6); grid-template-columns: 1fr; }
