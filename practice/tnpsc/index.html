@@ -767,6 +767,10 @@ function renderSeriesBanner(){
  banner.classList.add('is-ready');
 }
 auth.onAuthStateChanged(async user => {
+  // Keep the shared header and mobile Account link in sync on the Practice page.
+  if (window.VE && typeof VE.setAccount === 'function') {
+    VE.setAccount(user ? (user.displayName || user.email || 'Account') : 'Login / Register', user ? '/dashboard/' : '/auth/login/');
+  }
   const userBar = document.getElementById('user-bar-email');
   const loginLinkBtn = document.getElementById('logout-link-btn');
   const myPerfTab = document.getElementById('my-performance-tab-btn');
