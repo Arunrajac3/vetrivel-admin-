@@ -21,8 +21,8 @@
 
   function setAccountUI(user) {
     if (!window.VE || !VE.setAccount) return;
-    if (user) VE.setAccount((user.displayName || user.email || 'Account'), '/dashboard/');
-    else VE.setAccount('Login / Register', '/auth/login/');
+    if (user) VE.setAccount((user.displayName || user.email || 'Account'), '/dashboard/', true);
+    else VE.setAccount('Login', '/auth/login/', false);
   }
 
   function requireAuth() {
