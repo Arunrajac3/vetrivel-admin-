@@ -480,7 +480,7 @@
       <button id="lang-toggle-btn" title="Language" style="background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:3px 10px;font-size:.75rem;cursor:pointer;">தமிழ் / EN</button>
       <button id="theme-toggle-btn" title="Dark/Light Mode" style="background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:3px 10px;font-size:.75rem;cursor:pointer;">🌙</button>
       <button id="user-bar-email" style="background:none;border:none;color:var(--muted);font-size:.78rem;cursor:pointer;text-decoration:underline;padding:0;"></button>
-      <button id="logout-link-btn" data-i18n="logout">வெளியேறு (Logout)</button>
+      <button id="logout-link-btn" type="button">Account</button>
     </span>
   </div>
   <div class="hero">
@@ -809,7 +809,7 @@ auth.onAuthStateChanged(async user => {
 
   if(user){
     hideLoginOverlay();
-    loginLinkBtn.textContent = 'வெளியேறு (Logout)';
+    loginLinkBtn.textContent = 'Account';
     if(myPerfTab) myPerfTab.style.display = 'inline-block';
 
     // Ensure Firestore users/{uid} exists (fixes Auth-only / orphan accounts)
@@ -845,7 +845,7 @@ auth.onAuthStateChanged(async user => {
     currentUserHasGSSeries = false;
     renderSeriesBanner();
     userBar.textContent = '👤 Guest';
-    loginLinkBtn.textContent = 'Login / Sign Up';
+    loginLinkBtn.textContent = 'Account';
     if(myPerfTab) myPerfTab.style.display = 'none';
     // Guests may browse the subject list; quiz attempts require login.
     hideLoginOverlay();
@@ -854,35 +854,29 @@ auth.onAuthStateChanged(async user => {
 });
 
 document.getElementById('user-bar-email').addEventListener('click', () => {
-  if(auth.currentUser) openProfileModal();
-  else showLoginOverlay();
+  window.location.href = auth.currentUser ? '/dashboard/' : '/auth/login/?next=' + encodeURIComponent('/dashboard/');
 });
 
 document.getElementById('logout-link-btn').addEventListener('click', () => {
-  if(auth.currentUser){
-    if(confirm('வெளியேறவா?')) auth.signOut();
-  } else {
-    showLoginOverlay();
-  }
+  window.location.href = auth.currentUser ? '/dashboard/' : '/auth/login/?next=' + encodeURIComponent('/dashboard/');
 });
 
 function showLoginOverlay(){
-  document.getElementById('login-screen').style.display = 'flex';
-  const closeBtn = document.getElementById('close-login-btn');
-  if(closeBtn) closeBtn.style.display = 'block'; // guests can close — login optional
+  // All authentication is handled by the shared site-wide login page.
+  if (auth.currentUser) return;
+  const next = window.location.pathname + window.location.search;
+  window.location.assign('/auth/login/?next=' + encodeURIComponent(next));
 }
 function hideLoginOverlay(){
-  document.getElementById('login-screen').style.display = 'none';
+  const screen = document.getElementById('login-screen');
+  if (screen) screen.style.display = 'none';
 }
 
-document.getElementById('close-login-btn').addEventListener('click', () => {
-  hideLoginOverlay();
-});
+document.getElementById('close-login-btn').addEventListener('click', hideLoginOverlay);
 
 function requireLogin(reason){
   if(auth.currentUser) return true;
   showLoginOverlay();
-  toast(reason || 'Results / Performance save பண்ண Login பண்ணுங்க');
   return false;
 }
 
