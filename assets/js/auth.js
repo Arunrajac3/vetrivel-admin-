@@ -12,7 +12,8 @@
     'auth/wrong-password': 'கடவுச்சொல் தவறு · Incorrect password.',
     'auth/invalid-credential': 'மின்னஞ்சல் அல்லது கடவுச்சொல் தவறு · Incorrect email or password.',
     'auth/too-many-requests': 'அதிக முயற்சிகள். சிறிது நேரம் கழித்து முயற்சிக்கவும் · Too many attempts. Please try again later.',
-    'auth/network-request-failed': 'இணைப்பு பிரச்சினை · Network error. Check your connection and try again.'
+    'auth/network-request-failed': 'இணைப்பு பிரச்சினை · Network error. Check your connection and try again.',
+    'auth/unsupported-persistence': 'இந்த browser-ல் login session சேமிக்க முடியவில்லை. Chrome browser-ல் நேரடியாக website-ஐத் திறந்து மீண்டும் முயற்சிக்கவும் · This browser cannot store a login session. Open the website directly in Chrome and try again.'
   };
   function errorText(err) {
     var code = (err && err.code) || '';
