@@ -58,7 +58,7 @@
       });
     }).then(function(){
       ok.hidden = false; ok.textContent = 'கணக்கு உருவாக்கப்பட்டது · Account created. Taking you to your dashboard…';
-      setTimeout(function(){ location.replace('/dashboard/'); }, 800);
+      setTimeout(function(){ location.replace(next()); }, 800);
     }).catch(function(e){
       err.textContent = VE.errorText(e); err.hidden = false;
       btn.disabled = false; btn.textContent = 'Create account';
