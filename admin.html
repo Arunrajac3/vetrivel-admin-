@@ -1034,6 +1034,8 @@ select option{background:#fff;color:#263f5b;}
               <input type="text" id="export-unit-manual" placeholder="Or type one extra Class/Unit exact (optional)">
             </div>
             <button class="btn green" id="export-unit-btn" type="button" style="width:100%;">⬇️ Export selected units + index</button>
+            <button class="btn secondary" id="export-gs-index-only-btn" type="button" style="width:100%;margin-top:8px;">⬇️ Export GS Index only</button>
+            <div class="helptext" style="margin-top:6px;">GS Unit-wise-ல் உள்ள அனைத்து active topics-ஐ வைத்து index மட்டும் download செய்யும். Unit JSON files download ஆகாது.</div>
             <div class="helptext" style="margin-top:8px;">
               Tamil → <code>series-*.json</code> + <code>series-index.json</code><br>
               GS → <code>gs-series-*.json</code> + <code>gs-series-index.json</code>
@@ -2068,6 +2070,71 @@ document.getElementById('export-unit-btn')?.addEventListener('click', async () =
   }catch(e){
     resultEl.style.color = 'var(--red)';
     resultEl.textContent = '❌ ' + e.message;
+  }finally{
+    btn.disabled = false;
+  }
+});
+
+
+// GS index-only export: rebuild the complete index from all active GS series questions.
+document.getElementById('export-gs-index-only-btn')?.addEventListener('click', async () => {
+  const btn = document.getElementById('export-gs-index-only-btn');
+  const resultEl = document.getElementById('export-result');
+  if(!btn || !resultEl) return;
+
+  resultEl.style.display = 'block';
+  resultEl.style.color = 'var(--muted)';
+  resultEl.textContent = '⏳ All GS topics-ஐ scan செய்து index உருவாக்குகிறது...';
+  btn.disabled = true;
+
+  try{
+    const snap = await db.collection(QUESTIONS_COLLECTION)
+      .where('subject', '==', 'gsseries')
+      .get();
+
+    const byClass = {};
+    snap.forEach(doc => {
+      const q = mapQuestionDoc(doc);
+      if(q.active === false) return;
+      const klass = String(q.class || 'பொது').trim() || 'பொது';
+      if(!byClass[klass]) byClass[klass] = [];
+      byClass[klass].push(q);
+    });
+
+    const units = Object.keys(byClass)
+      .sort((a, b) => a.localeCompare(b, 'ta'))
+      .map(klass => ({
+        class: klass,
+        file: 'gs-series-' + classToSlug(klass) + '.json',
+        count: byClass[klass].length
+      }));
+
+    let previousIndex = {};
+    try{
+      const response = await fetch('data/gs-series-index.json?v=' + Date.now());
+      if(response.ok) previousIndex = await response.json();
+    }catch(e){ /* preserve defaults if the existing index cannot be read */ }
+
+    const gsSeriesIndex = {
+      ...previousIndex,
+      updatedAt: new Date().toISOString(),
+      subject: 'gsseries',
+      totalQuestions: units.reduce((sum, unit) => sum + unit.count, 0),
+      units
+    };
+
+    downloadJsonFile('gs-series-index.json', gsSeriesIndex);
+    resultEl.style.color = 'var(--green)';
+    resultEl.textContent =
+      '✅ GS index மட்டும் download ஆனது.\n' +
+      '• gs-series-index.json → ' + units.length + ' active topics, ' + gsSeriesIndex.totalQuestions + ' questions\n\n' +
+      'Unit JSON files download ஆகவில்லை. GitHub data/ folder-ல் gs-series-index.json மட்டும் replace பண்ணுங்க.';
+    toast('✅ GS Index only downloaded', 'success');
+  }catch(e){
+    console.error('GS index-only export failed', e);
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = '❌ GS index export failed: ' + e.message;
+    toast('GS index export failed: ' + e.message, 'error');
   }finally{
     btn.disabled = false;
   }
