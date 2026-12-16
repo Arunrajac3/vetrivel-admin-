@@ -443,8 +443,7 @@
     <span style="display:flex;align-items:center;gap:10px;margin-left:auto;">
       <button id="lang-toggle-btn" title="Language" style="background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:3px 10px;font-size:.75rem;cursor:pointer;">தமிழ் / EN</button>
       <button id="theme-toggle-btn" title="Dark/Light Mode" style="background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:3px 10px;font-size:.75rem;cursor:pointer;">🌙</button>
-      <button id="user-bar-email" style="background:none;border:none;color:var(--muted);font-size:.78rem;cursor:pointer;text-decoration:underline;padding:0;"></button>
-      <button id="logout-link-btn" type="button">Account</button>
+      
     </span>
   </div>
   <div class="hero">
@@ -767,10 +766,9 @@ function renderSeriesBanner(){
 auth.onAuthStateChanged(async user => {
   // Keep the shared header and mobile Account link in sync on the Practice page.
   if (window.VE && typeof VE.setAccount === 'function') {
-    VE.setAccount(user ? (user.displayName || user.email || 'Account') : 'Login / Register', user ? '/dashboard/' : '/auth/login/');
+    VE.setAccount(user ? (user.displayName || user.email || 'Account') : 'Login', user ? '/dashboard/' : '/auth/login/', !!user);
   }
   const userBar = document.getElementById('user-bar-email');
-  const loginLinkBtn = document.getElementById('logout-link-btn');
   const myPerfTab = document.getElementById('my-performance-tab-btn');
 
   if(user){
@@ -817,14 +815,6 @@ auth.onAuthStateChanged(async user => {
     hideLoginOverlay();
     loadSubjects();
   }
-});
-
-document.getElementById('user-bar-email').addEventListener('click', () => {
-  window.location.href = auth.currentUser ? '/dashboard/' : '/auth/login/?next=' + encodeURIComponent('/dashboard/');
-});
-
-document.getElementById('logout-link-btn').addEventListener('click', () => {
-  window.location.href = '/dashboard/';
 });
 
 function showLoginOverlay(){
@@ -2770,7 +2760,6 @@ function openProfileModal(){
         email: user.email
       }, {merge: true});
       currentUserProfile.name = newName;
-      document.getElementById('user-bar-email').textContent = '👤 ' + newName;
       toast('✅ சுயவிவரம் புதுப்பிக்கப்பட்டது!');
       overlay.remove();
     }catch(e){
