@@ -79,8 +79,20 @@
   .vs__tabs span { font-size:12px; }
   .vs__tabs .on { color:#1D4ED8; font-weight:800; }
   @media (prefers-reduced-motion: reduce) { .vph__frame, .vs, .vs *, .vs__btn, .vs__opt, .vs__finger { animation:none !important; transition:none !important; } }
+
+  /* Homepage mobile width guard: prevent intrinsic grid content from narrowing or shifting the page. */
+  html, body { width:100%; max-width:100%; }
+  body.ve-home { min-width:0; overflow-x:clip; }
+  body.ve-home #main, body.ve-home .ve-hero { width:100%; max-width:100%; min-width:0; }
+  body.ve-home .ve-container { width:100%; min-width:0; }
+  body.ve-home .ve-hero__grid { grid-template-columns:minmax(0,1fr); min-width:0; }
+  body.ve-home .ve-hero__grid > * { min-width:0; max-width:100%; }
+  body.ve-home .ve-hero__panel { width:100%; max-width:100%; }
+  @media (min-width:900px) {
+    body.ve-home .ve-hero__grid { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); }
+  }
 </style>
-</head><body><a class="ve-sr-only" href="#main">Skip to content</a><div id="ve-header"></div><main id="main"><section class="ve-hero" aria-labelledby="hero-title"><div class="ve-container ve-hero__grid"><div><p class="ve-hero__eyebrow">TNPSC · GROUP 2 / 2A · GROUP 4</p><h1 id="hero-title">Prepare Smarter. Practice Better. Achieve Your Goal.</h1><p class="lead">ஒரே இலக்கு — TNPSC தேர்வில் வெற்றி. Group 2, Group 2A மற்றும் Group 4 தேர்வுகளுக்கான திட்டமிட்ட பயிற்சி.</p><div class="ve-hero__actions"><a class="ve-btn ve-btn--primary" href="/exams/tnpsc/">Explore TNPSC</a><a class="ve-btn ve-btn--secondary" href="/practice/tnpsc/">Start Practicing</a></div><p class="ve-hero__tagline">வேலுடன் வெற்றியை நோக்கி.</p></div><div class="ve-hero__panel ve-hero__panel--dashboard" aria-label="Animated phone preview of the Vetrivel TNPSC app: logo, test list, quiz and answers"><div class="vph" aria-hidden="true">
+</head><body class="ve-home"><a class="ve-sr-only" href="#main">Skip to content</a><div id="ve-header"></div><main id="main"><section class="ve-hero" aria-labelledby="hero-title"><div class="ve-container ve-hero__grid"><div><p class="ve-hero__eyebrow">TNPSC · GROUP 2 / 2A · GROUP 4</p><h1 id="hero-title">Prepare Smarter. Practice Better. Achieve Your Goal.</h1><p class="lead">ஒரே இலக்கு — TNPSC தேர்வில் வெற்றி. Group 2, Group 2A மற்றும் Group 4 தேர்வுகளுக்கான திட்டமிட்ட பயிற்சி.</p><div class="ve-hero__actions"><a class="ve-btn ve-btn--primary" href="/exams/tnpsc/">Explore TNPSC</a><a class="ve-btn ve-btn--secondary" href="/practice/tnpsc/">Start Practicing</a></div><p class="ve-hero__tagline">வேலுடன் வெற்றியை நோக்கி.</p></div><div class="ve-hero__panel ve-hero__panel--dashboard" aria-label="Animated phone preview of the Vetrivel TNPSC app: logo, test list, quiz and answers"><div class="vph" aria-hidden="true">
   <div class="vph__frame">
     <div class="vph__btn vph__btn--a"></div><div class="vph__btn vph__btn--b"></div>
     <div class="vph__screen">
