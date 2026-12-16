@@ -481,7 +481,7 @@
   <div style="text-align:center;margin-bottom:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
     <button class="btn secondary" id="my-performance-tab-btn" data-i18n="myPerformance" style="display:none;font-size:.85rem;">📊 எனது செயல்திறன் (My Performance)</button>
     <button class="btn secondary" id="my-bookmarks-tab-btn" style="font-size:.85rem;">🔖 எனது Bookmarks</button>
-    <button class="btn secondary" id="install-app-btn" style="display:none;font-size:.85rem;">📲 App-ஆக நிறுவு</button>
+    
   </div>
 
   <!-- ===== HOME SCREEN: Subject selection ===== -->
@@ -3091,34 +3091,7 @@ function showPremiumUpsellModal(){
   overlay.addEventListener('click', e => { if(e.target === overlay) overlay.remove(); });
 }
 
-// ============================================================
-// PWA — installable app + offline app-shell caching
-// ============================================================
-if('serviceWorker' in navigator){
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/service-worker.js').catch(e => console.error('SW register failed:', e));
-  });
-}
-
-let deferredInstallPrompt = null;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-  document.getElementById('install-app-btn').style.display = 'inline-block';
-});
-
-document.getElementById('install-app-btn').addEventListener('click', async () => {
-  if(!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt = null;
-  document.getElementById('install-app-btn').style.display = 'none';
-});
-
-window.addEventListener('appinstalled', () => {
-  document.getElementById('install-app-btn').style.display = 'none';
-  toast('📲 App நிறுவப்பட்டது!', 'success');
-});
+// PWA install prompt and service worker are handled globally by layout.js.
 
 // ============================================================
 // INIT
