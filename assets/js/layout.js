@@ -86,7 +86,8 @@
       } catch (error) {
         logoutBtn.disabled = false;
         console.error('Logout failed:', error);
-        alert('Logout செய்ய முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.');
+        var detail = (error && (error.code || error.message)) || 'unknown';
+        alert('Logout செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும். பிழை விவரம்: ' + detail);
       }
     });
     var btn = header.querySelector('.ve-menu-btn');
