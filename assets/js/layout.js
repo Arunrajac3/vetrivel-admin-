@@ -56,7 +56,7 @@
         '<nav class="ve-nav" aria-label="Main"><ul></ul></nav>' +
         '<div class="ve-header__actions">' +
           '<a class="ve-btn-login" id="ve-account-link" href="/auth/login/">Login</a>' +
-          '<button class="ve-btn-login" id="ve-logout-btn" type="button" hidden>Logout</button>' +
+          '<button class="ve-btn-login" id="ve-logout-btn" type="button" style="display:none">Logout</button>' +
           '<button class="ve-menu-btn" type="button" aria-controls="ve-drawer" aria-expanded="false" aria-label="Menu">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
           '</button>' +
@@ -74,6 +74,7 @@
     var logoutBtn = header.querySelector('#ve-logout-btn');
     logoutBtn.addEventListener('click', function () {
       if (window.VE && typeof VE.signOut === 'function') VE.signOut();
+      else if (window.VE && VE.auth) VE.auth.signOut().then(function () { window.location.replace('/'); });
     });
     var btn = header.querySelector('.ve-menu-btn');
     var drawer = header.querySelector('#ve-drawer');
@@ -149,7 +150,7 @@
     var a = document.getElementById('ve-account-link');
     var logout = document.getElementById('ve-logout-btn');
     if (a) { a.textContent = signedIn ? label : 'Login'; a.href = href; }
-    if (logout) logout.hidden = !signedIn;
+    if (logout) logout.style.display = signedIn ? '' : 'none';
     var bottom = document.getElementById('ve-account-bottom-link');
     if (bottom) bottom.setAttribute('href', signedIn ? '/dashboard/' : '/auth/login/');
   };
