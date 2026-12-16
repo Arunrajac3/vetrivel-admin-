@@ -55,7 +55,8 @@
         '</a>' +
         '<nav class="ve-nav" aria-label="Main"><ul></ul></nav>' +
         '<div class="ve-header__actions">' +
-          '<a class="ve-btn-login" id="ve-account-link" href="/dashboard/">Account</a>' +
+          '<a class="ve-btn-login" id="ve-account-link" href="/auth/login/">Login</a>' +
+          '<button class="ve-btn-login" id="ve-logout-btn" type="button" style="display:none">Logout</button>' +
           '<button class="ve-menu-btn" type="button" aria-controls="ve-drawer" aria-expanded="false" aria-label="Menu">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
           '</button>' +
@@ -70,6 +71,11 @@
     });
     host.replaceWith(header);
 
+    var logoutBtn = header.querySelector('#ve-logout-btn');
+    logoutBtn.addEventListener('click', function () {
+      if (window.VE && typeof VE.signOut === 'function') VE.signOut();
+      else if (window.VE && VE.auth) VE.auth.signOut().then(function () { window.location.replace('/'); });
+    });
     var btn = header.querySelector('.ve-menu-btn');
     var drawer = header.querySelector('#ve-drawer');
     function setOpen(open) {
@@ -138,14 +144,44 @@
     buildBottomBar();
   }
 
-  // Public hook for step 2 (auth). Updates the Login link and bottom "Account" target.
+  // Shared account UI: one login entry point, signed-in identity and global logout.
   window.VE = window.VE || {};
-  window.VE.setAccount = function (label, href) {
+  window.VE.setAccount = function (label, href, signedIn) {
     var a = document.getElementById('ve-account-link');
-    if (a) { a.textContent = label; a.href = href; }
+    var logout = document.getElementById('ve-logout-btn');
+    if (a) { a.textContent = signedIn ? label : 'Login'; a.href = href; }
+    if (logout) logout.style.display = signedIn ? '' : 'none';
     var bottom = document.getElementById('ve-account-bottom-link');
-    if (bottom) bottom.setAttribute('href', href);
+    if (bottom) bottom.setAttribute('href', signedIn ? '/dashboard/' : '/auth/login/');
   };
+
+  // Pages without their own Firebase includes still receive the same persistent
+  // Firebase Auth session and shared account controls.
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var existing = document.querySelector('script[src="' + src + '"]');
+      if (existing) { resolve(); return; }
+      var script = document.createElement('script');
+      script.src = src; script.onload = resolve; script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+  window.addEventListener('load', function () {
+    var chain = Promise.resolve();
+    if (!window.firebase) {
+      chain = chain
+        .then(function () { return loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js'); })
+        .then(function () { return loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js'); })
+        .then(function () { return loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'); });
+    } else if (!firebase.auth) {
+      chain = chain.then(function () { return loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js'); });
+    }
+    chain.then(function () {
+      if (!window.VE || !VE.auth) return loadScript('/assets/js/firebase.js');
+    }).then(function () {
+      if (!document.querySelector('script[src="/assets/js/auth.js"]')) return loadScript('/assets/js/auth.js');
+    }).catch(function (error) { console.warn('Shared account state unavailable:', error); });
+  });
 
   // Service worker: registered from the shared layout so every page gets offline fallback.
   if ('serviceWorker' in navigator) {
