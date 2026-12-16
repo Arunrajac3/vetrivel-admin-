@@ -28,6 +28,11 @@
   var btn = document.getElementById('reg-btn');
   var pw = document.getElementById('password');
   var toggle = document.getElementById('pw-toggle');
+  function next(){
+    var q = new URLSearchParams(location.search).get('next') || '';
+    return q.charAt(0) === '/' && q.charAt(1) !== '/' && q.charAt(1) !== '\\' ? q : '/dashboard/';
+  }
+  document.getElementById('login-link').href = '/auth/login/?next=' + encodeURIComponent(next());
   toggle.addEventListener('click', function(){ var show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; toggle.textContent = show ? 'Hide' : 'Show'; });
   function setErr(id, msg){ document.getElementById(id).textContent = msg || ''; }
   form.addEventListener('submit', function(e){
