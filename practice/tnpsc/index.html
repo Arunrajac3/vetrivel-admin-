@@ -772,7 +772,6 @@ auth.onAuthStateChanged(async user => {
 
   if(user){
     hideLoginOverlay();
-    loginLinkBtn.textContent = 'Account';
     if(myPerfTab) myPerfTab.style.display = 'inline-block';
 
     // Ensure Firestore users/{uid} exists (fixes Auth-only / orphan accounts)
@@ -806,7 +805,6 @@ auth.onAuthStateChanged(async user => {
     currentUserHasGroup4Series = false;
     currentUserHasGSSeries = false;
     renderSeriesBanner();
-    loginLinkBtn.textContent = 'Account';
     if(myPerfTab) myPerfTab.style.display = 'none';
     // Guests may browse the subject list; quiz attempts require login.
     hideLoginOverlay();

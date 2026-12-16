@@ -72,9 +72,22 @@
     host.replaceWith(header);
 
     var logoutBtn = header.querySelector('#ve-logout-btn');
-    logoutBtn.addEventListener('click', function () {
-      if (window.VE && typeof VE.signOut === 'function') VE.signOut();
-      else if (window.VE && VE.auth) VE.auth.signOut().then(function () { window.location.replace('/'); });
+    logoutBtn.addEventListener('click', async function () {
+      logoutBtn.disabled = true;
+      try {
+        if (window.VE && typeof VE.signOut === 'function') {
+          await VE.signOut();
+        } else if (window.VE && VE.auth) {
+          await VE.auth.signOut();
+          window.location.replace('/');
+        } else {
+          throw new Error('Firebase Auth is not ready');
+        }
+      } catch (error) {
+        logoutBtn.disabled = false;
+        console.error('Logout failed:', error);
+        alert('Logout செய்ய முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.');
+      }
     });
     var btn = header.querySelector('.ve-menu-btn');
     var drawer = header.querySelector('#ve-drawer');
