@@ -143,7 +143,7 @@
   window.VE.setAccount = function (label, href) {
     var a = document.getElementById('ve-account-link');
     if (a) { a.textContent = label; a.href = href; }
-    var bottom = document.querySelector('.ve-bottombar a[href="/auth/login/"], .ve-bottombar a#ve-account-link');
+    var bottom = document.getElementById('ve-account-bottom-link');
     if (bottom) bottom.setAttribute('href', href);
   };
 
