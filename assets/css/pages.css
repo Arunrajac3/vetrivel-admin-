@@ -104,3 +104,27 @@
 .ve-prose, .ve-prose p, .ve-prose li, .ve-draft, .ve-badge, .ve-pagehead p { overflow-wrap: anywhere; min-width: 0; }
 .ve-prose a { word-break: break-word; }
 .ve-prose .ve-badge { white-space: normal; line-height: 1.5; }
+
+
+/* Mobile spacing refinement: reduce empty vertical gaps without shrinking touch targets. */
+@media (max-width: 899px) {
+  .ve-crumbs { padding-top: 12px; }
+  .ve-pagehead { padding: 16px 0 12px; margin-bottom: 16px; }
+  .ve-pagehead h1 { font-size: clamp(28px, 7vw, 34px); line-height: 1.2; }
+  .ve-section { padding-top: 28px; }
+  .ve-section__head { margin-bottom: 16px; }
+  .ve-exam-grid, .ve-features { gap: 12px; }
+  .ve-exam, .ve-feature, .ve-card { padding: 16px; }
+  .ve-empty { padding: 28px 16px; }
+  .ve-auth { margin-top: 24px; padding: 22px 18px; }
+  .ve-stats { gap: 12px; }
+  .ve-stat { padding: 12px; }
+  .ve-grid-2 { gap: 16px; }
+  .ve-footer { margin-top: 24px; padding: 28px 0 20px; }
+  .ve-footer__grid { gap: 20px; }
+  .ve-footer__legal { margin-top: 20px; padding-top: 12px; }
+  .ve-hero { padding-top: 32px; padding-bottom: 32px; }
+  .ve-hero__grid { gap: 20px; }
+  .ve-hero p.lead { margin-bottom: 16px; }
+  .ve-hero__tagline { margin-top: 16px; }
+}
