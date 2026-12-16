@@ -12,7 +12,7 @@
 </head><body>
 <a class="ve-sr-only" href="#main">Skip to content</a>
 <div id="ve-header"></div>
-<main id="main"><div class="ve-container"><section class="ve-auth" aria-labelledby="login-title"><h1 id="login-title">Login</h1><p>Sign in to continue your practice.</p><div id="login-error" class="ve-alert ve-alert--error" role="alert" hidden></div><form id="login-form" novalidate><div class="ve-field"><label for="email">Email · மின்னஞ்சல்</label><input class="ve-input" id="email" name="email" type="email" autocomplete="email" inputmode="email" required><div id="email-error" class="ve-field-error" aria-live="polite"></div></div><div class="ve-field"><label for="password">Password · கடவுச்சொல்</label><div class="ve-input-wrap"><input class="ve-input" id="password" name="password" type="password" autocomplete="current-password" required><button class="ve-toggle" id="pw-toggle" type="button" aria-label="Show password">Show</button></div><div id="pw-error" class="ve-field-error" aria-live="polite"></div></div><button class="ve-btn ve-btn--primary ve-btn--block" id="login-btn" type="submit">Login</button></form><div class="ve-auth__links"><a href="/auth/forgot/">Forgot password?</a></div><p class="ve-auth__switch">New here? <a href="/auth/register/">Create an account</a></p></section></div></main>
+<main id="main"><div class="ve-container"><section class="ve-auth" aria-labelledby="login-title"><h1 id="login-title">Login</h1><p>Sign in to continue your practice.</p><div id="login-error" class="ve-alert ve-alert--error" role="alert" hidden></div><form id="login-form" novalidate><div class="ve-field"><label for="email">Email · மின்னஞ்சல்</label><input class="ve-input" id="email" name="email" type="email" autocomplete="email" inputmode="email" required><div id="email-error" class="ve-field-error" aria-live="polite"></div></div><div class="ve-field"><label for="password">Password · கடவுச்சொல்</label><div class="ve-input-wrap"><input class="ve-input" id="password" name="password" type="password" autocomplete="current-password" required><button class="ve-toggle" id="pw-toggle" type="button" aria-label="Show password">Show</button></div><div id="pw-error" class="ve-field-error" aria-live="polite"></div></div><button class="ve-btn ve-btn--primary ve-btn--block" id="login-btn" type="submit">Login</button></form><div class="ve-auth__links"><a href="/auth/forgot/">Forgot password?</a></div><p class="ve-auth__switch">New here? <a id="register-link" href="/auth/register/">Create an account</a></p></section></div></main>
 <div id="ve-footer"></div>
 <script src="/assets/js/layout.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -29,25 +29,64 @@
   var toggle = document.getElementById('pw-toggle');
   var emailErr = document.getElementById('email-error');
   var pwErr = document.getElementById('pw-error');
-  function next(){ var q = new URLSearchParams(location.search).get('next') || ''; var ok = q.charAt(0) === '/' && q.charAt(1) !== '/' && q.charAt(1) !== '\\'; return ok ? q : '/dashboard/'; }
-  toggle.addEventListener('click', function(){ var show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; toggle.textContent = show ? 'Hide' : 'Show'; toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); });
+
+  function next(){
+    var q = new URLSearchParams(location.search).get('next') || '';
+    return q.charAt(0) === '/' && q.charAt(1) !== '/' && q.charAt(1) !== '\\' ? q : '/dashboard/';
+  }
+  var registerLink = document.getElementById('register-link');
+  if(registerLink) registerLink.href = '/auth/register/?next=' + encodeURIComponent(next());
   function setErr(el, msg){ el.textContent = msg || ''; }
+  function showError(message){ err.textContent = message; err.hidden = false; }
+  function setBusy(busy){ btn.disabled = busy; btn.textContent = busy ? 'Signing in…' : 'Login'; }
+
+  toggle.addEventListener('click', function(){
+    var show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    toggle.textContent = show ? 'Hide' : 'Show';
+    toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+
+  // If a valid session already exists, do not show a second login form.
+  VE.auth.onAuthStateChanged(function(user){
+    if(user) window.location.replace(next());
+  });
+
   form.addEventListener('submit', function(e){
-    e.preventDefault(); err.hidden = true; setErr(emailErr, ''); setErr(pwErr, '');
+    e.preventDefault();
+    err.hidden = true; setErr(emailErr, ''); setErr(pwErr, '');
     var email = document.getElementById('email').value.trim();
     var password = pw.value;
-    var ok = true;
-    if (!email || email.indexOf('@') < 1) { setErr(emailErr, 'மின்னஞ்சல் உள்ளிடவும் · Enter a valid email address.'); ok = false; }
-    if (!password) { setErr(pwErr, 'கடவுச்சொல் உள்ளிடவும் · Enter your password.'); ok = false; }
-    if (!ok) return;
-    btn.disabled = true; btn.textContent = 'Signing in…';
-    VE.auth.signInWithEmailAndPassword(email, password).then(function(cred){
-      VE.db.collection('users').doc(cred.user.uid).set({ email: email.toLowerCase(), lastLoginAt: VE.FieldValue.serverTimestamp() }, { merge: true }).catch(function(){});
-      location.replace(next());
-    }).catch(function(e){
-      err.textContent = VE.errorText(e); err.hidden = false;
-      btn.disabled = false; btn.textContent = 'Login';
-    });
+    var valid = true;
+    if(!email || email.indexOf('@') < 1){ setErr(emailErr, 'சரியான மின்னஞ்சல் உள்ளிடவும் · Enter a valid email address.'); valid = false; }
+    if(!password){ setErr(pwErr, 'கடவுச்சொல் உள்ளிடவும் · Enter your password.'); valid = false; }
+    if(!valid) return;
+    if(!window.VE || !VE.auth){ showError('Login service is unavailable. Please refresh and try again.'); return; }
+
+    setBusy(true);
+    VE.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+      .then(function(){ return VE.auth.signInWithEmailAndPassword(email, password); })
+      .then(function(cred){
+        if(!VE.auth.currentUser || VE.auth.currentUser.uid !== cred.user.uid) {
+          throw new Error('Login session could not be confirmed. Please try again.');
+        }
+
+        // Fire-and-forget metadata: a slow/offline Firestore write must never block login.
+        if(VE.db) {
+          VE.db.collection('users').doc(cred.user.uid).set({
+            email: (email || '').toLowerCase(),
+            lastLoginAt: VE.FieldValue.serverTimestamp()
+          }, {merge:true}).catch(function(profileError){
+            console.warn('Profile update skipped:', profileError);
+          });
+        }
+
+        window.location.replace(next());
+      })
+      .catch(function(error){
+        showError(VE.errorText ? VE.errorText(error) : 'Unable to sign in. Please check your details and try again.');
+        setBusy(false);
+      });
   });
 })();
 </script></body></html>

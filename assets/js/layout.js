@@ -16,7 +16,7 @@
     { href: '/exams/', label: 'Exams', icon: 'M4 5h16v4H4zM4 11h16v4H4zM4 17h10v3H4z' },
     { href: '/practice/', label: 'Practice', icon: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' },
     { href: '/mock/', label: 'Mock', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2' },
-    { href: '/auth/login/', label: 'Account', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' }
+    { href: '/dashboard/', label: 'Account', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' }
   ];
   var FOOTER_LINKS = {
     'Exams': [['TNPSC', '/exams/tnpsc/']],
@@ -55,7 +55,7 @@
         '</a>' +
         '<nav class="ve-nav" aria-label="Main"><ul></ul></nav>' +
         '<div class="ve-header__actions">' +
-          '<a class="ve-btn-login" id="ve-account-link" href="/auth/login/">Login<span class="ve-md"> / Register</span></a>' +
+          '<a class="ve-btn-login" id="ve-account-link" href="/dashboard/">Account</a>' +
           '<button class="ve-menu-btn" type="button" aria-controls="ve-drawer" aria-expanded="false" aria-label="Menu">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
           '</button>' +
@@ -94,6 +94,7 @@
     BOTTOM.forEach(function (b) {
       var li = document.createElement('li');
       var a = link(b.href, b.label);
+      if (b.label === 'Account') a.id = 've-account-bottom-link';
       a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + b.icon + '"/></svg><span>' + b.label + '</span>';
       li.appendChild(a); ul.appendChild(li);
     });
@@ -142,7 +143,7 @@
   window.VE.setAccount = function (label, href) {
     var a = document.getElementById('ve-account-link');
     if (a) { a.textContent = label; a.href = href; }
-    var bottom = document.querySelector('.ve-bottombar a[href="/auth/login/"]');
+    var bottom = document.getElementById('ve-account-bottom-link');
     if (bottom) bottom.setAttribute('href', href);
   };
 

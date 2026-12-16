@@ -434,44 +434,8 @@
 </head>
 <body class="light-mode ve-body">
 <div id="ve-header"></div>
-<!-- ===== LOGIN / SIGNUP SCREEN ===== -->
-<div id="login-screen">
-  <div class="login-card">
-    <button class="close-login" id="close-login-btn" title="மூடு">✕</button>
-    <img src="/assets/logo.png" alt="Vetrivel TNPSC" style="height:64px;width:auto;border-radius:12px;display:block;margin:0 auto 8px;">
-    <h2>Vetrivel TNPSC</h2>
-    <div class="tag">வேலுடன் வெற்றியை நோக்கி</div>
-    <div class="helptext" style="text-align:center;margin-bottom:16px;">Practice <strong>without login</strong> OK.<br>Results &amp; Performance save பண்ண <strong>Login</strong> பண்ணுங்க.</div>
-    <div class="login-field" id="login-name-field" style="display:none;">
-      <label>பெயர் (Name)</label>
-      <input type="text" id="login-name" placeholder="உங்கள் பெயர்">
-    </div>
-    <div class="login-field">
-      <label>Email</label>
-      <input type="email" id="login-email" placeholder="your@email.com">
-    </div>
-    <div class="login-field">
-      <label>Password</label>
-      <div style="position:relative;">
-        <input type="password" id="login-password" placeholder="••••••••" style="padding-right:44px;">
-        <button type="button" id="toggle-password-btn" title="Show password" aria-label="Show password"
-          style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;padding:6px;line-height:0;display:flex;align-items:center;justify-content:center;">
-          <svg id="pw-icon-show" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-          <svg id="pw-icon-hide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-        </button>
-      </div>
-    </div>
-    <button class="btn full" id="login-submit-btn">உள்நுழைய (Login)</button>
-    <div style="text-align:right;margin-top:8px;">
-      <a id="forgot-password-link" style="font-size:.82rem;color:var(--blue);cursor:pointer;text-decoration:underline;">Password மறந்துவிட்டதா? (Forgot password)</a>
-    </div>
-    <div id="login-error"></div>
-    <div class="login-toggle">
-      <span id="login-toggle-text">கணக்கு இல்லையா? <a id="show-signup-link">புதிய கணக்கு உருவாக்கு</a></span>
-    </div>
-  </div>
-</div>
-
+<!-- Authentication is centralized at /auth/login/. -->
+<div id="login-screen" hidden></div>
 <!-- ===== MAIN APP CONTENT ===== -->
 <div id="app-content">
 <div class="wrap">
@@ -480,7 +444,7 @@
       <button id="lang-toggle-btn" title="Language" style="background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:3px 10px;font-size:.75rem;cursor:pointer;">தமிழ் / EN</button>
       <button id="theme-toggle-btn" title="Dark/Light Mode" style="background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:3px 10px;font-size:.75rem;cursor:pointer;">🌙</button>
       <button id="user-bar-email" style="background:none;border:none;color:var(--muted);font-size:.78rem;cursor:pointer;text-decoration:underline;padding:0;"></button>
-      <button id="logout-link-btn" data-i18n="logout">வெளியேறு (Logout)</button>
+      <button id="logout-link-btn" type="button">Account</button>
     </span>
   </div>
   <div class="hero">
@@ -783,8 +747,6 @@ const QUESTIONS_COLLECTION = "questions";
 // ============================================================
 // AUTH — LOGIN / SIGNUP
 // ============================================================
-let isSignupMode = false;
-
 let currentUserProfile = null; // cached {name, email} for the logged-in user
 
 function renderSeriesBanner(){
@@ -803,13 +765,17 @@ function renderSeriesBanner(){
  banner.classList.add('is-ready');
 }
 auth.onAuthStateChanged(async user => {
+  // Keep the shared header and mobile Account link in sync on the Practice page.
+  if (window.VE && typeof VE.setAccount === 'function') {
+    VE.setAccount(user ? (user.displayName || user.email || 'Account') : 'Login / Register', user ? '/dashboard/' : '/auth/login/');
+  }
   const userBar = document.getElementById('user-bar-email');
   const loginLinkBtn = document.getElementById('logout-link-btn');
   const myPerfTab = document.getElementById('my-performance-tab-btn');
 
   if(user){
     hideLoginOverlay();
-    loginLinkBtn.textContent = 'வெளியேறு (Logout)';
+    loginLinkBtn.textContent = 'Account';
     if(myPerfTab) myPerfTab.style.display = 'inline-block';
 
     // Ensure Firestore users/{uid} exists (fixes Auth-only / orphan accounts)
@@ -845,7 +811,7 @@ auth.onAuthStateChanged(async user => {
     currentUserHasGSSeries = false;
     renderSeriesBanner();
     userBar.textContent = '👤 Guest';
-    loginLinkBtn.textContent = 'Login / Sign Up';
+    loginLinkBtn.textContent = 'Account';
     if(myPerfTab) myPerfTab.style.display = 'none';
     // Guests may browse the subject list; quiz attempts require login.
     hideLoginOverlay();
@@ -854,35 +820,27 @@ auth.onAuthStateChanged(async user => {
 });
 
 document.getElementById('user-bar-email').addEventListener('click', () => {
-  if(auth.currentUser) openProfileModal();
-  else showLoginOverlay();
+  window.location.href = auth.currentUser ? '/dashboard/' : '/auth/login/?next=' + encodeURIComponent('/dashboard/');
 });
 
 document.getElementById('logout-link-btn').addEventListener('click', () => {
-  if(auth.currentUser){
-    if(confirm('வெளியேறவா?')) auth.signOut();
-  } else {
-    showLoginOverlay();
-  }
+  window.location.href = '/dashboard/';
 });
 
 function showLoginOverlay(){
-  document.getElementById('login-screen').style.display = 'flex';
-  const closeBtn = document.getElementById('close-login-btn');
-  if(closeBtn) closeBtn.style.display = 'block'; // guests can close — login optional
+  // Central authentication page is the only login/signup entry point.
+  if (auth.currentUser) return;
+  const next = window.location.pathname + window.location.search;
+  window.location.assign('/auth/login/?next=' + encodeURIComponent(next));
 }
 function hideLoginOverlay(){
-  document.getElementById('login-screen').style.display = 'none';
+  const screen = document.getElementById('login-screen');
+  if (screen) screen.style.display = 'none';
 }
-
-document.getElementById('close-login-btn').addEventListener('click', () => {
-  hideLoginOverlay();
-});
 
 function requireLogin(reason){
   if(auth.currentUser) return true;
   showLoginOverlay();
-  toast(reason || 'Results / Performance save பண்ண Login பண்ணுங்க');
   return false;
 }
 
@@ -894,120 +852,7 @@ function requirePaid(featureLabel){
   return false;
 }
 
-function bindSignupToggle(){
-  const link = document.getElementById('show-signup-link');
-  if(!link) return;
-  link.addEventListener('click', () => {
-    isSignupMode = !isSignupMode;
-    document.getElementById('login-name-field').style.display = isSignupMode ? 'block' : 'none';
-    document.getElementById('login-submit-btn').textContent = isSignupMode ? 'கணக்கு உருவாக்கு (Sign Up)' : 'உள்நுழைய (Login)';
-    document.getElementById('login-toggle-text').innerHTML = isSignupMode
-      ? 'ஏற்கனவே கணக்கு இருக்கா? <a id="show-signup-link">உள்நுழையவும்</a>'
-      : 'கணக்கு இல்லையா? <a id="show-signup-link">புதிய கணக்கு உருவாக்கு</a>';
-    document.getElementById('login-error').textContent = '';
-    bindSignupToggle();
-  }, {once:true});
-}
-bindSignupToggle();
-
-document.getElementById('login-submit-btn').addEventListener('click', async () => {
-  const name = document.getElementById('login-name').value.trim();
-  const email = document.getElementById('login-email').value.trim();
-  const pw = document.getElementById('login-password').value;
-  const errEl = document.getElementById('login-error');
-  errEl.textContent = '';
-
-  if(!email || !pw){ errEl.textContent = 'Email மற்றும் Password இரண்டையும் போடவும்.'; return; }
-  if(pw.length < 6){ errEl.textContent = 'Password குறைந்தது 6 எழுத்துக்கள் வேண்டும்.'; return; }
-  if(isSignupMode && !name){ errEl.textContent = 'உங்கள் பெயரை நிரப்பவும்.'; return; }
-
-  const btn = document.getElementById('login-submit-btn');
-  btn.disabled = true; btn.textContent = 'காத்திருக்கவும்...';
-
-  try{
-    if(isSignupMode){
-      const cred = await auth.createUserWithEmailAndPassword(email, pw);
-      await cred.user.updateProfile({displayName: name});
-      await db.collection('users').doc(cred.user.uid).set({
-        name: name,
-        email: email.toLowerCase(),
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-      toast('✅ கணக்கு உருவாக்கப்பட்டது! வரவேற்கிறோம், ' + name + '!');
-    } else {
-      const cred = await auth.signInWithEmailAndPassword(email, pw);
-      // Ensure users doc exists after login (orphan Auth accounts)
-      try{
-        await db.collection('users').doc(cred.user.uid).set({
-          email: email.toLowerCase(),
-          name: cred.user.displayName || email.split('@')[0],
-          lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-      }catch(profileErr){ console.warn(profileErr); }
-    }
-  }catch(e){
-    let msg = e.message;
-    if(e.code === 'auth/email-already-in-use') msg = 'இந்த Email ஏற்கனவே பயன்பாட்டில் உள்ளது. Login பண்ணவும்.';
-    if(e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password') msg = 'Email அல்லது Password தவறு.';
-    if(e.code === 'auth/user-not-found') msg = 'இந்த Email-க்கு கணக்கு இல்லை. புதிய கணக்கு உருவாக்கவும்.';
-    errEl.textContent = msg;
-  }finally{
-    btn.disabled = false;
-    btn.textContent = isSignupMode ? 'கணக்கு உருவாக்கு (Sign Up)' : 'உள்நுழைய (Login)';
-  }
-});
-
-document.getElementById('login-password').addEventListener('keydown', e => {
-  if(e.key === 'Enter') document.getElementById('login-submit-btn').click();
-});
-
-// Password show / hide (SVG icons)
-document.getElementById('toggle-password-btn')?.addEventListener('click', () => {
-  const inp = document.getElementById('login-password');
-  const btn = document.getElementById('toggle-password-btn');
-  const iconShow = document.getElementById('pw-icon-show');
-  const iconHide = document.getElementById('pw-icon-hide');
-  if(!inp) return;
-  if(inp.type === 'password'){
-    inp.type = 'text';
-    if(iconShow) iconShow.style.display = 'none';
-    if(iconHide) iconHide.style.display = 'block';
-    if(btn) btn.title = 'Hide password';
-  } else {
-    inp.type = 'password';
-    if(iconShow) iconShow.style.display = 'block';
-    if(iconHide) iconHide.style.display = 'none';
-    if(btn) btn.title = 'Show password';
-  }
-});
-
-// Forgot password — Firebase reset email
-document.getElementById('forgot-password-link')?.addEventListener('click', async (e) => {
-  e.preventDefault();
-  const errEl = document.getElementById('login-error');
-  const email = document.getElementById('login-email').value.trim();
-  if(!email){
-    errEl.style.color = 'var(--red)';
-    errEl.textContent = 'முதலில் Email போட்டு, பிறகு Forgot password அழுத்துங்க.';
-    return;
-  }
-  errEl.textContent = 'Reset link அனுப்பப்படுகிறது...';
-  errEl.style.color = 'var(--muted)';
-  try{
-    await auth.sendPasswordResetEmail(email);
-    errEl.style.color = 'var(--green)';
-    errEl.textContent = '✅ Reset link உங்கள் Email-க்கு அனுப்பப்பட்டது. Inbox / Spam check பண்ணுங்க.';
-    toast('Password reset email அனுப்பப்பட்டது');
-  }catch(err){
-    errEl.style.color = 'var(--red)';
-    let msg = err.message;
-    if(err.code === 'auth/user-not-found') msg = 'இந்த Email-க்கு கணக்கு இல்லை.';
-    if(err.code === 'auth/invalid-email') msg = 'சரியான Email போடுங்க.';
-    if(err.code === 'auth/too-many-requests') msg = 'ரொம்ப requests. சிறிது நேரம் கழித்து try பண்ணுங்க.';
-    errEl.textContent = msg;
-  }
-});
-
+// Login and account creation are handled only by /auth/login/.
 // ============================================================
 // i18n — Tamil / English toggle
 // ============================================================
