@@ -685,7 +685,8 @@
         <div style="font-size:.8rem;color:var(--muted);" id="share-badge-sub"></div>
       </div>
       <button class="btn full" id="share-result-btn" style="margin-bottom:10px;background:linear-gradient(135deg,#25d366,#128c7e);">📤 பகிர் (Share)</button>
-      <button class="btn full secondary" id="review-wrong-btn" style="margin-top:10px;display:none;">📋 தவறுகளை Review பண்ணு</button>
+      <button class="btn full secondary" id="review-wrong-btn" style="margin-top:10px;display:none;">📋 தவறான விடைகளை மட்டும் Review பண்ணு</button>
+      <button class="btn full secondary" id="review-all-btn" style="margin-top:10px;display:none;">📋 எல்லா விடைகளையும் Review பண்ணு</button>
       <button class="btn full green" id="retry-btn" data-i18n="retry" style="margin-top:10px;">🔄 மீண்டும் முயற்சி</button>
       <button class="btn full secondary" id="home-btn" style="margin-top:10px;" data-i18n="backHome">🏠 முகப்புக்கு திரும்பு</button>
     </div>
@@ -2462,6 +2463,7 @@ function finishQuiz(){
     `⏱ ஆரம்பம்: ${startStr} · முடிவு: ${endStr} · எடுத்த நேரம்: ${takenMin} நிமிடம் ${takenSec} வினாடி`;
 
   document.getElementById('review-wrong-btn').style.display = (IS_EXAM_MODE || wrongFinal + unansweredFinal > 0) ? 'block' : 'none';
+  document.getElementById('review-all-btn').style.display = IS_EXAM_MODE ? 'block' : 'none';
 
   // ===== Suggestion #5: shareable "Test Completed" moment =====
   // 200+ question sessions get the special badge card; smaller/random sessions
@@ -2545,12 +2547,16 @@ document.getElementById('home-btn').addEventListener('click', () => {
 });
 
 document.getElementById('review-wrong-btn').addEventListener('click', () => {
-  renderReviewScreen();
+  renderReviewScreen(IS_EXAM_MODE ? 'wrong' : 'wrong-and-unanswered');
+  showScreen('review');
+});
+document.getElementById('review-all-btn').addEventListener('click', () => {
+  renderReviewScreen('all');
   showScreen('review');
 });
 document.getElementById('review-back-btn').addEventListener('click', () => showScreen('result'));
 
-function renderReviewScreen(){
+function renderReviewScreen(filterMode = 'wrong-and-unanswered'){
   const listEl = document.getElementById('review-list');
   const emptyEl = document.getElementById('review-empty');
   listEl.innerHTML = '';
@@ -2560,7 +2566,8 @@ function renderReviewScreen(){
     const selectedIdx = qSelectedAnswer[qIdx];
     const isWrong = status === 'answered' && selectedIdx !== q.correctAnswerIndex;
     const isUnanswered = status !== 'answered';
-    if(!IS_EXAM_MODE && !isWrong && !isUnanswered) return;
+    if(filterMode === 'wrong' && !isWrong) return;
+    if(filterMode === 'wrong-and-unanswered' && !isWrong && !isUnanswered) return;
     count++;
     const div = document.createElement('div');
     div.className = 'card';
@@ -2579,7 +2586,8 @@ function renderReviewScreen(){
     `;
     listEl.appendChild(div);
   });
-  listEl.previousElementSibling.textContent = IS_EXAM_MODE ? '📋 முழு Answer Review' : '📋 தவறான / விட்டுவிட்ட வினாக்கள்';
+  listEl.previousElementSibling.textContent = filterMode === 'all' ? '📋 முழு Answer Review' : (filterMode === 'wrong' ? '📋 தவறான விடைகள் மட்டும்' : '📋 தவறான / விட்டுவிட்ட வினாக்கள்');
+  emptyEl.textContent = filterMode === 'wrong' ? '🎉 தவறான விடைகள் எதுவும் இல்லை!' : '🎉 Review செய்ய வேண்டிய வினாக்கள் எதுவும் இல்லை!';
   emptyEl.style.display = count === 0 ? 'block' : 'none';
 }
 
