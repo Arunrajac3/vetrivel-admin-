@@ -55,7 +55,7 @@
         '</a>' +
         '<nav class="ve-nav" aria-label="Main"><ul></ul></nav>' +
         '<div class="ve-header__actions">' +
-          '<a class="ve-btn-login" id="ve-account-link" href="/auth/login/">Login<span class="ve-md"> / Register</span></a>' +
+          '<a class="ve-btn-login" id="ve-account-link" href="/dashboard/">Account</a>' +
           '<button class="ve-menu-btn" type="button" aria-controls="ve-drawer" aria-expanded="false" aria-label="Menu">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
           '</button>' +
