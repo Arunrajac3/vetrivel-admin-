@@ -94,6 +94,7 @@
     BOTTOM.forEach(function (b) {
       var li = document.createElement('li');
       var a = link(b.href, b.label);
+      if (b.label === 'Account') a.id = 've-account-bottom-link';
       a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + b.icon + '"/></svg><span>' + b.label + '</span>';
       li.appendChild(a); ul.appendChild(li);
     });
