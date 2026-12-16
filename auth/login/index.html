@@ -34,6 +34,8 @@
     var q = new URLSearchParams(location.search).get('next') || '';
     return q.charAt(0) === '/' && q.charAt(1) !== '/' && q.charAt(1) !== '\\' ? q : '/dashboard/';
   }
+  var registerLink = document.getElementById('register-link');
+  if(registerLink) registerLink.href = '/auth/register/?next=' + encodeURIComponent(next());
   function setErr(el, msg){ el.textContent = msg || ''; }
   function showError(message){ err.textContent = message; err.hidden = false; }
   function setBusy(busy){ btn.disabled = busy; btn.textContent = busy ? 'Signing in…' : 'Login'; }
