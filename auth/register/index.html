@@ -47,7 +47,9 @@
     if (password.length < 6) { setErr('pw-error', 'கடவுச்சொல் குறைந்தது 6 எழுத்துகள் · At least 6 characters.'); valid = false; }
     if (!valid) return;
     btn.disabled = true; btn.textContent = 'Creating account…';
-    VE.auth.createUserWithEmailAndPassword(email, password).then(function(cred){
+    VE.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(function(){
+      return VE.auth.createUserWithEmailAndPassword(email, password);
+    }).then(function(cred){
       return cred.user.updateProfile({ displayName: name }).then(function(){
         return VE.db.collection('users').doc(cred.user.uid).set({
           name: name, email: email.toLowerCase(),
