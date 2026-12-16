@@ -149,3 +149,10 @@ img { max-width: 100%; height: auto; }
   .ve-brand > span { font-size: 12px; }
   #ve-account-link { max-width: 68px; }
 }
+
+
+/* Keep shared header account controls visually centered, including inherited line-height pages. */
+.ve-header__actions { align-items: center; }
+.ve-btn-login { align-items: center; justify-content: center; align-self: center; line-height: 1; box-sizing: border-box; }
+#ve-account-link { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; line-height: 1; }
+#ve-logout-btn { align-items: center; justify-content: center; line-height: 1; }
