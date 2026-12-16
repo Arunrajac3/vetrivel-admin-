@@ -29,25 +29,80 @@
   var toggle = document.getElementById('pw-toggle');
   var emailErr = document.getElementById('email-error');
   var pwErr = document.getElementById('pw-error');
-  function next(){ var q = new URLSearchParams(location.search).get('next') || ''; var ok = q.charAt(0) === '/' && q.charAt(1) !== '/' && q.charAt(1) !== '\\'; return ok ? q : '/dashboard/'; }
-  toggle.addEventListener('click', function(){ var show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; toggle.textContent = show ? 'Hide' : 'Show'; toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); });
+
+  function next(){
+    var q = new URLSearchParams(location.search).get('next') || '';
+    var ok = q.charAt(0) === '/' && q.charAt(1) !== '/' && q.charAt(1) !== '\\';
+    return ok ? q : '/dashboard/';
+  }
   function setErr(el, msg){ el.textContent = msg || ''; }
+  function showError(message){
+    err.textContent = message;
+    err.hidden = false;
+  }
+  function setBusy(busy){
+    btn.disabled = busy;
+    btn.textContent = busy ? 'Signing in…' : 'Login';
+  }
+
+  toggle.addEventListener('click', function(){
+    var show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    toggle.textContent = show ? 'Hide' : 'Show';
+    toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+
   form.addEventListener('submit', function(e){
-    e.preventDefault(); err.hidden = true; setErr(emailErr, ''); setErr(pwErr, '');
+    e.preventDefault();
+    err.hidden = true;
+    setErr(emailErr, '');
+    setErr(pwErr, '');
+
     var email = document.getElementById('email').value.trim();
     var password = pw.value;
-    var ok = true;
-    if (!email || email.indexOf('@') < 1) { setErr(emailErr, 'மின்னஞ்சல் உள்ளிடவும் · Enter a valid email address.'); ok = false; }
-    if (!password) { setErr(pwErr, 'கடவுச்சொல் உள்ளிடவும் · Enter your password.'); ok = false; }
-    if (!ok) return;
-    btn.disabled = true; btn.textContent = 'Signing in…';
-    VE.auth.signInWithEmailAndPassword(email, password).then(function(cred){
-      VE.db.collection('users').doc(cred.user.uid).set({ email: email.toLowerCase(), lastLoginAt: VE.FieldValue.serverTimestamp() }, { merge: true }).catch(function(){});
-      location.replace(next());
-    }).catch(function(e){
-      err.textContent = VE.errorText(e); err.hidden = false;
-      btn.disabled = false; btn.textContent = 'Login';
-    });
+    var valid = true;
+    if (!email || email.indexOf('@') < 1) {
+      setErr(emailErr, 'மின்னஞ்சல் உள்ளிடவும் · Enter a valid email address.');
+      valid = false;
+    }
+    if (!password) {
+      setErr(pwErr, 'கடவுச்சொல் உள்ளிடவும் · Enter your password.');
+      valid = false;
+    }
+    if (!valid) return;
+
+    if (!window.VE || !VE.auth) {
+      showError('Login service is temporarily unavailable. Please refresh and try again.');
+      return;
+    }
+
+    setBusy(true);
+
+    // Explicitly keep the Firebase session across the redirect to the dashboard.
+    VE.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+      .then(function(){
+        return VE.auth.signInWithEmailAndPassword(email, password);
+      })
+      .then(function(cred){
+        // Profile metadata is helpful but must never block a valid login.
+        var profileWrite = (VE.db && VE.FieldValue)
+          ? VE.db.collection('users').doc(cred.user.uid).set({
+              email: email.toLowerCase(),
+              lastLoginAt: VE.FieldValue.serverTimestamp()
+            }, { merge: true }).catch(function(){})
+          : Promise.resolve();
+
+        return profileWrite.then(function(){
+          if (!VE.auth.currentUser || VE.auth.currentUser.uid !== cred.user.uid) {
+            throw new Error('Your session could not be confirmed. Please try signing in again.');
+          }
+          window.location.replace(next());
+        });
+      })
+      .catch(function(e){
+        showError((VE && VE.errorText) ? VE.errorText(e) : 'Unable to sign in. Please try again.');
+        setBusy(false);
+      });
   });
 })();
 </script></body></html>
