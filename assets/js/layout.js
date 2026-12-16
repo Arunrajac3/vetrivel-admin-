@@ -152,11 +152,59 @@
     host.replaceWith(footer);
   }
 
+
+  // Global PWA install control: available on every page using the shared layout.
+  function buildPwaInstallButton() {
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
+    if (navigator.standalone === true) return;
+    try { if (localStorage.getItem('ve-pwa-installed') === '1') return; } catch (_) {}
+
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 've-pwa-install-fab';
+    button.setAttribute('aria-label', 'Install Vetrivel TNPSC app');
+    button.title = 'Install Vetrivel TNPSC App';
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg><span>Install App</span>';
+    button.hidden = true;
+    document.body.appendChild(button);
+
+    var installPrompt = null;
+    function hide() { button.hidden = true; }
+    window.addEventListener('beforeinstallprompt', function (event) {
+      event.preventDefault();
+      installPrompt = event;
+      button.hidden = false;
+    });
+    button.addEventListener('click', async function () {
+      if (!installPrompt) return;
+      var promptEvent = installPrompt;
+      installPrompt = null;
+      try {
+        await promptEvent.prompt();
+        var choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === 'accepted') hide();
+        else hide();
+      } catch (error) {
+        console.warn('PWA install prompt failed:', error);
+        hide();
+      }
+    });
+    window.addEventListener('appinstalled', function () {
+      try { localStorage.setItem('ve-pwa-installed', '1'); } catch (_) {}
+      hide();
+    });
+
+    var style = document.createElement('style');
+    style.textContent = '.ve-pwa-install-fab{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:75;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:0;border-radius:999px;background:#174A86;color:#fff;font:700 13px/1 system-ui,sans-serif;box-shadow:0 6px 20px rgba(11,31,68,.24);cursor:pointer}.ve-pwa-install-fab svg{width:19px;height:19px;flex:none}.ve-pwa-install-fab[hidden]{display:none}@media(min-width:900px){.ve-pwa-install-fab{bottom:22px}}@media(prefers-reduced-motion:no-preference){.ve-pwa-install-fab{transition:transform .2s ease,box-shadow .2s ease}.ve-pwa-install-fab:hover{transform:translateY(-2px);box-shadow:0 9px 24px rgba(11,31,68,.3)}}';
+    document.head.appendChild(style);
+  }
+
   function init() {
     document.body.classList.add('ve-body');
     buildHeader();
     buildFooter();
     buildBottomBar();
+    buildPwaInstallButton();
   }
 
   // Shared account UI: one login entry point, signed-in identity and global logout.
