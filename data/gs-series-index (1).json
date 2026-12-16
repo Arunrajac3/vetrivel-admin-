@@ -1,0 +1,59 @@
+{
+  "updatedAt": "2026-12-16T05:27:00.449Z",
+  "examCategory": "TNPSC",
+  "examName": "TNPSC_LEGACY",
+  "subject": "gsseries",
+  "totalQuestions": 901,
+  "units": [
+    {
+      "class": "PYQ - Unit 3 - சிந்து சமவெளி நாகரிகம்",
+      "file": "gs-series-pyq-unit-3-சிந்து-சமவெளி-நாகரிகம்.json",
+      "count": 58
+    },
+    {
+      "class": "Unit 3 - குப்தர்கள்",
+      "file": "gs-series-unit-3-குப்தர்கள்.json",
+      "count": 100
+    },
+    {
+      "class": "Unit 3 - சிந்து சமவெளி நாகரிகம்",
+      "file": "gs-series-unit-3-சிந்து-சமவெளி-நாகரிகம்.json",
+      "count": 100
+    },
+    {
+      "class": "Unit 3 - தில்லி சுல்தானியம்",
+      "file": "gs-series-unit-3-தில்லி-சுல்தானியம்.json",
+      "count": 156
+    },
+    {
+      "class": "Unit 3 - மராத்தியர்கள் மற்றும் பேஷ்வாக்கள்",
+      "file": "gs-series-unit-3-மராத்தியர்கள்-மற்றும்-பேஷ்வாக்கள்.json",
+      "count": 100
+    },
+    {
+      "class": "Unit 3 - மராத்தியர்கள் மற்றும் பேஷ்வாக்கள் - Set 2",
+      "file": "gs-series-unit-3-மராத்தியர்கள்-மற்றும்-பேஷ்வாக்கள்-set-2.json",
+      "count": 100
+    },
+    {
+      "class": "Unit 3 - மராத்தியர்கள் மற்றும் பேஷ்வாக்கள் - Set 3",
+      "file": "gs-series-unit-3-மராத்தியர்கள்-மற்றும்-பேஷ்வாக்கள்-set-3.json",
+      "count": 66
+    },
+    {
+      "class": "Unit 3 - முகலாயர்கள் - Set 1",
+      "file": "gs-series-unit-3-முகலாயர்கள்-set-1.json",
+      "count": 100
+    },
+    {
+      "class": "Unit 3 - முகலாயர்கள் - Set 2",
+      "file": "gs-series-unit-3-முகலாயர்கள்-set-2.json",
+      "count": 100
+    },
+    {
+      "class": "Unit 3 - முகலாயர்கள் - Set 3",
+      "file": "gs-series-unit-3-முகலாயர்கள்-set-3.json",
+      "count": 21
+    }
+  ]
+}
