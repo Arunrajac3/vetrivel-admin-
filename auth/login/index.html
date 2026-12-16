@@ -64,7 +64,13 @@
     if(!window.VE || !VE.auth){ showError('Login service is unavailable. Please refresh and try again.'); return; }
 
     setBusy(true);
+    // Prefer a durable local session; fall back to tab/session persistence
+    // for browsers where local persistence (for example IndexedDB) is unavailable.
     VE.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+      .catch(function(persistenceError){
+        console.warn('Local auth persistence unavailable; trying session persistence:', persistenceError);
+        return VE.auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+      })
       .then(function(){ return VE.auth.signInWithEmailAndPassword(email, password); })
       .then(function(cred){
         if(!VE.auth.currentUser || VE.auth.currentUser.uid !== cred.user.uid) {
