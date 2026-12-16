@@ -858,11 +858,11 @@ document.getElementById('user-bar-email').addEventListener('click', () => {
 });
 
 document.getElementById('logout-link-btn').addEventListener('click', () => {
-  window.location.href = auth.currentUser ? '/dashboard/' : '/auth/login/?next=' + encodeURIComponent('/dashboard/');
+  window.location.href = '/dashboard/';
 });
 
 function showLoginOverlay(){
-  // All authentication is handled by the shared site-wide login page.
+  // Central authentication page is the only login/signup entry point.
   if (auth.currentUser) return;
   const next = window.location.pathname + window.location.search;
   window.location.assign('/auth/login/?next=' + encodeURIComponent(next));
@@ -871,8 +871,6 @@ function hideLoginOverlay(){
   const screen = document.getElementById('login-screen');
   if (screen) screen.style.display = 'none';
 }
-
-document.getElementById('close-login-btn').addEventListener('click', hideLoginOverlay);
 
 function requireLogin(reason){
   if(auth.currentUser) return true;
@@ -888,73 +886,7 @@ function requirePaid(featureLabel){
   return false;
 }
 
-function bindSignupToggle(){
-  const link = document.getElementById('show-signup-link');
-  if(!link) return;
-  link.addEventListener('click', () => {
-    isSignupMode = !isSignupMode;
-    document.getElementById('login-name-field').style.display = isSignupMode ? 'block' : 'none';
-    document.getElementById('login-submit-btn').textContent = isSignupMode ? 'கணக்கு உருவாக்கு (Sign Up)' : 'உள்நுழைய (Login)';
-    document.getElementById('login-toggle-text').innerHTML = isSignupMode
-      ? 'ஏற்கனவே கணக்கு இருக்கா? <a id="show-signup-link">உள்நுழையவும்</a>'
-      : 'கணக்கு இல்லையா? <a id="show-signup-link">புதிய கணக்கு உருவாக்கு</a>';
-    document.getElementById('login-error').textContent = '';
-    bindSignupToggle();
-  }, {once:true});
-}
-bindSignupToggle();
-
-document.getElementById('login-submit-btn').addEventListener('click', async () => {
-  const name = document.getElementById('login-name').value.trim();
-  const email = document.getElementById('login-email').value.trim();
-  const pw = document.getElementById('login-password').value;
-  const errEl = document.getElementById('login-error');
-  errEl.textContent = '';
-
-  if(!email || !pw){ errEl.textContent = 'Email மற்றும் Password இரண்டையும் போடவும்.'; return; }
-  if(pw.length < 6){ errEl.textContent = 'Password குறைந்தது 6 எழுத்துக்கள் வேண்டும்.'; return; }
-  if(isSignupMode && !name){ errEl.textContent = 'உங்கள் பெயரை நிரப்பவும்.'; return; }
-
-  const btn = document.getElementById('login-submit-btn');
-  btn.disabled = true; btn.textContent = 'காத்திருக்கவும்...';
-
-  try{
-    if(isSignupMode){
-      const cred = await auth.createUserWithEmailAndPassword(email, pw);
-      await cred.user.updateProfile({displayName: name});
-      await db.collection('users').doc(cred.user.uid).set({
-        name: name,
-        email: email.toLowerCase(),
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-      toast('✅ கணக்கு உருவாக்கப்பட்டது! வரவேற்கிறோம், ' + name + '!');
-    } else {
-      const cred = await auth.signInWithEmailAndPassword(email, pw);
-      // Ensure users doc exists after login (orphan Auth accounts)
-      try{
-        await db.collection('users').doc(cred.user.uid).set({
-          email: email.toLowerCase(),
-          name: cred.user.displayName || email.split('@')[0],
-          lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-      }catch(profileErr){ console.warn(profileErr); }
-    }
-  }catch(e){
-    let msg = e.message;
-    if(e.code === 'auth/email-already-in-use') msg = 'இந்த Email ஏற்கனவே பயன்பாட்டில் உள்ளது. Login பண்ணவும்.';
-    if(e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password') msg = 'Email அல்லது Password தவறு.';
-    if(e.code === 'auth/user-not-found') msg = 'இந்த Email-க்கு கணக்கு இல்லை. புதிய கணக்கு உருவாக்கவும்.';
-    errEl.textContent = msg;
-  }finally{
-    btn.disabled = false;
-    btn.textContent = isSignupMode ? 'கணக்கு உருவாக்கு (Sign Up)' : 'உள்நுழைய (Login)';
-  }
-});
-
-document.getElementById('login-password').addEventListener('keydown', e => {
-  if(e.key === 'Enter') document.getElementById('login-submit-btn').click();
-});
-
+// Login and account creation are handled only by /auth/login/.
 // Password show / hide (SVG icons)
 document.getElementById('toggle-password-btn')?.addEventListener('click', () => {
   const inp = document.getElementById('login-password');
