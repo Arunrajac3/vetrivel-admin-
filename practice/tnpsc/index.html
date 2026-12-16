@@ -1733,6 +1733,8 @@ document.getElementById('class-back-btn').addEventListener('click', () => showSc
 // ============================================================
 // QUIZ LOGIC
 // ============================================================
+// Exam mode is entered from the Exams section with ?mode=exam. Practice remains the default learning mode.
+const IS_EXAM_MODE = new URLSearchParams(window.location.search).get('mode') === 'exam';
 let quizQuestions = [];      // fixed-order full list for this quiz
 let orderQueue = [];         // indices still to be shown, in order (skipped ones re-appended at end)
 let currentQIndex = 0;       // pointer into orderQueue
@@ -1808,7 +1810,8 @@ async function startQuizWithPool(orderedPool, titleText, subjForRetry, klassForR
   qStatus = quizQuestions.map(() => 'unattempted');
   qSelectedAnswer = quizQuestions.map(() => null);
 
-  document.getElementById('quiz-title-label').textContent = titleText;
+  document.getElementById('quiz-title-label').textContent = (IS_EXAM_MODE ? '📝 Exam Mode · ' : '📘 Practice Mode · ') + titleText;
+  document.getElementById('review-wrong-btn').textContent = IS_EXAM_MODE ? '📋 முழு Answer Review பார்க்க' : '📋 தவறுகளை Review பண்ணு';
   document.getElementById('q-nav-panel').style.display = 'none';
 
   startTimer(quizQuestions.length);
@@ -2241,20 +2244,22 @@ function renderQuestion(){
   document.getElementById('next-q-btn').disabled = !alreadyAnswered;
 
   if(alreadyAnswered){
-    // Re-render previously chosen answer state (in case user navigated back via the nav grid)
-    const selectedIdx = qSelectedAnswer[qIdx];
-    const correctIdx = q.correctAnswerIndex;
-    const optEls = document.querySelectorAll('#opts-container .opt');
-    optEls.forEach((el, idx) => {
-      if(idx === correctIdx) el.classList.add('correct');
-      else if(idx === selectedIdx) el.classList.add('wrong');
-    });
-    if(q.explanation){
-      const box = document.getElementById('explain-box');
-      box.textContent = '💡 ' + q.explanation;
-      box.style.display = 'block';
+    // Learning mode reveals feedback immediately. Exam mode keeps all feedback hidden until submission.
+    if(!IS_EXAM_MODE){
+      const selectedIdx = qSelectedAnswer[qIdx];
+      const correctIdx = q.correctAnswerIndex;
+      const optEls = document.querySelectorAll('#opts-container .opt');
+      optEls.forEach((el, idx) => {
+        if(idx === correctIdx) el.classList.add('correct');
+        else if(idx === selectedIdx) el.classList.add('wrong');
+      });
+      if(q.explanation){
+        const box = document.getElementById('explain-box');
+        box.textContent = '💡 ' + q.explanation;
+        box.style.display = 'block';
+      }
+      document.getElementById('report-icon-btn').style.display = 'inline-block';
     }
-    document.getElementById('report-icon-btn').style.display = 'inline-block';
   }
 
   if(q.id){ isQuestionBookmarked(q).then(updateBookmarkBtnState); }
@@ -2270,21 +2275,23 @@ function selectOption(selectedIdx){
   const correctIdx = q.correctAnswerIndex;
   const optEls = document.querySelectorAll('#opts-container .opt');
 
-  optEls.forEach((el, idx) => {
-    if(idx === correctIdx) el.classList.add('correct');
-    else if(idx === selectedIdx) el.classList.add('wrong');
-  });
+  if(!IS_EXAM_MODE){
+    optEls.forEach((el, idx) => {
+      if(idx === correctIdx) el.classList.add('correct');
+      else if(idx === selectedIdx) el.classList.add('wrong');
+    });
+  }
 
   qStatus[qIdx] = 'answered';
   qSelectedAnswer[qIdx] = selectedIdx;
 
-  if(q.explanation){
+  if(!IS_EXAM_MODE && q.explanation){
     const box = document.getElementById('explain-box');
     box.textContent = '💡 ' + q.explanation;
     box.style.display = 'block';
   }
 
-  document.getElementById('report-icon-btn').style.display = 'inline-block';
+  if(!IS_EXAM_MODE) document.getElementById('report-icon-btn').style.display = 'inline-block';
   document.getElementById('skip-q-btn').style.display = 'none';
   document.getElementById('next-q-btn').disabled = false;
   renderNavGrid();
@@ -2454,7 +2461,7 @@ function finishQuiz(){
   document.getElementById('res-time-info').textContent =
     `⏱ ஆரம்பம்: ${startStr} · முடிவு: ${endStr} · எடுத்த நேரம்: ${takenMin} நிமிடம் ${takenSec} வினாடி`;
 
-  document.getElementById('review-wrong-btn').style.display = (wrongFinal + unansweredFinal > 0) ? 'block' : 'none';
+  document.getElementById('review-wrong-btn').style.display = (IS_EXAM_MODE || wrongFinal + unansweredFinal > 0) ? 'block' : 'none';
 
   // ===== Suggestion #5: shareable "Test Completed" moment =====
   // 200+ question sessions get the special badge card; smaller/random sessions
@@ -2553,7 +2560,7 @@ function renderReviewScreen(){
     const selectedIdx = qSelectedAnswer[qIdx];
     const isWrong = status === 'answered' && selectedIdx !== q.correctAnswerIndex;
     const isUnanswered = status !== 'answered';
-    if(!isWrong && !isUnanswered) return;
+    if(!IS_EXAM_MODE && !isWrong && !isUnanswered) return;
     count++;
     const div = document.createElement('div');
     div.className = 'card';
@@ -2572,6 +2579,7 @@ function renderReviewScreen(){
     `;
     listEl.appendChild(div);
   });
+  listEl.previousElementSibling.textContent = IS_EXAM_MODE ? '📋 முழு Answer Review' : '📋 தவறான / விட்டுவிட்ட வினாக்கள்';
   emptyEl.style.display = count === 0 ? 'block' : 'none';
 }
 
