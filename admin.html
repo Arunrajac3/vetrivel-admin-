@@ -3104,9 +3104,7 @@ async function updateQuestionStatsAfterInsert(items){
   const statsRef = db.collection('settings').doc('questionStats');
   const todayKey = new Date().toLocaleDateString('en-CA');
   try{
-    let initialized = false;
-    for(let attempt=0; attempt<2; attempt++){
-      const updated = await db.runTransaction(async tx => {
+    const updated = await db.runTransaction(async tx => {
         const statsSnap = await tx.get(statsRef);
         if(!statsSnap.exists || !statsSnap.data().subjectCounts ||
            !Number.isFinite(statsSnap.data().total) || !Number.isFinite(statsSnap.data().pyqCount)){
@@ -3129,12 +3127,11 @@ async function updateQuestionStatsAfterInsert(items){
         },{merge:true});
         return true;
       });
-      if(updated) return true;
-      if(initialized) break;
-      await rebuildQuestionStatsCache();
-      initialized = true;
-    }
-    return false;
+    if(updated) return true;
+    // The question was already committed before this helper ran. Rebuild includes it,
+    // so do not apply an additional increment after initializing a legacy cache.
+    await rebuildQuestionStatsCache();
+    return true;
   }catch(e){
     console.error('Dashboard stats update failed after question save:',e);
     return false;
@@ -3161,8 +3158,7 @@ document.getElementById('stats-refresh-btn')?.addEventListener('click', async ()
 async function updateQuestionStatsAfterEdit(oldQuestion,newQuestion){
   const statsRef = db.collection('settings').doc('questionStats');
   try{
-    for(let attempt=0;attempt<2;attempt++){
-      const ok = await db.runTransaction(async tx=>{
+    const ok = await db.runTransaction(async tx=>{
         const snap = await tx.get(statsRef);
         if(!snap.exists || !snap.data().subjectCounts || !Number.isFinite(snap.data().pyqCount)) return false;
         const data=snap.data();
@@ -3185,9 +3181,10 @@ async function updateQuestionStatsAfterEdit(oldQuestion,newQuestion){
         },{merge:true});
         return true;
       });
-      if(ok) return true;
-      await rebuildQuestionStatsCache();
-    }
+    if(ok) return true;
+    // The edit is already saved; rebuilding sees the new values. Never reapply its delta.
+    await rebuildQuestionStatsCache();
+    return true;
   }catch(e){console.error('Dashboard stats edit update failed:',e);}
   return false;
 }
