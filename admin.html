@@ -382,6 +382,7 @@ select option{background:#fff;color:#263f5b;}
       <div class="tab" data-tab="pdf">📄 PDF Import</div>
       <div class="tab" data-tab="browse">📋 அனைத்து வினாக்கள்</div>
       <div class="tab" data-tab="history">🕘 Question History</div>
+      <div class="tab" data-tab="ai-upgrade">🤖 AI Question Upgrade</div>
       <div class="tab" data-tab="materials">📚 Study Materials</div>
       <div class="tab" data-tab="reports">🚩 Reports <span id="reports-badge" style="display:none;background:var(--red);color:#fff;border-radius:10px;padding:1px 7px;font-size:.68rem;margin-left:4px;"></span></div>
       <div class="tab" data-tab="feedback">💬 Feedback <span id="feedback-badge" style="display:none;background:var(--blue);color:#fff;border-radius:10px;padding:1px 7px;font-size:.68rem;margin-left:4px;"></span></div>
@@ -701,6 +702,53 @@ select option{background:#fff;color:#263f5b;}
         <div style="display:flex;justify-content:center;margin-top:12px;">
           <button class="btn secondary" id="history-load-more-btn" type="button" style="display:none;">மேலும் 50 கேள்விகள்</button>
         </div>
+      </div>
+    </div>
+
+    <!-- ===== TAB: AI QUESTION UPGRADE ===== -->
+    <div class="tab-content" id="tab-ai-upgrade" style="display:none;">
+      <div class="card">
+        <h3>🤖 AI Question Upgrade — Tamil / GS</h3>
+        <div class="helptext">JSON files-லிருந்து non-PYQ கேள்விகளை மட்டும் தேர்வு செய்யவும். இந்த module AI prompt உருவாக்கும்; AI பதிலை paste செய்து தனி staging collection-ல் draft ஆக சேமிக்கலாம். Main Question Bank-ல் எந்த மாற்றமும் செய்யாது.</div>
+        <div class="row" style="margin-top:14px;">
+          <div class="field"><label>Question Source</label><select id="aiq-source"><option value="tamil">தமிழ் Series</option><option value="gs">GS Series</option></select></div>
+          <div class="field"><label>Unit / Topic File</label><select id="aiq-unit"><option value="">முதலில் Load Units</option></select></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn secondary" id="aiq-load-units" type="button">1. Load Units</button>
+          <button class="btn" id="aiq-load-questions" type="button" disabled>2. Load Questions</button>
+          <button class="btn secondary" id="aiq-select-first" type="button" disabled>முதல் 10 தேர்வு</button>
+        </div>
+        <div id="aiq-load-status" class="helptext" style="margin-top:10px;">Tamil Series தேர்வு செய்து Load Units அழுத்தவும். JSON read மட்டும்; Firestore question reads இல்லை.</div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;">
+          <h3 style="margin:0;">கேள்விகளைத் தேர்வு செய்</h3><span id="aiq-selected-count" class="badge moderate">0 / 10</span>
+        </div>
+        <div class="helptext">ஒரு pilot batch-க்கு அதிகபட்சம் 10 கேள்விகள். PYQ தானாகவே நீக்கப்படும்.</div>
+        <div id="aiq-question-list" style="margin-top:12px;"><div class="empty">முதலில் Unit load செய்யவும்.</div></div>
+        <button class="btn" id="aiq-build-prompt" type="button" disabled style="margin-top:12px;">3. AI Upgrade Prompt உருவாக்கு</button>
+      </div>
+      <div class="card">
+        <h3>AI Prompt</h3>
+        <div class="helptext">Prompt-ஐ copy செய்து AI-யில் paste செய்யவும். கிடைக்கும் JSON பதிலை கீழே paste செய்யவும். இந்த pilot-ல் API key அல்லது paid API integration பயன்படுத்தப்படவில்லை.</div>
+        <textarea id="aiq-prompt" rows="10" placeholder="Selected questions-க்கு AI prompt இங்கே உருவாகும்..." style="width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;background:#fbfdff;color:var(--text);margin-top:10px;"></textarea>
+        <button class="btn secondary" id="aiq-copy-prompt" type="button" style="margin-top:8px;" disabled>📋 Prompt Copy</button>
+      </div>
+      <div class="card">
+        <h3>AI Response — JSON Paste</h3>
+        <textarea id="aiq-response" rows="12" placeholder='[{"originalId":"...","questionText":"...","options":["...","...","...","..."],"correctAnswerIndex":0,"explanation":"...","difficulty":"Hard","sourceReference":null,"upgradeReason":"..."}]' style="width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;background:#fbfdff;color:var(--text);"></textarea>
+        <div class="helptext">ஒவ்வொரு originalId-க்கும் ஒரு upgraded question இருக்க வேண்டும். நான்கு தனித்த options, சரியான answer index (0–3), விளக்கம் கட்டாயம்.</div>
+        <button class="btn green" id="aiq-save-drafts" type="button" style="margin-top:10px;" disabled>4. Validate & Save as Draft</button>
+        <div id="aiq-save-status" class="helptext" style="margin-top:10px;"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h3 style="margin:0;">Staging Drafts</h3>
+          <button class="btn secondary" id="aiq-refresh-drafts" type="button">↻ Refresh</button>
+        </div>
+        <div class="helptext">இங்கே சேமிக்கப்படும் drafts admin மட்டுமே பார்க்க முடியும். Aspirant validation + உன் final approval workflow அடுத்த கட்டத்தில் இணைக்கப்படும். இப்போது எந்த draft-உம் publish ஆகாது.</div>
+        <div id="aiq-draft-list" style="margin-top:12px;"><div class="empty">Drafts load செய்ய Refresh அழுத்தவும்.</div></div>
       </div>
     </div>
 
@@ -5844,6 +5892,7 @@ document.getElementById('insta-open-actions-btn')?.addEventListener('click', () 
   $('reel-reset-used-btn')?.addEventListener('click', resetUsed);
 })();
 </script>
+<script src="assets/js/question-upgrade.js"></script>
 <script src="assets/js/instagram-manager.js"></script>
 </body>
 </html>
