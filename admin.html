@@ -11,10 +11,10 @@
 <meta name="apple-mobile-web-app-title" content="VT Admin">
 <link rel="manifest" href="admin-manifest.json">
 <link rel="apple-touch-icon" href="assets/logo.png">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
   :root{
@@ -1453,15 +1453,23 @@ firebase.initializeApp(firebaseConfig);
 // App Check initialization must happen before Firebase services are used.
 const VETRIVEL_APPCHECK_SITE_KEY = "6LcuCEouAAAAAAyPoWo6Z985L1RZGfgysgR8c_g4";
 window.vetrivelAppCheckReady = false;
-try {
-  firebase.appCheck().activate(
-    new firebase.appCheck.ReCaptchaEnterpriseProvider(VETRIVEL_APPCHECK_SITE_KEY),
-    true
-  );
-  window.vetrivelAppCheckReady = true;
-} catch (error) {
-  console.error("Firebase App Check initialization failed:", error);
-}
+(async () => {
+  try {
+    const appCheck = firebase.appCheck();
+    await appCheck.activate(
+      new firebase.appCheck.ReCaptchaEnterpriseProvider(VETRIVEL_APPCHECK_SITE_KEY),
+      true
+    );
+    // Do not enable AI generation until a real App Check token can be obtained.
+    await appCheck.getToken(false);
+    window.vetrivelAppCheckReady = true;
+    window.dispatchEvent(new Event("vetrivel-app-check-ready"));
+  } catch (error) {
+    window.vetrivelAppCheckReady = false;
+    console.error("Firebase App Check initialization failed:", error);
+    window.dispatchEvent(new Event("vetrivel-app-check-failed"));
+  }
+})();
 const auth = firebase.auth();
 const db = firebase.firestore();
 const QUESTIONS_COLLECTION = "questions";
