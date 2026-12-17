@@ -3058,20 +3058,21 @@ async function loadStats(){
 /** Rebuild settings/questionStats from full scan — use rarely (Export Stats or after big import) */
 async function rebuildQuestionStatsCache(){
   const snap = await db.collection(QUESTIONS_COLLECTION).get();
-  const subjects = new Set();
+  const subjectCounts = {};
   let pyqCount = 0;
   let todayCount = 0;
   const todayKey = new Date().toLocaleDateString('en-CA');
   snap.forEach(doc => {
     const d = doc.data();
-    if(d.subject) subjects.add(d.subject);
+    if(d.subject) subjectCounts[d.subject] = (subjectCounts[d.subject] || 0) + 1;
     if(d.subject === 'pyq' || d.isPYQ === true) pyqCount++;
     if(d.createdAt && d.createdAt.toDate && d.createdAt.toDate().toLocaleDateString('en-CA') === todayKey) todayCount++;
   });
   const payload = {
     total: snap.size,
-    subjectsCount: subjects.size,
-    subjectKeys: Array.from(subjects),
+    subjectsCount: Object.keys(subjectCounts).length,
+    subjectKeys: Object.keys(subjectCounts),
+    subjectCounts,
     pyqCount,
     todayCount,
     todayCountDate: todayKey,
@@ -3099,19 +3100,20 @@ async function updateQuestionStatsAfterInsert(items){
     for(let attempt=0; attempt<2; attempt++){
       const updated = await db.runTransaction(async tx => {
         const statsSnap = await tx.get(statsRef);
-        if(!statsSnap.exists || !Array.isArray(statsSnap.data().subjectKeys) ||
+        if(!statsSnap.exists || !statsSnap.data().subjectCounts ||
            !Number.isFinite(statsSnap.data().total) || !Number.isFinite(statsSnap.data().pyqCount)){
           return false;
         }
         const data = statsSnap.data();
-        const keys = new Set(data.subjectKeys);
-        list.forEach(item => { if(item.subject) keys.add(item.subject); });
+        const counts = {...data.subjectCounts};
+        list.forEach(item => { if(item.subject) counts[item.subject] = (counts[item.subject] || 0) + 1; });
         const pyqAdded = list.filter(item => item.isPYQ === true || item.subject === 'pyq').length;
         const todayCount = data.todayCountDate === todayKey ? (Number(data.todayCount)||0) + list.length : list.length;
         tx.set(statsRef,{
           total: data.total + list.length,
-          subjectsCount: keys.size,
-          subjectKeys: Array.from(keys),
+          subjectsCount: Object.keys(counts).length,
+          subjectKeys: Object.keys(counts),
+          subjectCounts: counts,
           pyqCount: data.pyqCount + pyqAdded,
           todayCount,
           todayCountDate: todayKey,
@@ -3147,6 +3149,40 @@ document.getElementById('stats-refresh-btn')?.addEventListener('click', async ()
     btn.textContent = original;
   }
 });
+
+async function updateQuestionStatsAfterEdit(oldQuestion,newQuestion){
+  const statsRef = db.collection('settings').doc('questionStats');
+  try{
+    for(let attempt=0;attempt<2;attempt++){
+      const ok = await db.runTransaction(async tx=>{
+        const snap = await tx.get(statsRef);
+        if(!snap.exists || !snap.data().subjectCounts || !Number.isFinite(snap.data().pyqCount)) return false;
+        const data=snap.data();
+        const counts={...data.subjectCounts};
+        const oldSubject=oldQuestion.subject || null;
+        const nextSubject=newQuestion.subject || null;
+        if(oldSubject && oldSubject!==nextSubject){
+          counts[oldSubject]=Math.max(0,(counts[oldSubject]||0)-1);
+          if(!counts[oldSubject]) delete counts[oldSubject];
+        }
+        if(nextSubject && oldSubject!==nextSubject) counts[nextSubject]=(counts[nextSubject]||0)+1;
+        const wasPyq=oldQuestion.isPYQ===true || oldQuestion.subject==='pyq';
+        const nowPyq=newQuestion.isPYQ===true || newQuestion.subject==='pyq';
+        tx.set(statsRef,{
+          subjectsCount:Object.keys(counts).length,
+          subjectKeys:Object.keys(counts),
+          subjectCounts:counts,
+          pyqCount:Math.max(0,data.pyqCount+Number(nowPyq)-Number(wasPyq)),
+          updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+        },{merge:true});
+        return true;
+      });
+      if(ok) return true;
+      await rebuildQuestionStatsCache();
+    }
+  }catch(e){console.error('Dashboard stats edit update failed:',e);}
+  return false;
+}
 
 // Click Registered Users stat → open Batches tab + scroll to users list
 document.getElementById('stat-users-card')?.addEventListener('click', () => {
@@ -3415,13 +3451,13 @@ document.getElementById('bulk-upload-btn').addEventListener('click', async () =>
         });
       });
       await batch.commit();
+      const statsUpdatedForChunk = await updateQuestionStatsAfterInsert(chunk.map(()=>({subject,isPYQ:examMeta.isPYQ})));
+      if(!statsUpdatedForChunk) console.warn('Dashboard stats cache needs manual refresh after bulk import chunk.');
       chunk.forEach(item => registerNewQuestionTextLocally(item.q));
       successCount += chunk.length;
       resultEl.textContent = `⏳ பதிவேற்றம்... ${successCount}/${toUpload.length}`;
     }
-    const statsUpdated = await updateQuestionStatsAfterInsert(Array.from({length:successCount},()=>({subject,isPYQ:examMeta.isPYQ})));
     let doneMsg = `✅ வெற்றி! ${successCount} வினாக்கள் Firestore-ல் சேமிக்கப்பட்டன.`;
-    if(!statsUpdated) doneMsg += '\\n⚠️ Dashboard count refresh செய்யவும்.';
     if(skippedCount > 0) doneMsg += `\n⚠️ ${skippedCount} Duplicate வினாக்கள் தவிர்க்கப்பட்டன.`;
     resultEl.textContent = doneMsg;
     toast(`✅ ${successCount} வினாக்கள் பதிவேற்றப்பட்டன!`, 'success');
@@ -4421,11 +4457,12 @@ function openEditModal(q){
     saveBtn.disabled = true; saveBtn.textContent = 'சேமிக்கிறது...';
 
     try{
+      const updatedSubject = (newExamCategory === 'SSC' && newIsPYQ) ? null : newSubject;
       await db.collection(QUESTIONS_COLLECTION).doc(q.id).update({
         examCategory: newExamCategory,
         examName: newExamName,
         questionType: newIsPYQ ? 'PYQ' : 'REGULAR',
-        subject: (newExamCategory === 'SSC' && newIsPYQ) ? null : newSubject,
+        subject: updatedSubject,
         class: newClass,
         topic: newTopic || null,
         difficulty: newDifficulty,
@@ -4440,6 +4477,7 @@ function openEditModal(q){
         updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
         updatedBy: auth.currentUser.email
       });
+      await updateQuestionStatsAfterEdit(q,{subject:updatedSubject,isPYQ:newIsPYQ});
       toast('✅ வினா வெற்றிகரமாக புதுப்பிக்கப்பட்டது!', 'success');
       overlay.remove();
       loadBrowseList();
