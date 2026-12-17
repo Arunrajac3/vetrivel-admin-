@@ -105,6 +105,12 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    match /questionUpgradeDrafts/{draftId} {
+      // Upgrade drafts are isolated from the live question bank.
+      // Only the existing verified admin can read or write them.
+      allow read, create, update, delete: if isAdmin();
+    }
+
     match /instagramBatches/{runId} {
       allow read, write: if isAdmin();
     }
