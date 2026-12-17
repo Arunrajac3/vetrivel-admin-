@@ -17,6 +17,7 @@
   let referenceMaterials = [];
   let activeReference = null;
   let referenceText = '';
+  let referencePageNumbers = [];
   const MATERIAL_INDEX = new URL('government-materials/materials-index.json', window.location.href).toString();
 
   async function loadReferenceMaterials() {
@@ -53,6 +54,7 @@
     const id = $('aiq-reference').value;
     activeReference = referenceMaterials.find(m => String(m.id) === id) || null;
     referenceText = '';
+    referencePageNumbers = [];
     $('aiq-reference-status').textContent = '';
     $('aiq-reference-pages').value = '';
     $('aiq-build-prompt').disabled = selectedIds.size === 0;
@@ -71,16 +73,20 @@
       if (!response.ok) throw new Error('PDF load failed (HTTP ' + response.status + ')');
       const bytes = await response.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
-      const pageLimit = Math.min(pdf.numPages, 40);
+      const startPage = Math.max(1, Number(activeReference.startPage) || 1);
+      const configuredEnd = Number(activeReference.endPage) || (startPage + 39);
+      const endPage = Math.min(pdf.numPages, configuredEnd, startPage + 39);
       const pages = [];
+      referencePageNumbers = [];
       let chars = 0;
-      for (let pageNo = 1; pageNo <= pageLimit; pageNo++) {
+      for (let pageNo = startPage; pageNo <= endPage; pageNo++) {
         const page = await pdf.getPage(pageNo);
         const content = await page.getTextContent();
         const text = content.items.map(item => item.str || '').join(' ').replace(/\\s+/g, ' ').trim();
         if (text) {
           const chunk = '[PDF page ' + pageNo + '] ' + text;
           pages.push(chunk);
+          referencePageNumbers.push(pageNo);
           chars += chunk.length;
         }
         if (chars >= 45000) break;
@@ -93,6 +99,7 @@
     } catch (error) {
       activeReference = null;
       referenceText = '';
+      referencePageNumbers = [];
       $('aiq-reference-status').textContent = '❌ PDF extract செய்ய முடியவில்லை: ' + error.message;
     }
   }
@@ -374,13 +381,12 @@
       $('aiq-unit').innerHTML = '<option value="">முதலில் Load Units</option>';
       $('aiq-load-questions').disabled = true;
       $('aiq-load-status').textContent = 'Source மாற்றப்பட்டது. Load Units அழுத்தவும்.';
-      referenceMaterials = []; activeReference = null; referenceText = '';
+      referenceMaterials = []; activeReference = null; referenceText = ''; referencePageNumbers = [];
       $('aiq-reference').innerHTML = '<option value="">முதலில் Unit load செய்யவும்</option>';
       $('aiq-reference-status').textContent = '';
       renderQuestions();
     });
     $('aiq-load-questions').addEventListener('click', loadQuestions);
-    $('aiq-load-questions').addEventListener('click', () => { setTimeout(loadReferenceMaterials, 0); });
     $('aiq-reference').addEventListener('change', loadReferencePdf);
     $('aiq-select-first').addEventListener('click', () => {
       selectedIds.clear();
