@@ -178,6 +178,7 @@
       const raw = await fetchJson(unit.file);
       loadedQuestions = Array.isArray(raw) ? raw : (raw.questions || []);
       activeUnit = { file: unit.file, class: unit.class || '', source: $('aiq-source').value };
+      await loadReferenceMaterials();
       selectedIds.clear();
       const eligible = loadedQuestions.filter(q => !isPyq(q));
       eligible.slice(0, 10).forEach(q => {
@@ -268,6 +269,7 @@
         difficulty: ['Hard','Moderate'].includes(item.difficulty) ? item.difficulty : 'Moderate',
         sourceReference: item.sourceReference == null ? null : String(item.sourceReference).trim(),
         sourcePage: item.sourcePage == null || item.sourcePage === '' ? null : Number(item.sourcePage),
+        optionRationales: Array.isArray(item.optionRationales) ? item.optionRationales.map(x => String(x).trim()) : [],
         upgradeReason: String(item.upgradeReason || '').trim()
       }};
     });
