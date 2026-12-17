@@ -14,6 +14,88 @@
   let loadedQuestions = [];
   let selectedIds = new Set();
   let activeUnit = null;
+  let referenceMaterials = [];
+  let activeReference = null;
+  let referenceText = '';
+  const MATERIAL_INDEX = new URL('government-materials/materials-index.json', window.location.href).toString();
+
+  async function loadReferenceMaterials() {
+    const select = $('aiq-reference');
+    select.innerHTML = '<option value="">PDF reference தேர்வு செய்யவும்</option>';
+    $('aiq-reference-status').textContent = 'Government PDF index load ஆகிறது...';
+    try {
+      const response = await fetch(MATERIAL_INDEX + '?v=' + Date.now(), { cache: 'no-store' });
+      if (!response.ok) throw new Error('materials-index.json load failed (HTTP ' + response.status + ')');
+      const index = await response.json();
+      referenceMaterials = Array.isArray(index.materials) ? index.materials : [];
+      const sourceType = $('aiq-source').value;
+      const unitFile = activeUnit && activeUnit.file;
+      const matches = referenceMaterials.filter(m =>
+        m && m.path && m.sourceType === sourceType &&
+        (!m.unitFile || !unitFile || m.unitFile === unitFile)
+      );
+      select.innerHTML = '<option value="">PDF reference தேர்வு செய்யவும்</option>' +
+        matches.map(m => '<option value="' + esc(m.id) + '">' + esc(m.title || m.path) + '</option>').join('');
+      $('aiq-reference-status').textContent = matches.length
+        ? matches.length + ' பொருத்தமான Government PDF(s) கிடைத்தன. சரியான PDF தேர்வு செய்யவும்.'
+        : 'இந்த Unit-க்கு PDF mapping இல்லை. government-materials/materials-index.json-ல் PDF விவரங்களைச் சேர்க்கவும்.';
+      activeReference = null;
+      referenceText = '';
+    } catch (error) {
+      $('aiq-reference-status').textContent = 'PDF index கிடைக்கவில்லை: ' + error.message;
+      referenceMaterials = [];
+      activeReference = null;
+      referenceText = '';
+    }
+  }
+
+  async function loadReferencePdf() {
+    const id = $('aiq-reference').value;
+    activeReference = referenceMaterials.find(m => String(m.id) === id) || null;
+    referenceText = '';
+    $('aiq-reference-status').textContent = '';
+    $('aiq-reference-pages').value = '';
+    $('aiq-build-prompt').disabled = selectedIds.size === 0;
+    if (!activeReference) {
+      $('aiq-reference-status').textContent = 'PDF reference தேர்வு செய்யப்படவில்லை. Source இல்லாமல் prompt உருவாக்கலாம்; ஆனால் reference verification தேவை.';
+      return;
+    }
+    if (!window.pdfjsLib) {
+      $('aiq-reference-status').textContent = 'PDF.js library load ஆகவில்லை. PDF reference extract செய்ய முடியவில்லை.';
+      return;
+    }
+    try {
+      $('aiq-reference-status').textContent = 'PDF download + text extraction நடக்கிறது...';
+      const pdfUrl = new URL(activeReference.path, window.location.href).toString();
+      const response = await fetch(pdfUrl);
+      if (!response.ok) throw new Error('PDF load failed (HTTP ' + response.status + ')');
+      const bytes = await response.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+      const pageLimit = Math.min(pdf.numPages, 40);
+      const pages = [];
+      let chars = 0;
+      for (let pageNo = 1; pageNo <= pageLimit; pageNo++) {
+        const page = await pdf.getPage(pageNo);
+        const content = await page.getTextContent();
+        const text = content.items.map(item => item.str || '').join(' ').replace(/\\s+/g, ' ').trim();
+        if (text) {
+          const chunk = '[PDF page ' + pageNo + '] ' + text;
+          pages.push(chunk);
+          chars += chunk.length;
+        }
+        if (chars >= 45000) break;
+      }
+      referenceText = pages.join('\\n');
+      $('aiq-reference-pages').value = referenceText;
+      $('aiq-reference-status').textContent = referenceText
+        ? '✅ ' + (activeReference.title || activeReference.path) + ' · ' + pdf.numPages + ' pages · ' + pages.length + ' pages extracted for AI reference.'
+        : 'PDF-ல் selectable text இல்லை. இது scanned PDF ஆக இருக்கலாம்; OCR தேவை.';
+    } catch (error) {
+      activeReference = null;
+      referenceText = '';
+      $('aiq-reference-status').textContent = '❌ PDF extract செய்ய முடியவில்லை: ' + error.message;
+    }
+  }
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
@@ -129,17 +211,23 @@
       'கீழே உள்ள ஒவ்வொரு ORIGINAL வினாவையும் அதே syllabus/topic-க்குள் வைத்துக் கொண்டு உண்மையான உயர்ந்த தரமான வினாவாக மேம்படுத்தவும்.',
       'விதிகள்:',
       '1. வெறும் சொல் மாற்றம் அல்லது options மாற்றம் மட்டும் செய்ய வேண்டாம். கருத்துப் புரிதல், பயன்பாடு, ஒப்பீடு, கூற்று அடிப்படையிலான reasoning ஆகியவற்றை பயன்படுத்தவும்.',
-      '2. ஒவ்வொரு வினாவுக்கும் 4 பொருத்தமான, நம்பத்தகுந்த distractor options வேண்டும்; ஒரே ஒரு சரியான விடை மட்டுமே இருக்க வேண்டும்.',
-      '3. கேள்வி தெளிவாகவும் ஒரே பொருள் தருவதாகவும் இருக்க வேண்டும். Ambiguous/பல சரியான விடைகள் வேண்டாம்.',
-      '4. கொடுக்கப்பட்ட source-ல் உறுதி செய்யப்படாத வரலாறு/இலக்கணம்/புள்ளிவிவரம்/பக்கம் ஆகியவற்றை கற்பனை செய்ய வேண்டாம். Source தெரியாவிட்டால் sourceReference=null என்று கொடுக்கவும்; சரிபார்க்க வேண்டியதை upgradeReason-ல் குறிப்பிடவும்.',
-      '5. பதில் விளக்கம் தமிழில் இருக்க வேண்டும்; சரியான விடை ஏன் சரி, distractors ஏன் தவறு என்பதையும் சுருக்கமாக விளக்கவும்.',
-      '6. difficulty "Hard" அல்லது உண்மையில் தேவைப்பட்டால் "Moderate" மட்டும். செயற்கையாக கடினமாக்க வேண்டாம்.',
-      '7. PYQ-களை உருவாக்கவோ மாற்றவோ கூடாது.',
-      '8. ஒவ்வொரு output-லும் originalId அப்படியே இருக்க வேண்டும்.',
+      '2. நான்கு options-உம் tricky ஆனால் fair ஆக இருக்க வேண்டும்: சரியான விடைக்கு நெருக்கமான distractors, தொடர்புடைய கருத்துகள்/சொற்கள்/ஆண்டுகள்/நபர்கள், statement combinations, பொருத்தமான இடங்களில் match/correct-incorrect போன்ற TNPSC பாணிகளைப் பயன்படுத்தவும்.',
+      '3. Distractors source-ல் உள்ள உண்மையான தகவல்களிலிருந்து உருவாக்கப்பட வேண்டும்; தவறான தகவலை fact போல உருவாக்க வேண்டாம். ஒரே ஒரு தெளிவான சரியான விடை மட்டுமே இருக்க வேண்டும்.',
+      '4. கேள்வி தெளிவாகவும் ஒரே பொருள் தருவதாகவும் இருக்க வேண்டும். Ambiguous/பல சரியான விடைகள் வேண்டாம். செயற்கையாக குழப்பும் wording வேண்டாம்.',
+      '5. GOVERNMENT PDF கீழே கொடுக்கப்பட்டால் அதுவே PRIMARY SOURCE. கேள்வி, சரியான விடை, explanation, options அனைத்தும் அந்த source-க்கு முரணில்லாமல் இருக்க வேண்டும். Source-ல் இல்லாத fact சேர்க்க வேண்டாம்.',
+      '6. PDF ஆதாரத்தைப் பயன்படுத்தினால் sourceReference-ல் PDF title-ஐயும் sourcePage-ல் உண்மையில் பயன்படுத்திய PDF page number-ஐயும் குறிப்பிடவும். பக்கம் உறுதியாகத் தெரியாவிட்டால் null; ஒருபோதும் ஊகிக்க வேண்டாம்.',
+      '7. Government PDF இல்லையெனில் sourceReference=null, sourcePage=null என்று கொடுத்து manual verification தேவை என upgradeReason-ல் குறிப்பிடவும்.',
+      '8. பதில் விளக்கம் தமிழில் இருக்க வேண்டும்; சரியான விடை ஏன் சரி, ஒவ்வொரு distractor-மும் ஏன் தவறு என்பதையும் சுருக்கமாக விளக்கவும்.',
+      '9. difficulty "Hard" அல்லது உண்மையில் தேவைப்பட்டால் "Moderate" மட்டும். Group 2/2A மற்றும் Group 4 syllabus-க்கு பொருத்தமானதாக இருக்க வேண்டும்.',
+      '10. PYQ-களை உருவாக்கவோ மாற்றவோ கூடாது.',
+      '11. ஒவ்வொரு output-லும் originalId அப்படியே இருக்க வேண்டும்.',
       'OUTPUT: Markdown வேண்டாம். கீழே உள்ள schema-வில் valid JSON array மட்டும் திருப்பவும்:',
-      '[{"originalId":"same id","questionText":"மேம்படுத்திய வினா","options":["A","B","C","D"],"correctAnswerIndex":0,"explanation":"தமிழ் விளக்கம்","difficulty":"Hard","sourceReference":null,"upgradeReason":"எந்த reasoning திறனைச் சோதிக்கிறது"}]',
+      '[{"originalId":"same id","questionText":"மேம்படுத்திய வினா","options":["A","B","C","D"],"correctAnswerIndex":0,"explanation":"தமிழ் விளக்கம்; ஒவ்வொரு option ஏன் சரி/தவறு","difficulty":"Hard","sourceReference":"PDF title அல்லது null","sourcePage":1,"upgradeReason":"எந்த reasoning திறனைச் சோதிக்கிறது"}]',
       'இந்த batch-இல் உள்ள கேள்விகள்:',
       JSON.stringify(payload, null, 2),
+      'SELECTED GOVERNMENT PDF: ' + (activeReference ? JSON.stringify({ title: activeReference.title, path: activeReference.path, unitFile: activeReference.unitFile, topics: activeReference.topics || [] }) : 'இல்லை'),
+      'GOVERNMENT PDF EXTRACTED TEXT WITH PAGE LABELS (பின்வரும் உரையை primary evidence ஆகப் பயன்படுத்தவும்):',
+      referenceText || 'PDF text வழங்கப்படவில்லை. Source/page எண்ணை உருவாக்க வேண்டாம்.',
       'மொழி: ' + source + '. TNPSC syllabus-ஐ மீற வேண்டாம்.'
     ].join('\n\n');
     $('aiq-prompt').value = prompt;
@@ -176,6 +264,7 @@
         explanation: String(item.explanation).trim(),
         difficulty: ['Hard','Moderate'].includes(item.difficulty) ? item.difficulty : 'Moderate',
         sourceReference: item.sourceReference == null ? null : String(item.sourceReference).trim(),
+        sourcePage: item.sourcePage == null || item.sourcePage === '' ? null : Number(item.sourcePage),
         upgradeReason: String(item.upgradeReason || '').trim()
       }};
     });
@@ -212,6 +301,14 @@
             isPYQ: isPyq(original)
           },
           upgradedQuestion: entry.upgraded,
+          governmentMaterial: activeReference ? {
+            id: activeReference.id,
+            title: activeReference.title || '',
+            path: activeReference.path || '',
+            unitFile: activeReference.unitFile || '',
+            topics: activeReference.topics || []
+          } : null,
+          referenceTextProvided: !!referenceText,
           createdBy: user.email,
           createdAt: firebase.firestore.FieldValue.serverTimestamp(),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -271,9 +368,14 @@
       $('aiq-unit').innerHTML = '<option value="">முதலில் Load Units</option>';
       $('aiq-load-questions').disabled = true;
       $('aiq-load-status').textContent = 'Source மாற்றப்பட்டது. Load Units அழுத்தவும்.';
+      referenceMaterials = []; activeReference = null; referenceText = '';
+      $('aiq-reference').innerHTML = '<option value="">முதலில் Unit load செய்யவும்</option>';
+      $('aiq-reference-status').textContent = '';
       renderQuestions();
     });
     $('aiq-load-questions').addEventListener('click', loadQuestions);
+    $('aiq-load-questions').addEventListener('click', () => { setTimeout(loadReferenceMaterials, 0); });
+    $('aiq-reference').addEventListener('change', loadReferencePdf);
     $('aiq-select-first').addEventListener('click', () => {
       selectedIds.clear();
       loadedQuestions.filter(q => !isPyq(q)).slice(0,10).forEach(q => selectedIds.add(qId(q, loadedQuestions.indexOf(q))));
