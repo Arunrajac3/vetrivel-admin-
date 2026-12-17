@@ -1854,34 +1854,9 @@ document.getElementById('export-split-btn')?.addEventListener('click', async () 
       }
     }
 
-    // Rebuild the dashboard cache accurately; do not reset today's count to zero.
-    try{
-      const subjectCounts = {};
-      let pyqCount = 0;
-      let todayCount = 0;
-      const todayKey = new Date().toLocaleDateString('en-CA');
-      snap.forEach(doc => {
-        const d = doc.data();
-        if(d.subject) subjectCounts[d.subject] = (subjectCounts[d.subject] || 0) + 1;
-        if(d.subject === 'pyq' || d.isPYQ === true) pyqCount++;
-        if(d.createdAt && d.createdAt.toDate && d.createdAt.toDate().toLocaleDateString('en-CA') === todayKey) todayCount++;
-      });
-      const statsPayload = {
-        total: snap.size,
-        subjectsCount: Object.keys(subjectCounts).length,
-        subjectKeys: Object.keys(subjectCounts),
-        subjectCounts,
-        pyqCount,
-        todayCount,
-        todayCountDate: todayKey,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      };
-      await db.collection('settings').doc('questionStats').set(statsPayload, { merge: true });
-      document.getElementById('stat-total').textContent = statsPayload.total;
-      document.getElementById('stat-subjects').textContent = statsPayload.subjectsCount;
-      document.getElementById('stat-pyq').textContent = statsPayload.pyqCount;
-      document.getElementById('stat-today').textContent = statsPayload.todayCount;
-    }catch(statsErr){ console.warn(statsErr); }
+    // Do not rebuild dashboard stats from this export snapshot: export only
+    // includes active questions, while dashboard/history counts the full collection.
+
 
     resultEl.style.color = 'var(--green)';
     resultEl.textContent =
@@ -4482,8 +4457,12 @@ function openEditModal(q){
         updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
         updatedBy: auth.currentUser.email
       });
-      await updateQuestionStatsAfterEdit(q,{subject:updatedSubject,isPYQ:newIsPYQ});
-      toast('✅ வினா வெற்றிகரமாக புதுப்பிக்கப்பட்டது!', 'success');
+      const editStatsUpdated = await updateQuestionStatsAfterEdit(q,{subject:updatedSubject,isPYQ:newIsPYQ});
+      if(editStatsUpdated){
+        toast('✅ வினா வெற்றிகரமாக புதுப்பிக்கப்பட்டது!', 'success');
+      }else{
+        toast('⚠️ வினா update ஆனது. ஆனால் Dashboard count update ஆகவில்லை. Dashboard-ல் Refresh Stats செய்யவும்.', 'warning');
+      }
       overlay.remove();
       loadBrowseList();
       loadStats();
