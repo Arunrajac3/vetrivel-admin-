@@ -1105,7 +1105,7 @@ select option{background:#fff;color:#263f5b;}
     <div class="tab-content" id="tab-batches" style="display:none;">
       <div class="card">
         <h3>👥 Batches & Paid Users — Tamil Unit-wise Series</h3>
-        <div class="helptext">ஒரு batch-ல maximum <strong>25 members</strong>. User-ஐ email வச்சு add பண்ணுங்க. Batch membership அல்லது manual Grant மூலம் Tamil Unit-wise Series (50 units) unlock ஆகும். புதிய access activation-இலிருந்து 365 நாட்கள் செல்லுபடியாகும். PYQ tests எல்லா login users-க்கும் free.</div>
+        <div class="helptext">ஒரு batch-ல maximum <strong>25 members</strong>. Batch type அடிப்படையில் Tamil Series, GS Series அல்லது இரண்டிற்கும் access வழங்கப்படும். User-ஐ email மூலம் add/remove செய்யலாம். புதிய batch access activation-இலிருந்து 365 நாட்கள் செல்லுபடியாகும். PYQ tests எல்லா login users-க்கும் free. பழைய type குறிப்பிடப்படாத batches Tamil Series batch-ஆகவே கருதப்படும்.</div>
       </div>
 
       <!-- Create Batch -->
@@ -1115,6 +1115,14 @@ select option{background:#fff;color:#263f5b;}
           <div class="field">
             <label>Batch Name *</label>
             <input type="text" id="batch-name" placeholder="e.g. Group4-Batch-1 / April 2026">
+          </div>
+          <div class="field">
+            <label>Batch Access Type *</label>
+            <select id="batch-access-type">
+              <option value="tamil">Tamil Series Batch</option>
+              <option value="gs">GS Series Batch</option>
+              <option value="combo">Tamil + GS Series Batch</option>
+            </select>
           </div>
           <div class="field">
             <label>Max Members</label>
@@ -1149,7 +1157,7 @@ select option{background:#fff;color:#263f5b;}
           </div>
         </div>
         <div class="helptext" style="margin-bottom:10px;">User must already have signed up in the quiz app (so a <code>users/{uid}</code> doc exists with that email).</div>
-        <button class="btn" id="add-member-btn">Add to Batch + Unlock Series</button>
+        <button class="btn" id="add-member-btn">Add to Batch + Grant Access</button>
         <div id="add-member-result" style="margin-top:10px;font-size:.85rem;display:none;"></div>
       </div>
 
@@ -2403,6 +2411,18 @@ const BATCHES_COLLECTION = 'batches';
 const USERS_COLLECTION = 'users';
 const RESULTS_COLLECTION = 'results';
 
+function getBatchAccessType(batch){
+  const type = String(batch && batch.accessType || '').toLowerCase();
+  // Backward compatibility: existing batches were Tamil Series batches.
+  return ['tamil','gs','combo'].includes(type) ? type : 'tamil';
+}
+function getBatchTypeLabel(type){
+  return ({tamil:'Tamil Series',gs:'GS Series',combo:'Tamil + GS Series'})[type] || 'Tamil Series';
+}
+function batchTypeIncludes(type, series){
+  return type === 'combo' || type === series;
+}
+
 async function loadBatches(){
   const listEl = document.getElementById('batches-list');
   const emptyEl = document.getElementById('batches-empty');
@@ -2425,14 +2445,13 @@ async function loadBatches(){
       const members = b.memberEmails || [];
       const max = b.maxMembers || 25;
       const count = members.length;
+      const accessType = getBatchAccessType(b);
 
-      // dropdown
       const opt = document.createElement('option');
       opt.value = doc.id;
-      opt.textContent = `${b.name} (${count}/${max})`;
+      opt.textContent = `${b.name} · ${getBatchTypeLabel(accessType)} (${count}/${max})`;
       selectEl.appendChild(opt);
 
-      // card
       const card = document.createElement('div');
       card.className = 'card';
       card.style.cssText = 'background:var(--card2);margin-bottom:12px;padding:14px;';
@@ -2448,7 +2467,7 @@ async function loadBatches(){
         <div style="display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap;">
           <div>
             <strong style="font-size:1rem;">${(b.name||'').replace(/</g,'&lt;')}</strong>
-            <div class="helptext">ID: ${doc.id} · ${count}/${max} members</div>
+            <div class="helptext">${getBatchTypeLabel(accessType)} · ID: ${doc.id} · ${count}/${max} members</div>
           </div>
           <button class="btn danger batch-delete-btn" data-id="${doc.id}" data-name="${(b.name||'').replace(/"/g,'&quot;')}" style="font-size:.78rem;">🗑️ Delete Batch</button>
         </div>
@@ -2457,46 +2476,34 @@ async function loadBatches(){
       listEl.appendChild(card);
     });
 
-    // remove member
     listEl.querySelectorAll('.batch-remove-member').forEach(btn => {
       btn.addEventListener('click', async () => {
-        if(!confirm(`Remove ${btn.dataset.email} from this batch?`)) return;
+        if(!confirm(`Remove ${btn.dataset.email} from this batch? Their access from other batches or manual grants will remain.`)) return;
         try{
           await removeMemberFromBatch(btn.dataset.batch, btn.dataset.email);
-          toast('Member removed', 'success');
-          loadBatches();
-        }catch(e){
-          toast('Error: ' + e.message, 'error');
-        }
+          toast('Member removed; batch-based access updated', 'success');
+          await loadBatches();
+          await loadAllUsers();
+        }catch(e){ toast('Error: ' + e.message, 'error'); }
       });
     });
 
-    // delete batch
     listEl.querySelectorAll('.batch-delete-btn').forEach(btn => {
       btn.addEventListener('click', async () => {
-        if(!confirm(`Delete batch "${btn.dataset.name}"? Members will lose access from this batch unless they have another Tamil Series batch membership.`)) return;
+        if(!confirm(`Delete batch "${btn.dataset.name}"? Its members will lose only the access supplied by this batch. Other batch memberships and manual grants will remain.`)) return;
         try{
           const batchId = btn.dataset.id;
           const batchRef = db.collection(BATCHES_COLLECTION).doc(batchId);
           const batchDoc = await batchRef.get();
           if(!batchDoc.exists) throw new Error('Batch not found');
-
-          // Revoke this batch's entitlement for each member, while preserving
-          // access from any other Tamil Series batch membership.
           const memberEmails = batchDoc.data().memberEmails || [];
-          for(const email of memberEmails){
-            await removeMemberFromBatch(batchId, email);
-          }
-
-          // Delete only after every member cleanup succeeds.
+          for(const email of memberEmails) await removeMemberFromBatch(batchId, email);
           await batchRef.delete();
           toast('Batch deleted and memberships updated', 'success');
-          loadBatches();
-          loadAllUsers();
+          await loadBatches();
+          await loadAllUsers();
           loadStats();
-        }catch(e){
-          toast('Batch delete stopped: ' + e.message, 'error');
-        }
+        }catch(e){ toast('Batch delete stopped: ' + e.message, 'error'); }
       });
     });
   }catch(e){
@@ -2519,8 +2526,10 @@ document.getElementById('batch-create-btn')?.addEventListener('click', async () 
   }
 
   try{
+    const accessType = document.getElementById('batch-access-type').value || 'tamil';
     await db.collection(BATCHES_COLLECTION).add({
       name,
+      accessType,
       maxMembers: max,
       memberEmails: [],
       memberUids: [],
@@ -2565,6 +2574,7 @@ document.getElementById('add-member-btn')?.addEventListener('click', async () =>
     const batchDoc = await batchRef.get();
     if(!batchDoc.exists) throw new Error('Batch not found');
     const b = batchDoc.data();
+    const accessType = getBatchAccessType(b);
     const members = b.memberEmails || [];
     const max = b.maxMembers || 25;
 
@@ -2586,34 +2596,42 @@ document.getElementById('add-member-btn')?.addEventListener('click', async () =>
       return;
     }
 
-    // Update batch
     await batchRef.update({
       memberEmails: firebase.firestore.FieldValue.arrayUnion(email),
       memberUids: firebase.firestore.FieldValue.arrayUnion(user.uid)
     });
 
-    // Grant 365-day Tamil Series access from activation time.
-    const existingExpiry = user.group4ExpiresAt && user.group4ExpiresAt.toDate
-      ? user.group4ExpiresAt.toDate() : null;
-    const manualStillActive = user.group4AccessSource === 'manual'
-      && existingExpiry && existingExpiry.getTime() > Date.now();
     const activationDate = new Date();
-    const expiryDate = manualStillActive ? existingExpiry : new Date(activationDate.getTime() + 365 * 24 * 60 * 60 * 1000);
-    await db.collection(USERS_COLLECTION).doc(user.uid).set({
-      email: email,
-      hasGroup4Series: true,
-      batchId: batchId,
-      batchName: b.name || '',
-      group4AccessSource: manualStillActive ? 'manual' : 'batch',
-      group4PurchasedAt: firebase.firestore.FieldValue.serverTimestamp(),
-      group4ExpiresAt: firebase.firestore.Timestamp.fromDate(expiryDate)
-    }, { merge: true });
+    const oneYearExpiry = new Date(activationDate.getTime() + 365 * 24 * 60 * 60 * 1000);
+    const update = { email };
+    if(batchTypeIncludes(accessType, 'tamil')){
+      const current = user.group4ExpiresAt && user.group4ExpiresAt.toDate ? user.group4ExpiresAt.toDate() : null;
+      const manualActive = user.group4AccessSource === 'manual' && current && current.getTime() > Date.now();
+      const expiry = current && current.getTime() > oneYearExpiry.getTime() ? current : oneYearExpiry;
+      update.hasGroup4Series = true;
+      update.group4AccessSource = manualActive ? 'manual' : 'batch';
+      update.group4PurchasedAt = firebase.firestore.FieldValue.serverTimestamp();
+      update.group4ExpiresAt = firebase.firestore.Timestamp.fromDate(expiry);
+      update.group4RevokedAt = null;
+    }
+    if(batchTypeIncludes(accessType, 'gs')){
+      const current = user.gsExpiresAt && user.gsExpiresAt.toDate ? user.gsExpiresAt.toDate() : null;
+      const manualActive = user.gsAccessSource === 'manual' && current && current.getTime() > Date.now();
+      const expiry = current && current.getTime() > oneYearExpiry.getTime() ? current : oneYearExpiry;
+      update.hasGSSeries = true;
+      update.gsAccessSource = manualActive ? 'manual' : 'batch';
+      update.gsPurchasedAt = firebase.firestore.FieldValue.serverTimestamp();
+      update.gsExpiresAt = firebase.firestore.Timestamp.fromDate(expiry);
+      update.gsRevokedAt = null;
+    }
+    await db.collection(USERS_COLLECTION).doc(user.uid).set(update, { merge: true });
 
     resultEl.style.color = 'var(--green)';
-    resultEl.textContent = `✅ ${email} added to batch + Group 4 Series unlocked`;
+    resultEl.textContent = `✅ ${email} added to ${getBatchTypeLabel(accessType)} batch. Matching access granted for 365 days.`;
     document.getElementById('add-member-email').value = '';
-    toast('User added & unlocked', 'success');
-    loadBatches();
+    toast('User added & matching access granted', 'success');
+    await loadBatches();
+    await loadAllUsers();
   }catch(e){
     resultEl.style.color = 'var(--red)';
     resultEl.textContent = 'Error: ' + e.message;
@@ -2625,39 +2643,49 @@ async function removeMemberFromBatch(batchId, email){
   const batchDoc = await batchRef.get();
   if(!batchDoc.exists) return;
 
-  const user = await findUserByEmail(email);
+  const removedType = getBatchAccessType(batchDoc.data());
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const user = await findUserByEmail(normalizedEmail);
   const updates = {
-    memberEmails: firebase.firestore.FieldValue.arrayRemove(email)
+    memberEmails: firebase.firestore.FieldValue.arrayRemove(normalizedEmail)
   };
-  if(user){
-    updates.memberUids = firebase.firestore.FieldValue.arrayRemove(user.uid);
-  }
-
-  // Remove the member first, then check whether they still belong to another batch.
+  if(user) updates.memberUids = firebase.firestore.FieldValue.arrayRemove(user.uid);
   await batchRef.update(updates);
 
-  if(user){
-    const remainingBatches = await db.collection(BATCHES_COLLECTION)
-      .where('memberEmails', 'array-contains', email)
-      .get();
-    const remainingBatch = remainingBatches.empty
-      ? null
-      : remainingBatches.docs[0];
+  if(!user) return;
 
-    // Keep Group 4 access while another batch membership exists.
-    const manualExpiry = user.group4AccessSource === 'manual' && user.group4ExpiresAt && user.group4ExpiresAt.toDate
-      ? user.group4ExpiresAt.toDate() : null;
-    const manualStillActive = !!(manualExpiry && manualExpiry.getTime() > Date.now());
-    await db.collection(USERS_COLLECTION).doc(user.uid).set({
-      hasGroup4Series: !remainingBatches.empty || manualStillActive,
-      batchId: remainingBatch ? remainingBatch.id : null,
-      batchName: remainingBatch ? (remainingBatch.data().name || '') : null,
-      ...(!remainingBatches.empty || manualStillActive ? {} : {
-        group4ExpiresAt: null,
-        group4AccessSource: null
-      })
-    }, { merge: true });
+  const remainingSnap = await db.collection(BATCHES_COLLECTION)
+    .where('memberEmails', 'array-contains', normalizedEmail).get();
+  const remaining = remainingSnap.docs.map(doc => ({id:doc.id, data:doc.data()}));
+  const userRef = db.collection(USERS_COLLECTION).doc(user.uid);
+  const accessUpdate = {};
+
+  if(batchTypeIncludes(removedType, 'tamil')){
+    const tamilBatch = remaining.find(item => batchTypeIncludes(getBatchAccessType(item.data), 'tamil'));
+    const expiry = user.group4ExpiresAt && user.group4ExpiresAt.toDate ? user.group4ExpiresAt.toDate() : null;
+    const manualActive = user.group4AccessSource === 'manual' && expiry && expiry.getTime() > Date.now();
+    const keep = !!tamilBatch || !!manualActive;
+    accessUpdate.hasGroup4Series = keep;
+    accessUpdate.group4AccessSource = keep ? (manualActive ? 'manual' : 'batch') : null;
+    accessUpdate.group4ExpiresAt = keep ? (expiry ? firebase.firestore.Timestamp.fromDate(expiry) : null) : null;
+    if(!keep) accessUpdate.group4RevokedAt = firebase.firestore.FieldValue.serverTimestamp();
+    const firstTamil = remaining.find(item => batchTypeIncludes(getBatchAccessType(item.data), 'tamil'));
+    accessUpdate.batchId = firstTamil ? firstTamil.id : null;
+    accessUpdate.batchName = firstTamil ? (firstTamil.data.name || '') : null;
   }
+
+  if(batchTypeIncludes(removedType, 'gs')){
+    const gsBatch = remaining.find(item => batchTypeIncludes(getBatchAccessType(item.data), 'gs'));
+    const expiry = user.gsExpiresAt && user.gsExpiresAt.toDate ? user.gsExpiresAt.toDate() : null;
+    const manualActive = user.gsAccessSource === 'manual' && expiry && expiry.getTime() > Date.now();
+    const keep = !!gsBatch || !!manualActive;
+    accessUpdate.hasGSSeries = keep;
+    accessUpdate.gsAccessSource = keep ? (manualActive ? 'manual' : 'batch') : null;
+    accessUpdate.gsExpiresAt = keep ? (expiry ? firebase.firestore.Timestamp.fromDate(expiry) : null) : null;
+    if(!keep) accessUpdate.gsRevokedAt = firebase.firestore.FieldValue.serverTimestamp();
+  }
+
+  await userRef.set(accessUpdate, { merge: true });
 }
 
 document.getElementById('perf-lookup-btn')?.addEventListener('click', async () => {
