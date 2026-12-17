@@ -1,17 +1,18 @@
 {
   "schemaVersion": 1,
-  "materials": [],
-  "_example": {
-    "id": "tamil-unit-01",
-    "sourceType": "tamil",
-    "unitFile": "series-tamil-unit-1-அயற்சொல்-தமிழ்ச்சொல்.json",
-    "title": "அரசு பாடப்பொருள் — தமிழ் Unit 1",
-    "path": "government-materials/tamil/unit-01/source.pdf",
-    "topics": [
-      "அயற்சொல்",
-      "தமிழ்ச்சொல்"
-    ],
-    "startPage": 1,
-    "endPage": 20
-  }
+  "materials": [
+    {
+      "id": "tamil-unit-01-ayarsol",
+      "sourceType": "tamil",
+      "unitFile": "series-tamil-unit-1-அயற்சொல்-தமிழ்ச்சொல்.json",
+      "title": "அரசு பாடப்பொருள் — தமிழ் Unit 1: அயற்சொல் / தமிழ்ச்சொல்",
+      "path": "government-materials/  tamil/ unit-01/அயற்சொல் தமிழ்ச்சொல்_1st_chapter.pdf",
+      "topics": [
+        "அயற்சொல்",
+        "தமிழ்ச்சொல்"
+      ],
+      "startPage": 1,
+      "endPage": 40
+    }
+  ]
 }
