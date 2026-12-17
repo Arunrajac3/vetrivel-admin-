@@ -372,12 +372,16 @@ select option{background:#fff;color:#263f5b;}
         <div class="lbl">Registered Users</div>
       </div>
     </div>
+    <div style="display:flex;justify-content:flex-end;margin:8px 0 14px;">
+      <button class="btn secondary" id="stats-refresh-btn" type="button">↻ Dashboard Count சரிபார் / Refresh</button>
+    </div>
 
     <div class="tabs">
       <div class="tab active" data-tab="add">➕ வினா சேர்</div>
       <div class="tab" data-tab="bulk">📦 Bulk Import</div>
       <div class="tab" data-tab="pdf">📄 PDF Import</div>
       <div class="tab" data-tab="browse">📋 அனைத்து வினாக்கள்</div>
+      <div class="tab" data-tab="history">🕘 Question History</div>
       <div class="tab" data-tab="materials">📚 Study Materials</div>
       <div class="tab" data-tab="reports">🚩 Reports <span id="reports-badge" style="display:none;background:var(--red);color:#fff;border-radius:10px;padding:1px 7px;font-size:.68rem;margin-left:4px;"></span></div>
       <div class="tab" data-tab="feedback">💬 Feedback <span id="feedback-badge" style="display:none;background:var(--blue);color:#fff;border-radius:10px;padding:1px 7px;font-size:.68rem;margin-left:4px;"></span></div>
@@ -667,6 +671,33 @@ select option{background:#fff;color:#263f5b;}
         </div>
         <button class="btn green" id="pdf-upload-btn" style="display:none;margin-top:12px;">⬆️ அனைத்தையும் Firestore-க்கு Upload பண்</button>
         <div id="pdf-upload-result"></div>
+      </div>
+    </div>
+
+    <!-- ===== TAB: QUESTION HISTORY ===== -->
+    <div class="tab-content" id="tab-history" style="display:none;">
+      <div class="card">
+        <h3>🕘 Question Added History</h3>
+        <div class="helptext">சமீபத்தில் Firestore-ல் சேர்க்கப்பட்ட வினாக்கள் முதலில் காட்டப்படும். ஒவ்வொரு வினாவையும் திறந்து Edit செய்து சரிபார்க்கலாம். ஒவ்வொரு முறையும் 50 வினாக்கள் மட்டும் load ஆகும்.</div>
+        <div class="filters" style="margin-top:12px;">
+          <select id="history-subject-filter">
+            <option value="">அனைத்து பாடங்களும்</option>
+            <option value="tamil">தமிழ்</option><option value="special">சிறப்புத் தமிழ்</option>
+            <option value="history">வரலாறு</option><option value="geo">புவியியல்</option>
+            <option value="eco">பொருளாதாரம்</option><option value="polity">அரசியல்</option>
+            <option value="aptitude">Aptitude</option><option value="pyq">PYQ</option>
+            <option value="science">அறிவியல்</option><option value="currentaffairs">நடப்பு நிகழ்வுகள்</option>
+            <option value="group4series">Tamil Series</option><option value="gsseries">GS Series</option>
+          </select>
+          <input id="history-search" type="text" placeholder="🔍 கேள்வியில் தேடவும்...">
+          <button class="btn secondary" id="history-refresh-btn" type="button">↻ Refresh</button>
+        </div>
+        <div id="history-summary" class="helptext" style="margin:8px 0;"></div>
+        <div id="question-history-list"></div>
+        <div id="history-empty" class="helptext" style="display:none;text-align:center;padding:20px;">புதிய கேள்விகள் எதுவும் இல்லை.</div>
+        <div style="display:flex;justify-content:center;margin-top:12px;">
+          <button class="btn secondary" id="history-load-more-btn" type="button" style="display:none;">மேலும் 50 கேள்விகள்</button>
+        </div>
       </div>
     </div>
 
@@ -1629,6 +1660,7 @@ document.querySelectorAll('.tab').forEach(tab => {
     document.querySelectorAll('.tab-content').forEach(c=>c.style.display='none');
     document.getElementById('tab-' + tab.dataset.tab).style.display = 'block';
     if(tab.dataset.tab === 'browse'){ loadBrowseList(); }
+    if(tab.dataset.tab === 'history'){ loadQuestionHistory(true); }
     if(tab.dataset.tab === 'reports'){ loadReports(); }
     if(tab.dataset.tab === 'feedback'){ loadFeedback(); }
     if(tab.dataset.tab === 'about'){ loadAboutSettings(); }
@@ -1822,26 +1854,9 @@ document.getElementById('export-split-btn')?.addEventListener('click', async () 
       }
     }
 
-    // Refresh cheap stats cache while we have the scan
-    try{
-      const subjects = new Set();
-      let pyqCount = 0;
-      snap.forEach(doc => {
-        const d = doc.data();
-        if(d.subject) subjects.add(d.subject);
-        if(d.subject === 'pyq' || d.isPYQ) pyqCount++;
-      });
-      await db.collection('settings').doc('questionStats').set({
-        total: snap.size,
-        subjectsCount: subjects.size,
-        pyqCount,
-        todayCount: 0,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
-      document.getElementById('stat-total').textContent = snap.size;
-      document.getElementById('stat-subjects').textContent = subjects.size;
-      document.getElementById('stat-pyq').textContent = pyqCount;
-    }catch(statsErr){ console.warn(statsErr); }
+    // Do not rebuild dashboard stats from this export snapshot: export only
+    // includes active questions, while dashboard/history counts the full collection.
+
 
     resultEl.style.color = 'var(--green)';
     resultEl.textContent =
@@ -3026,21 +3041,24 @@ async function loadStats(){
 /** Rebuild settings/questionStats from full scan — use rarely (Export Stats or after big import) */
 async function rebuildQuestionStatsCache(){
   const snap = await db.collection(QUESTIONS_COLLECTION).get();
-  const subjects = new Set();
+  const subjectCounts = {};
   let pyqCount = 0;
   let todayCount = 0;
-  const todayStr = new Date().toDateString();
+  const todayKey = new Date().toLocaleDateString('en-CA');
   snap.forEach(doc => {
     const d = doc.data();
-    if(d.subject) subjects.add(d.subject);
-    if(d.subject === 'pyq' || d.isPYQ) pyqCount++;
-    if(d.createdAt && d.createdAt.toDate && d.createdAt.toDate().toDateString() === todayStr) todayCount++;
+    if(d.subject) subjectCounts[d.subject] = (subjectCounts[d.subject] || 0) + 1;
+    if(d.subject === 'pyq' || d.isPYQ === true) pyqCount++;
+    if(d.createdAt && d.createdAt.toDate && d.createdAt.toDate().toLocaleDateString('en-CA') === todayKey) todayCount++;
   });
   const payload = {
     total: snap.size,
-    subjectsCount: subjects.size,
+    subjectsCount: Object.keys(subjectCounts).length,
+    subjectKeys: Object.keys(subjectCounts),
+    subjectCounts,
     pyqCount,
     todayCount,
+    todayCountDate: todayKey,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   await db.collection('settings').doc('questionStats').set(payload, { merge: true });
@@ -3049,6 +3067,200 @@ async function rebuildQuestionStatsCache(){
   document.getElementById('stat-pyq').textContent = payload.pyqCount;
   document.getElementById('stat-today').textContent = payload.todayCount;
   return payload;
+}
+
+/**
+ * Increment the cached dashboard counters after successful question creation.
+ * A full scan is performed only once if the legacy cache has no subjectKeys.
+ */
+async function updateQuestionStatsAfterInsert(items){
+  const list = Array.isArray(items) ? items : [];
+  if(!list.length) return true;
+  const statsRef = db.collection('settings').doc('questionStats');
+  const todayKey = new Date().toLocaleDateString('en-CA');
+  try{
+    const updated = await db.runTransaction(async tx => {
+        const statsSnap = await tx.get(statsRef);
+        if(!statsSnap.exists || !statsSnap.data().subjectCounts ||
+           !Number.isFinite(statsSnap.data().total) || !Number.isFinite(statsSnap.data().pyqCount)){
+          return false;
+        }
+        const data = statsSnap.data();
+        const counts = {...data.subjectCounts};
+        list.forEach(item => { if(item.subject) counts[item.subject] = (counts[item.subject] || 0) + 1; });
+        const pyqAdded = list.filter(item => item.isPYQ === true || item.subject === 'pyq').length;
+        const todayCount = data.todayCountDate === todayKey ? (Number(data.todayCount)||0) + list.length : list.length;
+        tx.set(statsRef,{
+          total: data.total + list.length,
+          subjectsCount: Object.keys(counts).length,
+          subjectKeys: Object.keys(counts),
+          subjectCounts: counts,
+          pyqCount: data.pyqCount + pyqAdded,
+          todayCount,
+          todayCountDate: todayKey,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        },{merge:true});
+        return true;
+      });
+    if(updated) return true;
+    // The question was already committed before this helper ran. Rebuild includes it,
+    // so do not apply an additional increment after initializing a legacy cache.
+    await rebuildQuestionStatsCache();
+    return true;
+  }catch(e){
+    console.error('Dashboard stats update failed after question save:',e);
+    return false;
+  }
+}
+
+document.getElementById('stats-refresh-btn')?.addEventListener('click', async () => {
+  const btn = document.getElementById('stats-refresh-btn');
+  const original = btn.textContent;
+  if(!confirm('Firestore questions collection முழுவதையும் scan செய்து Dashboard count-ஐ சரியாக rebuild செய்யவா?\n\nஇந்த ஒரு refresh-க்கு question documents read ஆகும்.')) return;
+  btn.disabled = true;
+  btn.textContent = 'Scanning questions...';
+  try{
+    await rebuildQuestionStatsCache();
+    toast('Dashboard counts successfully refreshed from Firestore.','success');
+  }catch(e){
+    toast('Dashboard count refresh failed: '+e.message,'error');
+  }finally{
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+});
+
+/**
+ * Decrement cached dashboard stats after question documents are deleted.
+ * The question documents must be fetched before deletion. If the cache is missing,
+ * stale, or a transaction fails, rebuild AFTER deletion and never apply the delta again.
+ */
+async function updateQuestionStatsAfterDelete(deletedQuestions){
+  const list = Array.isArray(deletedQuestions) ? deletedQuestions : [];
+  if(!list.length) return true;
+  const statsRef = db.collection('settings').doc('questionStats');
+  const todayKey = new Date().toLocaleDateString('en-CA');
+  try{
+    const updated = await db.runTransaction(async tx => {
+      const snap = await tx.get(statsRef);
+      if(!snap.exists || !snap.data().subjectCounts ||
+         !Number.isFinite(snap.data().total) || !Number.isFinite(snap.data().pyqCount)){
+        return false;
+      }
+      const data = snap.data();
+      const counts = {...data.subjectCounts};
+      let pyqRemoved = 0;
+      let todayRemoved = 0;
+      list.forEach(q => {
+        if(q.subject){
+          counts[q.subject] = Math.max(0, (counts[q.subject] || 0) - 1);
+          if(!counts[q.subject]) delete counts[q.subject];
+        }
+        if(q.isPYQ === true || q.subject === 'pyq') pyqRemoved++;
+        const created = q.createdAt && q.createdAt.toDate ? q.createdAt.toDate() : (q.createdAt ? new Date(q.createdAt) : null);
+        if(created && !Number.isNaN(created.getTime()) && created.toLocaleDateString('en-CA') === todayKey) todayRemoved++;
+      });
+      const todayCount = data.todayCountDate === todayKey
+        ? Math.max(0, (Number(data.todayCount) || 0) - todayRemoved)
+        : 0;
+      tx.set(statsRef,{
+        total: Math.max(0, data.total - list.length),
+        subjectsCount: Object.keys(counts).length,
+        subjectKeys: Object.keys(counts),
+        subjectCounts: counts,
+        pyqCount: Math.max(0, data.pyqCount - pyqRemoved),
+        todayCount,
+        todayCountDate: todayKey,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      },{merge:true});
+      return true;
+    });
+    if(updated) return true;
+    // Deleted documents are already gone. Rebuild from the remaining collection;
+    // applying the decrement after this point would double-count the deletion.
+    await rebuildQuestionStatsCache();
+    return true;
+  }catch(e){
+    console.error('Dashboard stats delete update failed:',e);
+    try{
+      await rebuildQuestionStatsCache();
+      return true;
+    }catch(rebuildError){
+      console.error('Dashboard stats rebuild failed after delete:',rebuildError);
+      return false;
+    }
+  }
+}
+
+/**
+ * Fetch metadata before deleting, then update stats only for successfully committed deletes.
+ * Reads are limited to the documents being deleted and are needed for subject/PYQ counts.
+ */
+async function deleteQuestionDocsWithStats(ids, onProgress){
+  const uniqueIds = [...new Set((ids || []).filter(Boolean))];
+  const BATCH_SIZE = 400;
+  let deletedCount = 0;
+  let statsUpdated = true;
+  for(let i = 0; i < uniqueIds.length; i += BATCH_SIZE){
+    const chunk = uniqueIds.slice(i, i + BATCH_SIZE);
+    const refs = chunk.map(id => db.collection(QUESTIONS_COLLECTION).doc(id));
+    const snaps = await Promise.all(refs.map(ref => ref.get()));
+    const existing = snaps.filter(snap => snap.exists).map(snap => snap.data());
+    const batch = db.batch();
+    snaps.forEach((snap, index) => {
+      if(snap.exists) batch.delete(refs[index]);
+    });
+    if(existing.length){
+      await batch.commit();
+      deletedCount += existing.length;
+      const ok = await updateQuestionStatsAfterDelete(existing);
+      if(!ok) statsUpdated = false;
+    }
+    if(typeof onProgress === 'function') onProgress(deletedCount, uniqueIds.length);
+  }
+  if(!statsUpdated){
+    try{
+      await rebuildQuestionStatsCache();
+      statsUpdated = true;
+    }catch(e){
+      console.error('Final dashboard stats rebuild failed after bulk delete:',e);
+    }
+  }
+  return {deletedCount, statsUpdated};
+}
+
+async function updateQuestionStatsAfterEdit(oldQuestion,newQuestion){
+  const statsRef = db.collection('settings').doc('questionStats');
+  try{
+    const ok = await db.runTransaction(async tx=>{
+        const snap = await tx.get(statsRef);
+        if(!snap.exists || !snap.data().subjectCounts || !Number.isFinite(snap.data().pyqCount)) return false;
+        const data=snap.data();
+        const counts={...data.subjectCounts};
+        const oldSubject=oldQuestion.subject || null;
+        const nextSubject=newQuestion.subject || null;
+        if(oldSubject && oldSubject!==nextSubject){
+          counts[oldSubject]=Math.max(0,(counts[oldSubject]||0)-1);
+          if(!counts[oldSubject]) delete counts[oldSubject];
+        }
+        if(nextSubject && oldSubject!==nextSubject) counts[nextSubject]=(counts[nextSubject]||0)+1;
+        const wasPyq=oldQuestion.isPYQ===true || oldQuestion.subject==='pyq';
+        const nowPyq=newQuestion.isPYQ===true || newQuestion.subject==='pyq';
+        tx.set(statsRef,{
+          subjectsCount:Object.keys(counts).length,
+          subjectKeys:Object.keys(counts),
+          subjectCounts:counts,
+          pyqCount:Math.max(0,data.pyqCount+Number(nowPyq)-Number(wasPyq)),
+          updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+        },{merge:true});
+        return true;
+      });
+    if(ok) return true;
+    // The edit is already saved; rebuilding sees the new values. Never reapply its delta.
+    await rebuildQuestionStatsCache();
+    return true;
+  }catch(e){console.error('Dashboard stats edit update failed:',e);}
+  return false;
 }
 
 // Click Registered Users stat → open Batches tab + scroll to users list
@@ -3145,8 +3357,9 @@ document.getElementById('add-question-btn').addEventListener('click', async () =
       createdAt: firebase.firestore.FieldValue.serverTimestamp(),
       createdBy: auth.currentUser.email
     });
+    const statsUpdated = await updateQuestionStatsAfterInsert([{subject,isPYQ:examMeta.isPYQ}]);
     registerNewQuestionTextLocally(question);
-    toast('✅ வினா வெற்றிகரமாக சேமிக்கப்பட்டது!', 'success');
+    toast(statsUpdated ? '✅ வினா வெற்றிகரமாக சேமிக்கப்பட்டது!' : 'வினா சேமிக்கப்பட்டது; Dashboard count refresh செய்யவும்.', statsUpdated ? 'success' : 'warning');
     document.getElementById('clear-form-btn').click();
     loadStats();
   }catch(e){
@@ -3287,6 +3500,7 @@ document.getElementById('bulk-upload-btn').addEventListener('click', async () =>
 
   let successCount = 0;
   let failCount = 0;
+  let dashboardStatsFailed = false;
   const BATCH_SIZE = 450; // Firestore batch limit is 500
 
   try{
@@ -3317,14 +3531,20 @@ document.getElementById('bulk-upload-btn').addEventListener('click', async () =>
         });
       });
       await batch.commit();
+      const statsUpdatedForChunk = await updateQuestionStatsAfterInsert(chunk.map(()=>({subject,isPYQ:examMeta.isPYQ})));
+      if(!statsUpdatedForChunk){
+        dashboardStatsFailed = true;
+        console.warn('Dashboard stats cache needs manual refresh after bulk import chunk.');
+      }
       chunk.forEach(item => registerNewQuestionTextLocally(item.q));
       successCount += chunk.length;
       resultEl.textContent = `⏳ பதிவேற்றம்... ${successCount}/${toUpload.length}`;
     }
     let doneMsg = `✅ வெற்றி! ${successCount} வினாக்கள் Firestore-ல் சேமிக்கப்பட்டன.`;
     if(skippedCount > 0) doneMsg += `\n⚠️ ${skippedCount} Duplicate வினாக்கள் தவிர்க்கப்பட்டன.`;
+    if(dashboardStatsFailed) doneMsg += '\n⚠️ Dashboard count முழுமையாக update ஆகவில்லை. Dashboard-ல் Refresh Stats செய்யவும்.';
     resultEl.textContent = doneMsg;
-    toast(`✅ ${successCount} வினாக்கள் பதிவேற்றப்பட்டன!`, 'success');
+    toast(dashboardStatsFailed ? 'வினாக்கள் சேமிக்கப்பட்டன; Dashboard count refresh செய்யவும்.' : `✅ ${successCount} வினாக்கள் பதிவேற்றப்பட்டன!`, dashboardStatsFailed ? 'warning' : 'success');
     document.getElementById('bulk-json').value = '';
     validatedBulkData = null;
     bulkDuplicateFlags = null;
@@ -3608,9 +3828,11 @@ document.getElementById('pdf-upload-btn').addEventListener('click', async () => 
       });
     });
     await batch.commit();
+    const statsUpdated = await updateQuestionStatsAfterInsert(toUpload.map(()=>({subject,isPYQ:examMeta.isPYQ})));
     toUpload.forEach(item => registerNewQuestionTextLocally(item.questionText));
 
     let msg = `✅ ${toUpload.length} வினாக்கள் Firestore-ல் சேமிக்கப்பட்டன!`;
+    if(!statsUpdated) msg += '\\n⚠️ Dashboard count refresh செய்யவும்.';
     if(errors.length) msg += `\n\n⚠️ தவிர்க்கப்பட்டவை:\n` + errors.join('\n');
     resultEl.textContent = msg;
     toast(`✅ ${toUpload.length} வினாக்கள் பதிவேற்றப்பட்டன!`, 'success');
@@ -3977,11 +4199,16 @@ function renderBrowseTable(){
     btn.addEventListener('click', async () => {
       if(!confirm('இந்த வினாவை நீக்கவா? இது மாற்ற முடியாது.')) return;
       try{
-        await db.collection(QUESTIONS_COLLECTION).doc(btn.dataset.id).delete();
+        const questionRef = db.collection(QUESTIONS_COLLECTION).doc(btn.dataset.id);
+        const questionSnap = await questionRef.get();
+        if(!questionSnap.exists) throw new Error('இந்த வினா ஏற்கனவே நீக்கப்பட்டுள்ளது.');
+        const questionData = questionSnap.data();
+        await questionRef.delete();
+        const statsUpdated = await updateQuestionStatsAfterDelete([questionData]);
         selectedIds.delete(btn.dataset.id);
-        toast('வினா நீக்கப்பட்டது.', 'success');
-        loadBrowseList();
-        loadStats();
+        toast(statsUpdated ? 'வினா நீக்கப்பட்டது.' : 'வினா நீக்கப்பட்டது; Dashboard-ல் Refresh Stats செய்யவும்.', statsUpdated ? 'success' : 'warning');
+        await loadBrowseList();
+        await loadStats();
       }catch(e){
         toast('நீக்குவதில் பிழை: ' + e.message, 'error');
       }
@@ -4028,22 +4255,17 @@ document.getElementById('select-all-checkbox').addEventListener('change', (e) =>
 // BULK DELETE — selected rows (across pages) or full filtered set
 // ============================================================
 async function bulkDeleteIds(ids, resultEl, btn, origLabel){
-  const BATCH_SIZE = 450;
-  let done = 0;
-  for(let i=0; i<ids.length; i+=BATCH_SIZE){
-    const chunk = ids.slice(i, i+BATCH_SIZE);
-    const batch = db.batch();
-    chunk.forEach(id => batch.delete(db.collection(QUESTIONS_COLLECTION).doc(id)));
-    await batch.commit();
-    done += chunk.length;
-    resultEl.textContent = `⏳ ${done}/${ids.length} நீக்கப்பட்டது...`;
-  }
-  resultEl.style.color = 'var(--green)';
-  resultEl.textContent = `✅ ${ids.length} வினாக்கள் நீக்கப்பட்டன!`;
-  toast(`✅ ${ids.length} வினாக்கள் நீக்கப்பட்டன!`, 'success');
+  const {deletedCount, statsUpdated} = await deleteQuestionDocsWithStats(ids, (done,total) => {
+    resultEl.textContent = `⏳ ${done}/${total} நீக்கப்பட்டது...`;
+  });
+  resultEl.style.color = statsUpdated ? 'var(--green)' : 'var(--gold)';
+  resultEl.textContent = statsUpdated
+    ? `✅ ${deletedCount} வினாக்கள் நீக்கப்பட்டன!`
+    : `⚠️ ${deletedCount} வினாக்கள் நீக்கப்பட்டன. Dashboard count update ஆகவில்லை; Refresh Stats செய்யவும்.`;
+  toast(statsUpdated ? `✅ ${deletedCount} வினாக்கள் நீக்கப்பட்டன!` : 'வினாக்கள் நீக்கப்பட்டன; Dashboard-ல் Refresh Stats செய்யவும்.', statsUpdated ? 'success' : 'warning');
   selectedIds.clear();
-  loadBrowseList();
-  loadStats();
+  await loadBrowseList();
+  await loadStats();
   btn.disabled = false; btn.textContent = origLabel;
 }
 
@@ -4095,6 +4317,96 @@ document.getElementById('bulk-del-filtered-btn').addEventListener('click', async
     btn.disabled = false; btn.textContent = origLabel;
   }
 });
+
+// ============================================================
+// QUESTION ADDED HISTORY
+// ============================================================
+let questionHistoryDocs = [];
+let questionHistoryCursor = null;
+let questionHistoryLoading = false;
+const QUESTION_HISTORY_PAGE_SIZE = 50;
+
+function formatHistoryDate(value){
+  if(!value) return 'தேதி இல்லை';
+  const date = value.toDate ? value.toDate() : new Date(value);
+  if(Number.isNaN(date.getTime())) return 'தேதி இல்லை';
+  return date.toLocaleString('en-IN', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+function renderQuestionHistory(){
+  const list = document.getElementById('question-history-list');
+  const empty = document.getElementById('history-empty');
+  const more = document.getElementById('history-load-more-btn');
+  const subject = document.getElementById('history-subject-filter')?.value || '';
+  const search = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
+  const filtered = questionHistoryDocs.filter(q => {
+    if(subject && q.subject !== subject) return false;
+    if(search && !String(q.questionText || '').toLowerCase().includes(search)) return false;
+    return true;
+  });
+  list.innerHTML = '';
+  document.getElementById('history-summary').textContent =
+    `Loaded ${questionHistoryDocs.length} questions · Showing ${filtered.length} matching questions`;
+  empty.style.display = filtered.length ? 'none' : 'block';
+  filtered.forEach(q => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.cssText = 'margin:10px 0;padding:14px;border:1px solid var(--border);';
+    const meta = document.createElement('div');
+    meta.className = 'helptext';
+    meta.textContent = `${q.subject || 'Subject இல்லை'} · ${q.class || 'Class இல்லை'} · ${q.difficulty || 'Difficulty இல்லை'} · ${formatHistoryDate(q.createdAt)}`;
+    const question = document.createElement('div');
+    question.style.cssText = 'font-weight:600;margin:8px 0;white-space:pre-wrap;';
+    question.textContent = q.questionText || '(Question text இல்லை)';
+    const detail = document.createElement('div');
+    detail.className = 'helptext';
+    const answer = Array.isArray(q.options) ? q.options[q.correctAnswerIndex] : '';
+    detail.textContent = `விடை: ${answer || 'குறிப்பிடப்படவில்லை'} · ${q.isPYQ ? 'PYQ' : 'Regular'} · ID: ${q.id}`;
+    const actions = document.createElement('div');
+    actions.style.cssText = 'display:flex;justify-content:flex-end;margin-top:10px;';
+    const edit = document.createElement('button');
+    edit.className = 'btn secondary';
+    edit.type = 'button';
+    edit.textContent = '✏️ Edit Question';
+    edit.addEventListener('click', () => openEditModal(q));
+    actions.appendChild(edit);
+    card.append(meta, question, detail, actions);
+    list.appendChild(card);
+  });
+  more.style.display = questionHistoryCursor ? 'inline-flex' : 'none';
+}
+
+async function loadQuestionHistory(reset=false){
+  if(questionHistoryLoading) return;
+  const list = document.getElementById('question-history-list');
+  const more = document.getElementById('history-load-more-btn');
+  if(reset){
+    questionHistoryDocs = [];
+    questionHistoryCursor = null;
+    list.innerHTML = '<div class="helptext">சமீபத்திய கேள்விகள் ஏற்றப்படுகின்றன...</div>';
+    document.getElementById('history-empty').style.display = 'none';
+  }
+  questionHistoryLoading = true;
+  more.disabled = true;
+  try{
+    let query = db.collection(QUESTIONS_COLLECTION).orderBy('createdAt','desc').limit(QUESTION_HISTORY_PAGE_SIZE);
+    if(questionHistoryCursor) query = query.startAfter(questionHistoryCursor);
+    const snap = await query.get();
+    snap.forEach(doc => questionHistoryDocs.push({id:doc.id,...doc.data()}));
+    questionHistoryCursor = snap.docs.length === QUESTION_HISTORY_PAGE_SIZE ? snap.docs[snap.docs.length-1] : null;
+    renderQuestionHistory();
+  }catch(e){
+    list.innerHTML = '<div class="helptext" style="color:var(--red);">History load failed: ' + String(e.message || e) + '</div>';
+    console.error('Question history failed:',e);
+  }finally{
+    questionHistoryLoading = false;
+    more.disabled = false;
+  }
+}
+document.getElementById('history-refresh-btn')?.addEventListener('click',()=>loadQuestionHistory(true));
+document.getElementById('history-load-more-btn')?.addEventListener('click',()=>loadQuestionHistory(false));
+document.getElementById('history-subject-filter')?.addEventListener('change',renderQuestionHistory);
+document.getElementById('history-search')?.addEventListener('input',renderQuestionHistory);
 
 // ============================================================
 // EDIT MODAL
@@ -4229,11 +4541,12 @@ function openEditModal(q){
     saveBtn.disabled = true; saveBtn.textContent = 'சேமிக்கிறது...';
 
     try{
+      const updatedSubject = (newExamCategory === 'SSC' && newIsPYQ) ? null : newSubject;
       await db.collection(QUESTIONS_COLLECTION).doc(q.id).update({
         examCategory: newExamCategory,
         examName: newExamName,
         questionType: newIsPYQ ? 'PYQ' : 'REGULAR',
-        subject: (newExamCategory === 'SSC' && newIsPYQ) ? null : newSubject,
+        subject: updatedSubject,
         class: newClass,
         topic: newTopic || null,
         difficulty: newDifficulty,
@@ -4248,10 +4561,16 @@ function openEditModal(q){
         updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
         updatedBy: auth.currentUser.email
       });
-      toast('✅ வினா வெற்றிகரமாக புதுப்பிக்கப்பட்டது!', 'success');
+      const editStatsUpdated = await updateQuestionStatsAfterEdit(q,{subject:updatedSubject,isPYQ:newIsPYQ});
+      if(editStatsUpdated){
+        toast('✅ வினா வெற்றிகரமாக புதுப்பிக்கப்பட்டது!', 'success');
+      }else{
+        toast('⚠️ வினா update ஆனது. ஆனால் Dashboard count update ஆகவில்லை. Dashboard-ல் Refresh Stats செய்யவும்.', 'warning');
+      }
       overlay.remove();
       loadBrowseList();
       loadStats();
+      if(document.getElementById('tab-history')?.style.display !== 'none') loadQuestionHistory(true);
     }catch(e){
       errEl.textContent = 'பிழை: ' + e.message;
       saveBtn.disabled = false; saveBtn.textContent = '✅ மாற்றங்களை சேமி';
@@ -4640,23 +4959,15 @@ document.getElementById('dedupe-run-btn')?.addEventListener('click', async () =>
   resultEl.textContent = 'Deleting...';
 
   try{
-    const BATCH_SIZE = 450;
-    let done = 0;
-    for(let i = 0; i < dedupeIdsToDelete.length; i += BATCH_SIZE){
-      const chunk = dedupeIdsToDelete.slice(i, i + BATCH_SIZE);
-      const batch = db.batch();
-      chunk.forEach(id => batch.delete(db.collection(QUESTIONS_COLLECTION).doc(id)));
-      await batch.commit();
-      done += chunk.length;
-      resultEl.textContent = `⏳ Deleted ${done}/${dedupeIdsToDelete.length}...`;
-    }
-    const n = dedupeIdsToDelete.length;
+    const {deletedCount:n, statsUpdated} = await deleteQuestionDocsWithStats(dedupeIdsToDelete, (done,total) => {
+      resultEl.textContent = `⏳ Deleted ${done}/${total}...`;
+    });
     dedupeIdsToDelete = [];
-    resultEl.style.color = 'var(--green)';
+    resultEl.style.color = statsUpdated ? 'var(--green)' : 'var(--gold)';
     resultEl.textContent =
-      `✅ Deleted ${n} duplicates.\n\n` +
+      (statsUpdated ? `✅ Deleted ${n} duplicates.\n\n` : `⚠️ Deleted ${n} duplicates, but dashboard stats need Refresh Stats.\n\n`) +
       `Next:\n1. Export selected units (or full series)\n2. series-index.json update\n3. GitHub data/ replace`;
-    toast(`✅ ${n} duplicates removed`, 'success');
+    toast(statsUpdated ? `✅ ${n} duplicates removed` : 'Duplicates removed; refresh dashboard stats.', statsUpdated ? 'success' : 'warning');
   }catch(e){
     resultEl.style.color = 'var(--red)';
     resultEl.textContent = '❌ ' + e.message;
