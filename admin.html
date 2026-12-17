@@ -1854,25 +1854,33 @@ document.getElementById('export-split-btn')?.addEventListener('click', async () 
       }
     }
 
-    // Refresh cheap stats cache while we have the scan
+    // Rebuild the dashboard cache accurately; do not reset today's count to zero.
     try{
-      const subjects = new Set();
+      const subjectCounts = {};
       let pyqCount = 0;
+      let todayCount = 0;
+      const todayKey = new Date().toLocaleDateString('en-CA');
       snap.forEach(doc => {
         const d = doc.data();
-        if(d.subject) subjects.add(d.subject);
-        if(d.subject === 'pyq' || d.isPYQ) pyqCount++;
+        if(d.subject) subjectCounts[d.subject] = (subjectCounts[d.subject] || 0) + 1;
+        if(d.subject === 'pyq' || d.isPYQ === true) pyqCount++;
+        if(d.createdAt && d.createdAt.toDate && d.createdAt.toDate().toLocaleDateString('en-CA') === todayKey) todayCount++;
       });
-      await db.collection('settings').doc('questionStats').set({
+      const statsPayload = {
         total: snap.size,
-        subjectsCount: subjects.size,
+        subjectsCount: Object.keys(subjectCounts).length,
+        subjectKeys: Object.keys(subjectCounts),
+        subjectCounts,
         pyqCount,
-        todayCount: 0,
+        todayCount,
+        todayCountDate: todayKey,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
-      document.getElementById('stat-total').textContent = snap.size;
-      document.getElementById('stat-subjects').textContent = subjects.size;
-      document.getElementById('stat-pyq').textContent = pyqCount;
+      };
+      await db.collection('settings').doc('questionStats').set(statsPayload, { merge: true });
+      document.getElementById('stat-total').textContent = statsPayload.total;
+      document.getElementById('stat-subjects').textContent = statsPayload.subjectsCount;
+      document.getElementById('stat-pyq').textContent = statsPayload.pyqCount;
+      document.getElementById('stat-today').textContent = statsPayload.todayCount;
     }catch(statsErr){ console.warn(statsErr); }
 
     resultEl.style.color = 'var(--green)';
