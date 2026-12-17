@@ -689,6 +689,9 @@ select option{background:#fff;color:#263f5b;}
             <option value="science">அறிவியல்</option><option value="currentaffairs">நடப்பு நிகழ்வுகள்</option>
             <option value="group4series">Tamil Series</option><option value="gsseries">GS Series</option>
           </select>
+          <select id="history-unit-filter" disabled>
+            <option value="">முதலில் Series தேர்வு செய்யவும்</option>
+          </select>
           <input id="history-search" type="text" placeholder="🔍 கேள்வியில் தேடவும்...">
           <button class="btn secondary" id="history-refresh-btn" type="button">↻ Refresh</button>
         </div>
@@ -4324,7 +4327,14 @@ document.getElementById('bulk-del-filtered-btn').addEventListener('click', async
 let questionHistoryDocs = [];
 let questionHistoryCursor = null;
 let questionHistoryLoading = false;
+let questionHistoryRequestId = 0;
 const QUESTION_HISTORY_PAGE_SIZE = 50;
+const HISTORY_SERIES_INDEX_FILES = {
+  group4series: 'data/series-index.json',
+  gsseries: 'data/gs-series-index.json'
+};
+const historyUnitOptionsCache = {};
+let historyUnitOptionsRequestId = 0;
 
 function formatHistoryDate(value){
   if(!value) return 'தேதி இல்லை';
@@ -4333,20 +4343,87 @@ function formatHistoryDate(value){
   return date.toLocaleString('en-IN', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 }
 
+async function updateHistoryUnitOptions(){
+  const subject = document.getElementById('history-subject-filter')?.value || '';
+  const unitSelect = document.getElementById('history-unit-filter');
+  if(!unitSelect) return;
+
+  const requestId = ++historyUnitOptionsRequestId;
+  const indexFile = HISTORY_SERIES_INDEX_FILES[subject];
+  unitSelect.innerHTML = '';
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = indexFile ? 'Units load ஆகிறது...' : 'Series தேர்வு செய்தால் Unit வரும்';
+  unitSelect.appendChild(placeholder);
+  unitSelect.disabled = true;
+
+  if(!indexFile) return;
+
+  try{
+    if(!historyUnitOptionsCache[subject]){
+      historyUnitOptionsCache[subject] = fetch(indexFile, { cache: 'no-cache' }).then(response => {
+        if(!response.ok) throw new Error(indexFile + ' load failed (HTTP ' + response.status + ')');
+        return response.json();
+      }).then(data => {
+        if(!data || !Array.isArray(data.units)) throw new Error(indexFile + ' format-ல் units இல்லை');
+        return data.units
+          .filter(item => item && typeof item.class === 'string' && item.class.trim())
+          .map(item => item.class);
+      }).catch(error => {
+        delete historyUnitOptionsCache[subject];
+        throw error;
+      });
+    }
+
+    const units = await historyUnitOptionsCache[subject];
+    if(requestId !== historyUnitOptionsRequestId) return;
+
+    unitSelect.innerHTML = '';
+    const allOption = document.createElement('option');
+    allOption.value = '';
+    allOption.textContent = 'அனைத்து Units';
+    unitSelect.appendChild(allOption);
+
+    units.forEach(unit => {
+      const option = document.createElement('option');
+      option.value = unit;
+      option.textContent = unit;
+      unitSelect.appendChild(option);
+    });
+    unitSelect.disabled = units.length === 0;
+    if(!units.length) allOption.textContent = 'இந்த Series-ல் Units இல்லை';
+  }catch(error){
+    if(requestId !== historyUnitOptionsRequestId) return;
+    unitSelect.innerHTML = '';
+    const errorOption = document.createElement('option');
+    errorOption.value = '';
+    errorOption.textContent = 'Unit list load ஆகவில்லை — மீண்டும் Series தேர்வு செய்யவும்';
+    unitSelect.appendChild(errorOption);
+    unitSelect.disabled = true;
+    console.error('Question history unit list failed:', error);
+    toast('Unit list load ஆகவில்லை: ' + error.message, 'error');
+  }
+}
+
 function renderQuestionHistory(){
   const list = document.getElementById('question-history-list');
   const empty = document.getElementById('history-empty');
   const more = document.getElementById('history-load-more-btn');
   const subject = document.getElementById('history-subject-filter')?.value || '';
+  const unit = document.getElementById('history-unit-filter')?.value || '';
   const search = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
   const filtered = questionHistoryDocs.filter(q => {
     if(subject && q.subject !== subject) return false;
+    if(unit && q.class !== unit) return false;
     if(search && !String(q.questionText || '').toLowerCase().includes(search)) return false;
     return true;
   });
   list.innerHTML = '';
+  const modeLabel = HISTORY_SERIES_INDEX_FILES[subject]
+    ? ' · ' + (unit ? 'Selected Unit' : 'Selected Series')
+    : '';
   document.getElementById('history-summary').textContent =
-    `Loaded ${questionHistoryDocs.length} questions · Showing ${filtered.length} matching questions`;
+    `Loaded ${questionHistoryDocs.length} questions${modeLabel} · Showing ${filtered.length} matching questions`;
   empty.style.display = filtered.length ? 'none' : 'block';
   filtered.forEach(q => {
     const card = document.createElement('div');
@@ -4377,35 +4454,54 @@ function renderQuestionHistory(){
 }
 
 async function loadQuestionHistory(reset=false){
-  if(questionHistoryLoading) return;
+  if(questionHistoryLoading && !reset) return;
   const list = document.getElementById('question-history-list');
   const more = document.getElementById('history-load-more-btn');
+  const subject = document.getElementById('history-subject-filter')?.value || '';
+  const unit = document.getElementById('history-unit-filter')?.value || '';
+  const isSeries = Boolean(HISTORY_SERIES_INDEX_FILES[subject]);
   if(reset){
+    questionHistoryRequestId += 1;
     questionHistoryDocs = [];
     questionHistoryCursor = null;
-    list.innerHTML = '<div class="helptext">சமீபத்திய கேள்விகள் ஏற்றப்படுகின்றன...</div>';
+    list.innerHTML = '<div class="helptext">கேள்விகள் ஏற்றப்படுகின்றன...</div>';
     document.getElementById('history-empty').style.display = 'none';
   }
   questionHistoryLoading = true;
+  const requestId = questionHistoryRequestId;
   more.disabled = true;
   try{
-    let query = db.collection(QUESTIONS_COLLECTION).orderBy('createdAt','desc').limit(QUESTION_HISTORY_PAGE_SIZE);
+    let query = db.collection(QUESTIONS_COLLECTION);
+    if(isSeries){
+      query = query.where('subject','==',subject);
+      if(unit) query = query.where('class','==',unit);
+    }
+    query = query.orderBy('createdAt','desc').limit(QUESTION_HISTORY_PAGE_SIZE);
     if(questionHistoryCursor) query = query.startAfter(questionHistoryCursor);
     const snap = await query.get();
+    if(requestId !== questionHistoryRequestId) return;
     snap.forEach(doc => questionHistoryDocs.push({id:doc.id,...doc.data()}));
     questionHistoryCursor = snap.docs.length === QUESTION_HISTORY_PAGE_SIZE ? snap.docs[snap.docs.length-1] : null;
     renderQuestionHistory();
   }catch(e){
-    list.innerHTML = '<div class="helptext" style="color:var(--red);">History load failed: ' + String(e.message || e) + '</div>';
+    if(requestId !== questionHistoryRequestId) return;
+    const message = String(e.message || e);
+    list.innerHTML = '<div class="helptext" style="color:var(--red);">History load failed: ' + message + (message.toLowerCase().includes('index') || e.code === 'failed-precondition' ? '<br>Firestore composite index தேவைப்படலாம். Firebase error link-ஐ திறந்து index create செய்யவும்.' : '') + '</div>';
     console.error('Question history failed:',e);
   }finally{
-    questionHistoryLoading = false;
-    more.disabled = false;
+    if(requestId === questionHistoryRequestId){
+      questionHistoryLoading = false;
+      more.disabled = false;
+    }
   }
 }
 document.getElementById('history-refresh-btn')?.addEventListener('click',()=>loadQuestionHistory(true));
 document.getElementById('history-load-more-btn')?.addEventListener('click',()=>loadQuestionHistory(false));
-document.getElementById('history-subject-filter')?.addEventListener('change',renderQuestionHistory);
+document.getElementById('history-subject-filter')?.addEventListener('change',async()=>{
+  await updateHistoryUnitOptions();
+  loadQuestionHistory(true);
+});
+document.getElementById('history-unit-filter')?.addEventListener('change',()=>loadQuestionHistory(true));
 document.getElementById('history-search')?.addEventListener('input',renderQuestionHistory);
 
 // ============================================================
