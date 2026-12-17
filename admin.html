@@ -4419,7 +4419,7 @@ function renderQuestionHistory(){
     return true;
   });
   list.innerHTML = '';
-  const modeLabel = HISTORY_SERIES_UNITS[subject]
+  const modeLabel = HISTORY_SERIES_INDEX_FILES[subject]
     ? ' · ' + (unit ? 'Selected Unit' : 'Selected Series')
     : '';
   document.getElementById('history-summary').textContent =
@@ -4459,7 +4459,7 @@ async function loadQuestionHistory(reset=false){
   const more = document.getElementById('history-load-more-btn');
   const subject = document.getElementById('history-subject-filter')?.value || '';
   const unit = document.getElementById('history-unit-filter')?.value || '';
-  const isSeries = Boolean(HISTORY_SERIES_UNITS[subject]);
+  const isSeries = Boolean(HISTORY_SERIES_INDEX_FILES[subject]);
   if(reset){
     questionHistoryRequestId += 1;
     questionHistoryDocs = [];
