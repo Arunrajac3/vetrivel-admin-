@@ -82,7 +82,7 @@
       for (let pageNo = startPage; pageNo <= endPage; pageNo++) {
         const page = await pdf.getPage(pageNo);
         const content = await page.getTextContent();
-        const text = content.items.map(item => item.str || '').join(' ').replace(/\\s+/g, ' ').trim();
+        const text = content.items.map(item => item.str || '').join(' ').replace(/\s+/g, ' ').trim();
         if (text) {
           const chunk = '[PDF page ' + pageNo + '] ' + text;
           pages.push(chunk);
@@ -91,7 +91,7 @@
         }
         if (chars >= 45000) break;
       }
-      referenceText = pages.join('\\n');
+      referenceText = pages.join('\n');
       $('aiq-reference-pages').value = referenceText;
       $('aiq-reference-status').textContent = referenceText
         ? '✅ ' + (activeReference.title || activeReference.path) + ' · ' + pdf.numPages + ' pages · ' + pages.length + ' pages extracted for AI reference.'
