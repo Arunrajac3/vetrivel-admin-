@@ -4409,7 +4409,7 @@ function renderQuestionHistory(){
 }
 
 async function loadQuestionHistory(reset=false){
-  if(questionHistoryLoading) return;
+  if(questionHistoryLoading && !reset) return;
   const list = document.getElementById('question-history-list');
   const more = document.getElementById('history-load-more-btn');
   const subject = document.getElementById('history-subject-filter')?.value || '';
@@ -4441,7 +4441,7 @@ async function loadQuestionHistory(reset=false){
   }catch(e){
     if(requestId !== questionHistoryRequestId) return;
     const message = String(e.message || e);
-    list.innerHTML = '<div class="helptext" style="color:var(--red);">History load failed: ' + message + (message.toLowerCase().includes('index') ? '<br>Firestore composite index தேவைப்படலாம். Firebase error link-ஐ திறந்து index create செய்யவும்.' : '') + '</div>';
+    list.innerHTML = '<div class="helptext" style="color:var(--red);">History load failed: ' + message + (message.toLowerCase().includes('index') || e.code === 'failed-precondition' ? '<br>Firestore composite index தேவைப்படலாம். Firebase error link-ஐ திறந்து index create செய்யவும்.' : '') + '</div>';
     console.error('Question history failed:',e);
   }finally{
     if(requestId === questionHistoryRequestId){
