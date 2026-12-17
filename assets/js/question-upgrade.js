@@ -255,6 +255,9 @@
       if (options.length !== 4 || options.some(x => !x) || new Set(options).size !== 4) throw new Error(id + ': நான்கு தனித்த options தேவை.');
       if (!Number.isInteger(answer) || answer < 0 || answer > 3) throw new Error(id + ': correctAnswerIndex 0–3 ஆக இருக்க வேண்டும்.');
       if (!String(item.explanation || '').trim()) throw new Error(id + ': explanation கட்டாயம்.');
+      if (item.sourcePage != null && item.sourcePage !== '' && (!Number.isInteger(Number(item.sourcePage)) || Number(item.sourcePage) < 1)) throw new Error(id + ': sourcePage நேர்மறை page number ஆக இருக்க வேண்டும்.');
+      if (item.sourcePage != null && item.sourcePage !== '' && activeReference && !referencePageNumbers.includes(Number(item.sourcePage))) throw new Error(id + ': sourcePage வழங்கப்பட்ட PDF-ல் extract செய்யப்பட்ட பக்கங்களில் இல்லை.');
+      if (item.optionRationales != null && (!Array.isArray(item.optionRationales) || item.optionRationales.length !== 4 || item.optionRationales.some(x => !String(x).trim()))) throw new Error(id + ': நான்கு options-க்கும் தனித்த rationale தேவை.');
       const original = originals.get(id);
       if (isPyq(original)) throw new Error('PYQ safeguard: ' + id);
       return { originalId: id, original, upgraded: {
@@ -309,6 +312,7 @@
             topics: activeReference.topics || []
           } : null,
           referenceTextProvided: !!referenceText,
+          extractedReferencePages: referencePageNumbers,
           createdBy: user.email,
           createdAt: firebase.firestore.FieldValue.serverTimestamp(),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
