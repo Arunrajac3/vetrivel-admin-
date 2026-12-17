@@ -3130,6 +3130,105 @@ document.getElementById('stats-refresh-btn')?.addEventListener('click', async ()
   }
 });
 
+/**
+ * Decrement cached dashboard stats after question documents are deleted.
+ * The question documents must be fetched before deletion. If the cache is missing,
+ * stale, or a transaction fails, rebuild AFTER deletion and never apply the delta again.
+ */
+async function updateQuestionStatsAfterDelete(deletedQuestions){
+  const list = Array.isArray(deletedQuestions) ? deletedQuestions : [];
+  if(!list.length) return true;
+  const statsRef = db.collection('settings').doc('questionStats');
+  const todayKey = new Date().toLocaleDateString('en-CA');
+  try{
+    const updated = await db.runTransaction(async tx => {
+      const snap = await tx.get(statsRef);
+      if(!snap.exists || !snap.data().subjectCounts ||
+         !Number.isFinite(snap.data().total) || !Number.isFinite(snap.data().pyqCount)){
+        return false;
+      }
+      const data = snap.data();
+      const counts = {...data.subjectCounts};
+      let pyqRemoved = 0;
+      let todayRemoved = 0;
+      list.forEach(q => {
+        if(q.subject){
+          counts[q.subject] = Math.max(0, (counts[q.subject] || 0) - 1);
+          if(!counts[q.subject]) delete counts[q.subject];
+        }
+        if(q.isPYQ === true || q.subject === 'pyq') pyqRemoved++;
+        const created = q.createdAt && q.createdAt.toDate ? q.createdAt.toDate() : (q.createdAt ? new Date(q.createdAt) : null);
+        if(created && !Number.isNaN(created.getTime()) && created.toLocaleDateString('en-CA') === todayKey) todayRemoved++;
+      });
+      const todayCount = data.todayCountDate === todayKey
+        ? Math.max(0, (Number(data.todayCount) || 0) - todayRemoved)
+        : 0;
+      tx.set(statsRef,{
+        total: Math.max(0, data.total - list.length),
+        subjectsCount: Object.keys(counts).length,
+        subjectKeys: Object.keys(counts),
+        subjectCounts: counts,
+        pyqCount: Math.max(0, data.pyqCount - pyqRemoved),
+        todayCount,
+        todayCountDate: todayKey,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      },{merge:true});
+      return true;
+    });
+    if(updated) return true;
+    // Deleted documents are already gone. Rebuild from the remaining collection;
+    // applying the decrement after this point would double-count the deletion.
+    await rebuildQuestionStatsCache();
+    return true;
+  }catch(e){
+    console.error('Dashboard stats delete update failed:',e);
+    try{
+      await rebuildQuestionStatsCache();
+      return true;
+    }catch(rebuildError){
+      console.error('Dashboard stats rebuild failed after delete:',rebuildError);
+      return false;
+    }
+  }
+}
+
+/**
+ * Fetch metadata before deleting, then update stats only for successfully committed deletes.
+ * Reads are limited to the documents being deleted and are needed for subject/PYQ counts.
+ */
+async function deleteQuestionDocsWithStats(ids, onProgress){
+  const uniqueIds = [...new Set((ids || []).filter(Boolean))];
+  const BATCH_SIZE = 400;
+  let deletedCount = 0;
+  let statsUpdated = true;
+  for(let i = 0; i < uniqueIds.length; i += BATCH_SIZE){
+    const chunk = uniqueIds.slice(i, i + BATCH_SIZE);
+    const refs = chunk.map(id => db.collection(QUESTIONS_COLLECTION).doc(id));
+    const snaps = await Promise.all(refs.map(ref => ref.get()));
+    const existing = snaps.filter(snap => snap.exists).map(snap => snap.data());
+    const batch = db.batch();
+    snaps.forEach((snap, index) => {
+      if(snap.exists) batch.delete(refs[index]);
+    });
+    if(existing.length){
+      await batch.commit();
+      deletedCount += existing.length;
+      const ok = await updateQuestionStatsAfterDelete(existing);
+      if(!ok) statsUpdated = false;
+    }
+    if(typeof onProgress === 'function') onProgress(deletedCount, uniqueIds.length);
+  }
+  if(!statsUpdated){
+    try{
+      await rebuildQuestionStatsCache();
+      statsUpdated = true;
+    }catch(e){
+      console.error('Final dashboard stats rebuild failed after bulk delete:',e);
+    }
+  }
+  return {deletedCount, statsUpdated};
+}
+
 async function updateQuestionStatsAfterEdit(oldQuestion,newQuestion){
   const statsRef = db.collection('settings').doc('questionStats');
   try{
@@ -4100,11 +4199,16 @@ function renderBrowseTable(){
     btn.addEventListener('click', async () => {
       if(!confirm('இந்த வினாவை நீக்கவா? இது மாற்ற முடியாது.')) return;
       try{
-        await db.collection(QUESTIONS_COLLECTION).doc(btn.dataset.id).delete();
+        const questionRef = db.collection(QUESTIONS_COLLECTION).doc(btn.dataset.id);
+        const questionSnap = await questionRef.get();
+        if(!questionSnap.exists) throw new Error('இந்த வினா ஏற்கனவே நீக்கப்பட்டுள்ளது.');
+        const questionData = questionSnap.data();
+        await questionRef.delete();
+        const statsUpdated = await updateQuestionStatsAfterDelete([questionData]);
         selectedIds.delete(btn.dataset.id);
-        toast('வினா நீக்கப்பட்டது.', 'success');
-        loadBrowseList();
-        loadStats();
+        toast(statsUpdated ? 'வினா நீக்கப்பட்டது.' : 'வினா நீக்கப்பட்டது; Dashboard-ல் Refresh Stats செய்யவும்.', statsUpdated ? 'success' : 'warning');
+        await loadBrowseList();
+        await loadStats();
       }catch(e){
         toast('நீக்குவதில் பிழை: ' + e.message, 'error');
       }
@@ -4151,22 +4255,17 @@ document.getElementById('select-all-checkbox').addEventListener('change', (e) =>
 // BULK DELETE — selected rows (across pages) or full filtered set
 // ============================================================
 async function bulkDeleteIds(ids, resultEl, btn, origLabel){
-  const BATCH_SIZE = 450;
-  let done = 0;
-  for(let i=0; i<ids.length; i+=BATCH_SIZE){
-    const chunk = ids.slice(i, i+BATCH_SIZE);
-    const batch = db.batch();
-    chunk.forEach(id => batch.delete(db.collection(QUESTIONS_COLLECTION).doc(id)));
-    await batch.commit();
-    done += chunk.length;
-    resultEl.textContent = `⏳ ${done}/${ids.length} நீக்கப்பட்டது...`;
-  }
-  resultEl.style.color = 'var(--green)';
-  resultEl.textContent = `✅ ${ids.length} வினாக்கள் நீக்கப்பட்டன!`;
-  toast(`✅ ${ids.length} வினாக்கள் நீக்கப்பட்டன!`, 'success');
+  const {deletedCount, statsUpdated} = await deleteQuestionDocsWithStats(ids, (done,total) => {
+    resultEl.textContent = `⏳ ${done}/${total} நீக்கப்பட்டது...`;
+  });
+  resultEl.style.color = statsUpdated ? 'var(--green)' : 'var(--gold)';
+  resultEl.textContent = statsUpdated
+    ? `✅ ${deletedCount} வினாக்கள் நீக்கப்பட்டன!`
+    : `⚠️ ${deletedCount} வினாக்கள் நீக்கப்பட்டன. Dashboard count update ஆகவில்லை; Refresh Stats செய்யவும்.`;
+  toast(statsUpdated ? `✅ ${deletedCount} வினாக்கள் நீக்கப்பட்டன!` : 'வினாக்கள் நீக்கப்பட்டன; Dashboard-ல் Refresh Stats செய்யவும்.', statsUpdated ? 'success' : 'warning');
   selectedIds.clear();
-  loadBrowseList();
-  loadStats();
+  await loadBrowseList();
+  await loadStats();
   btn.disabled = false; btn.textContent = origLabel;
 }
 
@@ -4860,23 +4959,15 @@ document.getElementById('dedupe-run-btn')?.addEventListener('click', async () =>
   resultEl.textContent = 'Deleting...';
 
   try{
-    const BATCH_SIZE = 450;
-    let done = 0;
-    for(let i = 0; i < dedupeIdsToDelete.length; i += BATCH_SIZE){
-      const chunk = dedupeIdsToDelete.slice(i, i + BATCH_SIZE);
-      const batch = db.batch();
-      chunk.forEach(id => batch.delete(db.collection(QUESTIONS_COLLECTION).doc(id)));
-      await batch.commit();
-      done += chunk.length;
-      resultEl.textContent = `⏳ Deleted ${done}/${dedupeIdsToDelete.length}...`;
-    }
-    const n = dedupeIdsToDelete.length;
+    const {deletedCount:n, statsUpdated} = await deleteQuestionDocsWithStats(dedupeIdsToDelete, (done,total) => {
+      resultEl.textContent = `⏳ Deleted ${done}/${total}...`;
+    });
     dedupeIdsToDelete = [];
-    resultEl.style.color = 'var(--green)';
+    resultEl.style.color = statsUpdated ? 'var(--green)' : 'var(--gold)';
     resultEl.textContent =
-      `✅ Deleted ${n} duplicates.\n\n` +
+      (statsUpdated ? `✅ Deleted ${n} duplicates.\n\n` : `⚠️ Deleted ${n} duplicates, but dashboard stats need Refresh Stats.\n\n`) +
       `Next:\n1. Export selected units (or full series)\n2. series-index.json update\n3. GitHub data/ replace`;
-    toast(`✅ ${n} duplicates removed`, 'success');
+    toast(statsUpdated ? `✅ ${n} duplicates removed` : 'Duplicates removed; refresh dashboard stats.', statsUpdated ? 'success' : 'warning');
   }catch(e){
     resultEl.style.color = 'var(--red)';
     resultEl.textContent = '❌ ' + e.message;
