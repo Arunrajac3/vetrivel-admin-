@@ -3401,6 +3401,7 @@ document.getElementById('bulk-upload-btn').addEventListener('click', async () =>
 
   let successCount = 0;
   let failCount = 0;
+  let dashboardStatsFailed = false;
   const BATCH_SIZE = 450; // Firestore batch limit is 500
 
   try{
@@ -3432,15 +3433,19 @@ document.getElementById('bulk-upload-btn').addEventListener('click', async () =>
       });
       await batch.commit();
       const statsUpdatedForChunk = await updateQuestionStatsAfterInsert(chunk.map(()=>({subject,isPYQ:examMeta.isPYQ})));
-      if(!statsUpdatedForChunk) console.warn('Dashboard stats cache needs manual refresh after bulk import chunk.');
+      if(!statsUpdatedForChunk){
+        dashboardStatsFailed = true;
+        console.warn('Dashboard stats cache needs manual refresh after bulk import chunk.');
+      }
       chunk.forEach(item => registerNewQuestionTextLocally(item.q));
       successCount += chunk.length;
       resultEl.textContent = `⏳ பதிவேற்றம்... ${successCount}/${toUpload.length}`;
     }
     let doneMsg = `✅ வெற்றி! ${successCount} வினாக்கள் Firestore-ல் சேமிக்கப்பட்டன.`;
     if(skippedCount > 0) doneMsg += `\n⚠️ ${skippedCount} Duplicate வினாக்கள் தவிர்க்கப்பட்டன.`;
+    if(dashboardStatsFailed) doneMsg += '\n⚠️ Dashboard count முழுமையாக update ஆகவில்லை. Dashboard-ல் Refresh Stats செய்யவும்.';
     resultEl.textContent = doneMsg;
-    toast(`✅ ${successCount} வினாக்கள் பதிவேற்றப்பட்டன!`, 'success');
+    toast(dashboardStatsFailed ? 'வினாக்கள் சேமிக்கப்பட்டன; Dashboard count refresh செய்யவும்.' : `✅ ${successCount} வினாக்கள் பதிவேற்றப்பட்டன!`, dashboardStatsFailed ? 'warning' : 'success');
     document.getElementById('bulk-json').value = '';
     validatedBulkData = null;
     bulkDuplicateFlags = null;
