@@ -714,6 +714,17 @@ select option{background:#fff;color:#263f5b;}
           <div class="field"><label>Question Source</label><select id="aiq-source"><option value="tamil">தமிழ் Series</option><option value="gs">GS Series</option></select></div>
           <div class="field"><label>Unit / Topic File</label><select id="aiq-unit"><option value="">முதலில் Load Units</option></select></div>
         </div>
+        <div class="row" style="margin-top:12px;">
+          <div class="field">
+            <label>Government PDF Reference (Unit-wise)</label>
+            <select id="aiq-reference"><option value="">முதலில் Unit load செய்யவும்</option></select>
+            <div id="aiq-reference-status" class="helptext" style="margin-top:6px;">GitHub government-materials/materials-index.json-ல் PDF mapping சேர்க்கவும்.</div>
+          </div>
+        </div>
+        <details style="margin-top:8px;">
+          <summary>Extract செய்யப்பட்ட PDF text பார்க்க</summary>
+          <textarea id="aiq-reference-pages" rows="8" readonly placeholder="PDF தேர்வு செய்தால் page-wise text இங்கே வரும்..." style="width:100%;margin-top:8px;"></textarea>
+        </details>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn secondary" id="aiq-load-units" type="button">1. Load Units</button>
           <button class="btn" id="aiq-load-questions" type="button" disabled>2. Load Questions</button>
