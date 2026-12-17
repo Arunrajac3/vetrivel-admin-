@@ -372,12 +372,16 @@ select option{background:#fff;color:#263f5b;}
         <div class="lbl">Registered Users</div>
       </div>
     </div>
+    <div style="display:flex;justify-content:flex-end;margin:8px 0 14px;">
+      <button class="btn secondary" id="stats-refresh-btn" type="button">↻ Dashboard Count சரிபார் / Refresh</button>
+    </div>
 
     <div class="tabs">
       <div class="tab active" data-tab="add">➕ வினா சேர்</div>
       <div class="tab" data-tab="bulk">📦 Bulk Import</div>
       <div class="tab" data-tab="pdf">📄 PDF Import</div>
       <div class="tab" data-tab="browse">📋 அனைத்து வினாக்கள்</div>
+      <div class="tab" data-tab="history">🕘 Question History</div>
       <div class="tab" data-tab="materials">📚 Study Materials</div>
       <div class="tab" data-tab="reports">🚩 Reports <span id="reports-badge" style="display:none;background:var(--red);color:#fff;border-radius:10px;padding:1px 7px;font-size:.68rem;margin-left:4px;"></span></div>
       <div class="tab" data-tab="feedback">💬 Feedback <span id="feedback-badge" style="display:none;background:var(--blue);color:#fff;border-radius:10px;padding:1px 7px;font-size:.68rem;margin-left:4px;"></span></div>
@@ -667,6 +671,33 @@ select option{background:#fff;color:#263f5b;}
         </div>
         <button class="btn green" id="pdf-upload-btn" style="display:none;margin-top:12px;">⬆️ அனைத்தையும் Firestore-க்கு Upload பண்</button>
         <div id="pdf-upload-result"></div>
+      </div>
+    </div>
+
+    <!-- ===== TAB: QUESTION HISTORY ===== -->
+    <div class="tab-content" id="tab-history" style="display:none;">
+      <div class="card">
+        <h3>🕘 Question Added History</h3>
+        <div class="helptext">சமீபத்தில் Firestore-ல் சேர்க்கப்பட்ட வினாக்கள் முதலில் காட்டப்படும். ஒவ்வொரு வினாவையும் திறந்து Edit செய்து சரிபார்க்கலாம். ஒவ்வொரு முறையும் 50 வினாக்கள் மட்டும் load ஆகும்.</div>
+        <div class="filters" style="margin-top:12px;">
+          <select id="history-subject-filter">
+            <option value="">அனைத்து பாடங்களும்</option>
+            <option value="tamil">தமிழ்</option><option value="special">சிறப்புத் தமிழ்</option>
+            <option value="history">வரலாறு</option><option value="geo">புவியியல்</option>
+            <option value="eco">பொருளாதாரம்</option><option value="polity">அரசியல்</option>
+            <option value="aptitude">Aptitude</option><option value="pyq">PYQ</option>
+            <option value="science">அறிவியல்</option><option value="currentaffairs">நடப்பு நிகழ்வுகள்</option>
+            <option value="group4series">Tamil Series</option><option value="gsseries">GS Series</option>
+          </select>
+          <input id="history-search" type="text" placeholder="🔍 கேள்வியில் தேடவும்...">
+          <button class="btn secondary" id="history-refresh-btn" type="button">↻ Refresh</button>
+        </div>
+        <div id="history-summary" class="helptext" style="margin:8px 0;"></div>
+        <div id="question-history-list"></div>
+        <div id="history-empty" class="helptext" style="display:none;text-align:center;padding:20px;">புதிய கேள்விகள் எதுவும் இல்லை.</div>
+        <div style="display:flex;justify-content:center;margin-top:12px;">
+          <button class="btn secondary" id="history-load-more-btn" type="button" style="display:none;">மேலும் 50 கேள்விகள்</button>
+        </div>
       </div>
     </div>
 
@@ -1629,6 +1660,7 @@ document.querySelectorAll('.tab').forEach(tab => {
     document.querySelectorAll('.tab-content').forEach(c=>c.style.display='none');
     document.getElementById('tab-' + tab.dataset.tab).style.display = 'block';
     if(tab.dataset.tab === 'browse'){ loadBrowseList(); }
+    if(tab.dataset.tab === 'history'){ loadQuestionHistory(true); }
     if(tab.dataset.tab === 'reports'){ loadReports(); }
     if(tab.dataset.tab === 'feedback'){ loadFeedback(); }
     if(tab.dataset.tab === 'about'){ loadAboutSettings(); }
@@ -3029,18 +3061,20 @@ async function rebuildQuestionStatsCache(){
   const subjects = new Set();
   let pyqCount = 0;
   let todayCount = 0;
-  const todayStr = new Date().toDateString();
+  const todayKey = new Date().toLocaleDateString('en-CA');
   snap.forEach(doc => {
     const d = doc.data();
     if(d.subject) subjects.add(d.subject);
-    if(d.subject === 'pyq' || d.isPYQ) pyqCount++;
-    if(d.createdAt && d.createdAt.toDate && d.createdAt.toDate().toDateString() === todayStr) todayCount++;
+    if(d.subject === 'pyq' || d.isPYQ === true) pyqCount++;
+    if(d.createdAt && d.createdAt.toDate && d.createdAt.toDate().toLocaleDateString('en-CA') === todayKey) todayCount++;
   });
   const payload = {
     total: snap.size,
     subjectsCount: subjects.size,
+    subjectKeys: Array.from(subjects),
     pyqCount,
     todayCount,
+    todayCountDate: todayKey,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   await db.collection('settings').doc('questionStats').set(payload, { merge: true });
@@ -3050,6 +3084,69 @@ async function rebuildQuestionStatsCache(){
   document.getElementById('stat-today').textContent = payload.todayCount;
   return payload;
 }
+
+/**
+ * Increment the cached dashboard counters after successful question creation.
+ * A full scan is performed only once if the legacy cache has no subjectKeys.
+ */
+async function updateQuestionStatsAfterInsert(items){
+  const list = Array.isArray(items) ? items : [];
+  if(!list.length) return true;
+  const statsRef = db.collection('settings').doc('questionStats');
+  const todayKey = new Date().toLocaleDateString('en-CA');
+  try{
+    let initialized = false;
+    for(let attempt=0; attempt<2; attempt++){
+      const updated = await db.runTransaction(async tx => {
+        const statsSnap = await tx.get(statsRef);
+        if(!statsSnap.exists || !Array.isArray(statsSnap.data().subjectKeys) ||
+           !Number.isFinite(statsSnap.data().total) || !Number.isFinite(statsSnap.data().pyqCount)){
+          return false;
+        }
+        const data = statsSnap.data();
+        const keys = new Set(data.subjectKeys);
+        list.forEach(item => { if(item.subject) keys.add(item.subject); });
+        const pyqAdded = list.filter(item => item.isPYQ === true || item.subject === 'pyq').length;
+        const todayCount = data.todayCountDate === todayKey ? (Number(data.todayCount)||0) + list.length : list.length;
+        tx.set(statsRef,{
+          total: data.total + list.length,
+          subjectsCount: keys.size,
+          subjectKeys: Array.from(keys),
+          pyqCount: data.pyqCount + pyqAdded,
+          todayCount,
+          todayCountDate: todayKey,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        },{merge:true});
+        return true;
+      });
+      if(updated) return true;
+      if(initialized) break;
+      await rebuildQuestionStatsCache();
+      initialized = true;
+    }
+    return false;
+  }catch(e){
+    console.error('Dashboard stats update failed after question save:',e);
+    return false;
+  }
+}
+
+document.getElementById('stats-refresh-btn')?.addEventListener('click', async () => {
+  const btn = document.getElementById('stats-refresh-btn');
+  const original = btn.textContent;
+  if(!confirm('Firestore questions collection முழுவதையும் scan செய்து Dashboard count-ஐ சரியாக rebuild செய்யவா?\n\nஇந்த ஒரு refresh-க்கு question documents read ஆகும்.')) return;
+  btn.disabled = true;
+  btn.textContent = 'Scanning questions...';
+  try{
+    await rebuildQuestionStatsCache();
+    toast('Dashboard counts successfully refreshed from Firestore.','success');
+  }catch(e){
+    toast('Dashboard count refresh failed: '+e.message,'error');
+  }finally{
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+});
 
 // Click Registered Users stat → open Batches tab + scroll to users list
 document.getElementById('stat-users-card')?.addEventListener('click', () => {
@@ -3145,8 +3242,9 @@ document.getElementById('add-question-btn').addEventListener('click', async () =
       createdAt: firebase.firestore.FieldValue.serverTimestamp(),
       createdBy: auth.currentUser.email
     });
+    const statsUpdated = await updateQuestionStatsAfterInsert([{subject,isPYQ:examMeta.isPYQ}]);
     registerNewQuestionTextLocally(question);
-    toast('✅ வினா வெற்றிகரமாக சேமிக்கப்பட்டது!', 'success');
+    toast(statsUpdated ? '✅ வினா வெற்றிகரமாக சேமிக்கப்பட்டது!' : 'வினா சேமிக்கப்பட்டது; Dashboard count refresh செய்யவும்.', statsUpdated ? 'success' : 'warning');
     document.getElementById('clear-form-btn').click();
     loadStats();
   }catch(e){
@@ -3321,7 +3419,9 @@ document.getElementById('bulk-upload-btn').addEventListener('click', async () =>
       successCount += chunk.length;
       resultEl.textContent = `⏳ பதிவேற்றம்... ${successCount}/${toUpload.length}`;
     }
+    const statsUpdated = await updateQuestionStatsAfterInsert(Array.from({length:successCount},()=>({subject,isPYQ:examMeta.isPYQ})));
     let doneMsg = `✅ வெற்றி! ${successCount} வினாக்கள் Firestore-ல் சேமிக்கப்பட்டன.`;
+    if(!statsUpdated) doneMsg += '\\n⚠️ Dashboard count refresh செய்யவும்.';
     if(skippedCount > 0) doneMsg += `\n⚠️ ${skippedCount} Duplicate வினாக்கள் தவிர்க்கப்பட்டன.`;
     resultEl.textContent = doneMsg;
     toast(`✅ ${successCount} வினாக்கள் பதிவேற்றப்பட்டன!`, 'success');
@@ -3608,9 +3708,11 @@ document.getElementById('pdf-upload-btn').addEventListener('click', async () => 
       });
     });
     await batch.commit();
+    const statsUpdated = await updateQuestionStatsAfterInsert(toUpload.map(()=>({subject,isPYQ:examMeta.isPYQ})));
     toUpload.forEach(item => registerNewQuestionTextLocally(item.questionText));
 
     let msg = `✅ ${toUpload.length} வினாக்கள் Firestore-ல் சேமிக்கப்பட்டன!`;
+    if(!statsUpdated) msg += '\\n⚠️ Dashboard count refresh செய்யவும்.';
     if(errors.length) msg += `\n\n⚠️ தவிர்க்கப்பட்டவை:\n` + errors.join('\n');
     resultEl.textContent = msg;
     toast(`✅ ${toUpload.length} வினாக்கள் பதிவேற்றப்பட்டன!`, 'success');
@@ -4097,6 +4199,96 @@ document.getElementById('bulk-del-filtered-btn').addEventListener('click', async
 });
 
 // ============================================================
+// QUESTION ADDED HISTORY
+// ============================================================
+let questionHistoryDocs = [];
+let questionHistoryCursor = null;
+let questionHistoryLoading = false;
+const QUESTION_HISTORY_PAGE_SIZE = 50;
+
+function formatHistoryDate(value){
+  if(!value) return 'தேதி இல்லை';
+  const date = value.toDate ? value.toDate() : new Date(value);
+  if(Number.isNaN(date.getTime())) return 'தேதி இல்லை';
+  return date.toLocaleString('en-IN', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+function renderQuestionHistory(){
+  const list = document.getElementById('question-history-list');
+  const empty = document.getElementById('history-empty');
+  const more = document.getElementById('history-load-more-btn');
+  const subject = document.getElementById('history-subject-filter')?.value || '';
+  const search = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
+  const filtered = questionHistoryDocs.filter(q => {
+    if(subject && q.subject !== subject) return false;
+    if(search && !String(q.questionText || '').toLowerCase().includes(search)) return false;
+    return true;
+  });
+  list.innerHTML = '';
+  document.getElementById('history-summary').textContent =
+    `Loaded ${questionHistoryDocs.length} questions · Showing ${filtered.length} matching questions`;
+  empty.style.display = filtered.length ? 'none' : 'block';
+  filtered.forEach(q => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.cssText = 'margin:10px 0;padding:14px;border:1px solid var(--border);';
+    const meta = document.createElement('div');
+    meta.className = 'helptext';
+    meta.textContent = `${q.subject || 'Subject இல்லை'} · ${q.class || 'Class இல்லை'} · ${q.difficulty || 'Difficulty இல்லை'} · ${formatHistoryDate(q.createdAt)}`;
+    const question = document.createElement('div');
+    question.style.cssText = 'font-weight:600;margin:8px 0;white-space:pre-wrap;';
+    question.textContent = q.questionText || '(Question text இல்லை)';
+    const detail = document.createElement('div');
+    detail.className = 'helptext';
+    const answer = Array.isArray(q.options) ? q.options[q.correctAnswerIndex] : '';
+    detail.textContent = `விடை: ${answer || 'குறிப்பிடப்படவில்லை'} · ${q.isPYQ ? 'PYQ' : 'Regular'} · ID: ${q.id}`;
+    const actions = document.createElement('div');
+    actions.style.cssText = 'display:flex;justify-content:flex-end;margin-top:10px;';
+    const edit = document.createElement('button');
+    edit.className = 'btn secondary';
+    edit.type = 'button';
+    edit.textContent = '✏️ Edit Question';
+    edit.addEventListener('click', () => openEditModal(q));
+    actions.appendChild(edit);
+    card.append(meta, question, detail, actions);
+    list.appendChild(card);
+  });
+  more.style.display = questionHistoryCursor ? 'inline-flex' : 'none';
+}
+
+async function loadQuestionHistory(reset=false){
+  if(questionHistoryLoading) return;
+  const list = document.getElementById('question-history-list');
+  const more = document.getElementById('history-load-more-btn');
+  if(reset){
+    questionHistoryDocs = [];
+    questionHistoryCursor = null;
+    list.innerHTML = '<div class="helptext">சமீபத்திய கேள்விகள் ஏற்றப்படுகின்றன...</div>';
+    document.getElementById('history-empty').style.display = 'none';
+  }
+  questionHistoryLoading = true;
+  more.disabled = true;
+  try{
+    let query = db.collection(QUESTIONS_COLLECTION).orderBy('createdAt','desc').limit(QUESTION_HISTORY_PAGE_SIZE);
+    if(questionHistoryCursor) query = query.startAfter(questionHistoryCursor);
+    const snap = await query.get();
+    snap.forEach(doc => questionHistoryDocs.push({id:doc.id,...doc.data()}));
+    questionHistoryCursor = snap.docs.length === QUESTION_HISTORY_PAGE_SIZE ? snap.docs[snap.docs.length-1] : null;
+    renderQuestionHistory();
+  }catch(e){
+    list.innerHTML = '<div class="helptext" style="color:var(--red);">History load failed: ' + String(e.message || e) + '</div>';
+    console.error('Question history failed:',e);
+  }finally{
+    questionHistoryLoading = false;
+    more.disabled = false;
+  }
+}
+document.getElementById('history-refresh-btn')?.addEventListener('click',()=>loadQuestionHistory(true));
+document.getElementById('history-load-more-btn')?.addEventListener('click',()=>loadQuestionHistory(false));
+document.getElementById('history-subject-filter')?.addEventListener('change',renderQuestionHistory);
+document.getElementById('history-search')?.addEventListener('input',renderQuestionHistory);
+
+// ============================================================
 // EDIT MODAL
 // ============================================================
 function openEditModal(q){
@@ -4252,6 +4444,7 @@ function openEditModal(q){
       overlay.remove();
       loadBrowseList();
       loadStats();
+      if(document.getElementById('tab-history')?.style.display !== 'none') loadQuestionHistory(true);
     }catch(e){
       errEl.textContent = 'பிழை: ' + e.message;
       saveBtn.disabled = false; saveBtn.textContent = '✅ மாற்றங்களை சேமி';
