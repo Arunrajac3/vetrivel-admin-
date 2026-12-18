@@ -226,7 +226,7 @@
   }
 
   $('replace-load-unit')?.addEventListener('click', loadUnits);
-  $('replace-unit')?.addEventListener('change', loadSelectedUnit);
+  $('replace-load-selected-unit')?.addEventListener('click', loadSelectedUnit);
   $('replace-file')?.addEventListener('change', e => readIncomingFile(e.target.files?.[0]));
   $('replace-apply')?.addEventListener('click', applyReplacement);
 
