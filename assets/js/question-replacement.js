@@ -1,19 +1,22 @@
 /* ============================================================
-   VETRIVEL TNPSC — Topic-wise Question Replacement
-   Updates existing Firestore documents by their stable document IDs.
-   Never creates documents. Requires an exact ID-set match and admin confirmation.
+   VETRIVEL TNPSC — Safe Topic-wise Question Replacement
+   Exact existing-ID match only. No new documents are created.
    ============================================================ */
 (function () {
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const DATA_BASE = new URL('data/', window.location.href).toString();
-  let units = [];
-  let baselineQuestions = [];
-  let incomingQuestions = [];
-  let matchedDocs = [];
-  let selectedUnit = null;
-  let validated = false;
+  const DATA_BASE = new URL('./data/', document.baseURI).toString();
+  const ADMIN_EMAIL = 'arunrajac3sac@gmail.com';
+  const state = {
+    units: [],
+    selectedUnit: null,
+    baseline: [],
+    incoming: [],
+    matched: [],
+    validated: false,
+    busy: false
+  };
 
   function setStatus(message, isError = false) {
     const el = $('replace-status');
@@ -23,222 +26,391 @@
     el.textContent = message;
   }
 
-  function normalizeArray(data) {
-    return Array.isArray(data) ? data : (Array.isArray(data?.questions) ? data.questions : null);
+  function showPreview(html) {
+    const el = $('replace-preview');
+    if (el) el.innerHTML = html;
+  }
+
+  function resetValidation() {
+    state.incoming = [];
+    state.matched = [];
+    state.validated = false;
+    const apply = $('replace-apply');
+    if (apply) apply.disabled = true;
+    showPreview('');
+  }
+
+  function normalizeQuestions(data) {
+    if (Array.isArray(data)) return data;
+    if (data && Array.isArray(data.questions)) return data.questions;
+    return null;
   }
 
   function questionId(q) {
-    return String(q?.id || q?.originalId || '').trim();
+    return String(q && (q.id || q.originalId) || '').trim();
+  }
+
+  function normalizeClass(value) {
+    return String(value || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[ch]);
   }
 
   function validQuestion(q) {
-    return q && questionId(q)
-      && typeof q.questionText === 'string' && q.questionText.trim()
-      && Array.isArray(q.options) && q.options.length === 4
-      && q.options.every(x => typeof x === 'string' && x.trim())
-      && Number.isInteger(q.correctAnswerIndex)
-      && q.correctAnswerIndex >= 0 && q.correctAnswerIndex <= 3
-      && typeof q.explanation === 'string' && q.explanation.trim();
+    return !!q &&
+      !!questionId(q) &&
+      typeof q.questionText === 'string' && !!q.questionText.trim() &&
+      Array.isArray(q.options) && q.options.length === 4 &&
+      q.options.every(option => typeof option === 'string' && !!option.trim()) &&
+      Number.isInteger(q.correctAnswerIndex) &&
+      q.correctAnswerIndex >= 0 && q.correctAnswerIndex <= 3 &&
+      typeof q.explanation === 'string' && !!q.explanation.trim();
   }
 
   async function fetchJson(file) {
-    const response = await fetch(DATA_BASE + encodeURIComponent(file).replace(/%2F/gi, '/') + '?v=' + Date.now(), { cache: 'no-store' });
-    if (!response.ok) throw new Error(file + ' load ஆகவில்லை (HTTP ' + response.status + ')');
-    return response.json();
+    const safeFile = String(file || '');
+    if (!safeFile || safeFile.includes('..') || safeFile.startsWith('/')) {
+      throw new Error('பாதுகாப்பற்ற data file path.');
+    }
+    const url = DATA_BASE + safeFile.split('/').map(encodeURIComponent).join('/') +
+      '?v=' + encodeURIComponent(String(Date.now()));
+    const response = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
+    if (!response.ok) {
+      throw new Error(safeFile + ' கிடைக்கவில்லை (HTTP ' + response.status + '). Hosting-ல் data file உள்ளதா பார்க்கவும்.');
+    }
+    try {
+      return await response.json();
+    } catch (_) {
+      throw new Error(safeFile + ' சரியான JSON format-ல் இல்லை.');
+    }
   }
 
   async function loadUnits() {
     const select = $('replace-unit');
-    const loadBtn = $('replace-load-unit');
-    if (!select || !loadBtn) return;
-    loadBtn.disabled = true;
-    setStatus('Topic பட்டியல் load ஆகிறது...');
+    const button = $('replace-load-unit');
+    if (!select || !button || state.busy) return;
+
+    state.busy = true;
+    button.disabled = true;
+    button.textContent = 'Loading topics...';
+    resetValidation();
+    state.selectedUnit = null;
+    state.baseline = [];
+    setStatus('GitHub data/series-index.json-லிருந்து Topic பட்டியல் பெறப்படுகிறது...');
+
     try {
       const index = await fetchJson('series-index.json');
-      units = Array.isArray(index.units) ? index.units.filter(u => u && u.file && u.class) : [];
-      select.innerHTML = '<option value="">— Topic / Unit தேர்வு செய்யவும் —</option>' +
-        units.map((u, i) => '<option value="' + i + '">' +
-          String(u.class).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) +
-          ' (' + Number(u.count || 0) + ' Q)</option>').join('');
-      setStatus(units.length + ' Tamil units கிடைத்தன. ஒரு unit தேர்வு செய்யவும்.');
+      if (!index || !Array.isArray(index.units)) {
+        throw new Error('series-index.json-ல் units பட்டியல் இல்லை.');
+      }
+
+      state.units = index.units.filter(unit =>
+        unit && typeof unit.file === 'string' && unit.file.trim() &&
+        typeof unit.class === 'string' && unit.class.trim()
+      );
+
+      if (!state.units.length) throw new Error('சரியான Tamil units எதுவும் கிடைக்கவில்லை.');
+
+      select.replaceChildren(new Option('— Topic / Unit தேர்வு செய்யவும் —', ''));
+      state.units.forEach((unit, i) => {
+        const count = Number(unit.count);
+        const label = unit.class + (Number.isFinite(count) ? ' (' + count + ' Q)' : '');
+        select.add(new Option(label, String(i)));
+      });
+
+      setStatus('✅ ' + state.units.length + ' topics load செய்யப்பட்டன. Topic தேர்வு செய்து “Load Selected Unit Questions” அழுத்தவும்.');
     } catch (error) {
-      setStatus('Topic பட்டியல் load செய்ய முடியவில்லை: ' + error.message, true);
+      state.units = [];
+      select.replaceChildren(new Option('Topic பட்டியல் load ஆகவில்லை', ''));
+      setStatus('❌ Topic பட்டியல் load செய்ய முடியவில்லை: ' + error.message, true);
     } finally {
-      loadBtn.disabled = false;
+      state.busy = false;
+      button.disabled = false;
+      button.textContent = '↻ Load / Refresh Topics List';
     }
   }
 
   async function loadSelectedUnit() {
-    const index = $('replace-unit').value;
-    selectedUnit = index === '' ? null : units[Number(index)];
-    baselineQuestions = [];
-    incomingQuestions = [];
-    matchedDocs = [];
-    validated = false;
+    const select = $('replace-unit');
+    const button = $('replace-load-selected-unit');
+    if (!select || !button || state.busy) return;
 
-    $('replace-preview').innerHTML = '';
-    $('replace-apply').disabled = true;
-    $('replace-file').value = '';
-    if (!selectedUnit) {
-      setStatus('முதலில் ஒரு Topic / Unit தேர்வு செய்யவும்.');
+    const value = select.value;
+    if (value === '' || !state.units[Number(value)]) {
+      setStatus('முதலில் Topic / Unit தேர்வு செய்யவும்.', true);
       return;
     }
-    $('replace-load-unit').disabled = true;
+
+    const unit = state.units[Number(value)];
+    state.busy = true;
+    button.disabled = true;
+    button.textContent = 'Loading unit...';
+    resetValidation();
+    state.selectedUnit = null;
+    state.baseline = [];
+    const fileInput = $('replace-file');
+    if (fileInput) fileInput.value = '';
+    setStatus('“' + unit.class + '” unit JSON load செய்யப்படுகிறது...');
+
     try {
-      const raw = await fetchJson(selectedUnit.file);
-      const arr = normalizeArray(raw);
-      if (!arr || !arr.length) throw new Error('Unit JSON-ல் questions இல்லை.');
-      const ids = arr.map(q => questionId(q));
-      if (ids.some(id => !id) || new Set(ids).size !== ids.length) {
-        throw new Error('Existing unit JSON-ல் missing / duplicate IDs உள்ளன. பாதுகாப்புக்காக நிறுத்தப்பட்டது.');
+      const raw = await fetchJson(unit.file);
+      const questions = normalizeQuestions(raw);
+      if (!questions || !questions.length) {
+        throw new Error('Unit JSON-ல் questions array இல்லை அல்லது காலியாக உள்ளது.');
       }
-      baselineQuestions = arr;
-      setStatus('✅ ' + selectedUnit.class + ' தேர்வு செய்யப்பட்டது. Existing questions: ' + arr.length +
-        '. இப்போது அதே IDs கொண்ட புதிய upgraded JSON file upload செய்யவும்.');
+
+      const ids = questions.map(questionId);
+      if (ids.some(id => !id)) throw new Error('Existing JSON-ல் ID இல்லாத question உள்ளது.');
+      if (new Set(ids).size !== ids.length) throw new Error('Existing JSON-ல் duplicate IDs உள்ளன.');
+
+      state.selectedUnit = unit;
+      state.baseline = questions;
+      setStatus('✅ Unit load முடிந்தது: ' + unit.class + '\nExisting questions: ' + questions.length +
+        '\nஇப்போது அதே IDs கொண்ட upgraded JSON file upload செய்யவும்.');
     } catch (error) {
-      selectedUnit = null;
-      setStatus('Unit load error: ' + error.message, true);
+      state.selectedUnit = null;
+      state.baseline = [];
+      setStatus('❌ Unit load error: ' + error.message, true);
     } finally {
-      $('replace-load-unit').disabled = false;
+      state.busy = false;
+      button.disabled = false;
+      button.textContent = '📂 Load Selected Unit Questions';
     }
   }
 
   async function readIncomingFile(file) {
-    validated = false;
-    incomingQuestions = [];
-    matchedDocs = [];
-    $('replace-apply').disabled = true;
-    $('replace-preview').innerHTML = '';
-    if (!selectedUnit || !baselineQuestions.length) {
-      setStatus('முதலில் Topic / Unit load செய்யவும்.', true);
+    resetValidation();
+    if (!file) return;
+    if (state.busy) {
+      setStatus('முந்தைய செயல் முடிந்த பிறகு மீண்டும் முயற்சிக்கவும்.', true);
       return;
     }
-    if (!file) return;
+    if (!state.selectedUnit || !state.baseline.length) {
+      setStatus('முதலில் Topic பட்டியல் load செய்து, ஒரு Unit-ஐ Load Selected Unit Questions மூலம் திறக்கவும்.', true);
+      const input = $('replace-file');
+      if (input) input.value = '';
+      return;
+    }
+
+    state.busy = true;
+    setStatus('JSON format, question fields, duplicate IDs மற்றும் முழு ID set சரிபார்க்கப்படுகிறது...');
     try {
+      if (!/\.json$/i.test(file.name)) throw new Error('JSON file மட்டும் upload செய்யவும்.');
       const parsed = JSON.parse(await file.text());
-      const arr = normalizeArray(parsed);
-      if (!arr || !arr.length) throw new Error('JSON root ஒரு questions array ஆக இருக்க வேண்டும்.');
-      const invalid = arr.findIndex(q => !validQuestion(q));
-      if (invalid !== -1) throw new Error('Question #' + (invalid + 1) + '-ல் ID / question / 4 options / answer index / explanation சரியாக இல்லை.');
-      const newIds = arr.map(q => questionId(q));
-      if (new Set(newIds).size !== newIds.length) throw new Error('New JSON-ல் duplicate IDs உள்ளன.');
-      const oldIds = baselineQuestions.map(q => q.id.trim());
+      const questions = normalizeQuestions(parsed);
+      if (!questions || !questions.length) throw new Error('JSON root ஒரு questions array அல்லது { questions: [] } ஆக இருக்க வேண்டும்.');
+
+      const invalidIndex = questions.findIndex(q => !validQuestion(q));
+      if (invalidIndex !== -1) {
+        throw new Error('Question #' + (invalidIndex + 1) + '-ல் ID / question / 4 options / answer index / explanation சரியாக இல்லை.');
+      }
+
+      const newIds = questions.map(questionId);
+      if (new Set(newIds).size !== newIds.length) throw new Error('புதிய JSON-ல் duplicate IDs உள்ளன.');
+
+      const oldIds = state.baseline.map(questionId);
       const oldSet = new Set(oldIds);
       const newSet = new Set(newIds);
       const missing = oldIds.filter(id => !newSet.has(id));
       const extra = newIds.filter(id => !oldSet.has(id));
-      if (missing.length || extra.length || arr.length !== baselineQuestions.length) {
-        throw new Error('ID mismatch. Existing: ' + oldIds.length + ', New: ' + arr.length +
+
+      if (missing.length || extra.length || questions.length !== state.baseline.length) {
+        throw new Error('ID mismatch — Existing: ' + oldIds.length + ', New: ' + questions.length +
           ', Missing: ' + missing.length + ', Extra: ' + extra.length +
-          '. முழு unit ID set match ஆக வேண்டும்; எந்த update-மும் செய்யப்படவில்லை.');
+          '. முழு Unit ID set match ஆகவில்லை; Firestore update செய்யப்படாது.');
       }
-      incomingQuestions = arr;
+
+      state.incoming = questions;
       await preflightFirestore();
     } catch (error) {
-      setStatus('❌ Validation failed: ' + error.message, true);
+      resetValidation();
+      setStatus('❌ JSON validation / Firestore check failed: ' + error.message, true);
+    } finally {
+      state.busy = false;
     }
   }
 
   async function preflightFirestore() {
-    setStatus('Firestore-ல் ' + incomingQuestions.length + ' existing IDs மட்டும் சரிபார்க்கப்படுகிறது...');
-    const refs = incomingQuestions.map(q => db.collection('questions').doc(questionId(q)));
-    const snaps = await Promise.all(refs.map(ref => ref.get()));
+    if (!window.firebase || !window.db || !window.auth) {
+      throw new Error('Firebase / Firestore initialize ஆகவில்லை. Admin page-ஐ refresh செய்து மீண்டும் முயற்சிக்கவும்.');
+    }
+    if (!auth.currentUser || String(auth.currentUser.email || '').toLowerCase() !== ADMIN_EMAIL) {
+      throw new Error('Admin login session இல்லை அல்லது அனுமதிக்கப்பட்ட admin account அல்ல. மீண்டும் login செய்யவும்.');
+    }
+
+    setStatus('Firestore-ல் ' + state.incoming.length + ' existing document IDs சரிபார்க்கப்படுகிறது. எந்த data-வும் update ஆகவில்லை...');
+    const refs = state.incoming.map(q => db.collection('questions').doc(questionId(q)));
     const missing = [];
     const wrongUnit = [];
-    matchedDocs = [];
-    snaps.forEach((snap, i) => {
-      const q = incomingQuestions[i];
-      if (!snap.exists) {
-        missing.push(questionId(q));
-        return;
-      }
-      const old = snap.data() || {};
-      if ((old.subject && old.subject !== 'group4series') ||
-          (old.class && old.class !== selectedUnit.class)) {
-        wrongUnit.push(questionId(q) + ' ( + (old.subject || '?') + ' / ' + (old.class || '?') + ')');
-        return;
-      }
-      matchedDocs.push({ id: questionId(q), ref: refs[i], question: q });
-    });
-    if (missing.length || wrongUnit.length || matchedDocs.length !== incomingQuestions.length) {
-      matchedDocs = [];
-      throw new Error('Firestore preflight failed. Missing docs: ' + missing.length +
-        '; வேறு unit-க்கு சேர்ந்த docs: ' + wrongUnit.length +
-        '. பாதுகாப்புக்காக ஒரு question கூட மாற்றப்படவில்லை.');
+    const matched = [];
+
+    // Limit concurrent reads to avoid a burst of Firestore requests.
+    for (let start = 0; start < refs.length; start += 20) {
+      const chunkRefs = refs.slice(start, start + 20);
+      const chunkSnaps = await Promise.all(chunkRefs.map(ref => ref.get()));
+      chunkSnaps.forEach((snap, offset) => {
+        const q = state.incoming[start + offset];
+        const id = questionId(q);
+        if (!snap.exists) {
+          missing.push(id);
+          return;
+        }
+        const old = snap.data() || {};
+        if ((old.subject && old.subject !== 'group4series') ||
+            (old.class && normalizeClass(old.class) !== normalizeClass(state.selectedUnit.class))) {
+          wrongUnit.push(id);
+          return;
+        }
+        matched.push({ id, ref: chunkRefs[offset], question: q });
+      });
     }
-    validated = true;
-    $('replace-apply').disabled = false;
-    const preview = $('replace-preview');
-    preview.innerHTML = '<div style="padding:12px;border:1px solid var(--green);border-radius:10px;background:#f0fdf4;color:#166534;">' +
+
+    if (missing.length || wrongUnit.length || matched.length !== state.incoming.length) {
+      const details = [];
+      if (missing.length) details.push('Firestore-ல் இல்லாத IDs: ' + missing.length + ' (' + missing.slice(0, 5).join(', ') + ')');
+      if (wrongUnit.length) details.push('வேறு subject / unit-க்கு சேர்ந்த IDs: ' + wrongUnit.length + ' (' + wrongUnit.slice(0, 5).join(', ') + ')');
+      throw new Error(details.join('. ') + '. பாதுகாப்புக்காக எந்த question-மும் மாற்றப்படவில்லை.');
+    }
+
+    state.matched = matched;
+    state.validated = true;
+    const apply = $('replace-apply');
+    if (apply) apply.disabled = false;
+
+    showPreview(
+      '<div style="padding:14px;border:1px solid var(--green);border-radius:12px;background:#f0fdf4;color:#166534;line-height:1.7;">' +
       '<strong>✅ Replacement Preview Ready</strong><br>' +
-      'Selected unit: ' + selectedUnit.class + '<br>' +
-      'Existing IDs matched: ' + matchedDocs.length + ' / ' + incomingQuestions.length + '<br>' +
+      'Selected Unit: ' + escapeHtml(state.selectedUnit.class) + '<br>' +
+      'Existing IDs matched: <strong>' + matched.length + ' / ' + state.incoming.length + '</strong><br>' +
       'New documents: 0 · Missing IDs: 0 · Duplicate IDs: 0<br>' +
-      '<strong>இன்னும் Firestore update செய்யப்படவில்லை.</strong></div>';
-    setStatus('✅ All IDs match. Preview சரிபார்த்து “Confirm & Replace” அழுத்தினால் மட்டுமே update நடக்கும்.');
+      '<strong>இன்னும் Firestore update செய்யப்படவில்லை.</strong></div>'
+    );
+    setStatus('✅ எல்லா IDs-யும் Firestore-ல் அதே Unit-க்கு match ஆகின்றன. Preview சரிபார்த்த பிறகு மட்டுமே Confirm செய்யவும்.');
   }
 
   async function applyReplacement() {
-    if (!validated || !selectedUnit || matchedDocs.length !== incomingQuestions.length) {
-      setStatus('Valid preview இல்லை. மீண்டும் JSON validate செய்யவும்.', true);
+    if (state.busy || !state.validated || !state.selectedUnit ||
+        state.matched.length !== state.incoming.length || !state.matched.length) {
+      setStatus('Valid Preview இல்லை. JSON file-ஐ மீண்டும் upload செய்து validation செய்யவும்.', true);
       return;
     }
+    if (!auth.currentUser || String(auth.currentUser.email || '').toLowerCase() !== ADMIN_EMAIL) {
+      setStatus('Admin login session முடிந்துவிட்டது. மீண்டும் login செய்து validation செய்யவும்.', true);
+      return;
+    }
+
+    const count = state.matched.length;
     const confirmed = window.confirm(
-      'கவனம்: ' + selectedUnit.class + ' topic-ல் உள்ள ' + matchedDocs.length +
-      ' existing questions-ன் content update செய்யப்படும். Document IDs மாறாது; புதிய documents உருவாகாது. தொடரலாமா?'
+      'கவனம்!\n\n' + state.selectedUnit.class + '\n' + count +
+      ' existing questions மட்டும் update செய்யப்படும்.\nDocument IDs மாறாது; புதிய documents உருவாகாது.\n\nதொடரலாமா?'
     );
     if (!confirmed) return;
 
     const button = $('replace-apply');
+    state.busy = true;
     button.disabled = true;
     button.textContent = 'Updating...';
+    let committed = 0;
+
     try {
       const BATCH_SIZE = 400;
-      for (let start = 0; start < matchedDocs.length; start += BATCH_SIZE) {
-        const chunk = matchedDocs.slice(start, start + BATCH_SIZE);
+      for (let start = 0; start < state.matched.length; start += BATCH_SIZE) {
+        const chunk = state.matched.slice(start, start + BATCH_SIZE);
         const batch = db.batch();
-        chunk.forEach(({ ref, question: q }) => {
-          batch.update(ref, {
-            questionText: q.questionText.trim(),
-            options: q.options.map(x => x.trim()),
-            correctAnswerIndex: q.correctAnswerIndex,
-            explanation: q.explanation.trim(),
-            difficulty: q.difficulty || 'Moderate',
-            topic: q.topic || null,
-            active: q.active !== false,
+        chunk.forEach(({ ref, question }) => {
+          const update = {
+            questionText: question.questionText.trim(),
+            options: question.options.map(option => option.trim()),
+            correctAnswerIndex: question.correctAnswerIndex,
+            explanation: question.explanation.trim(),
             updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-            updatedBy: auth.currentUser?.email || 'admin'
-          });
+            updatedBy: auth.currentUser.email
+          };
+          if (typeof question.difficulty === 'string' && question.difficulty.trim()) {
+            update.difficulty = question.difficulty.trim();
+          }
+          if (typeof question.topic === 'string') update.topic = question.topic.trim();
+          // Preserve subject, class, isPYQ, pyqYear, active and all unrelated metadata.
+          batch.update(ref, update);
         });
         await batch.commit();
+        committed += chunk.length;
       }
-      validated = false;
-      $('replace-preview').innerHTML = '<div style="padding:12px;border:1px solid var(--green);border-radius:10px;background:#f0fdf4;color:#166534;"><strong>✅ ' +
-        matchedDocs.length + ' questions successfully replaced.</strong><br>Existing document IDs preserved. New documents created: 0.</div>';
-      setStatus('Replacement completed. Website JSON / public cache update தனியாக செய்ய வேண்டும்; Firestore update மட்டும் முடிந்தது.');
-      if (typeof toast === 'function') toast(matchedDocs.length + ' questions updated. No duplicates created.', 'success');
+
+      state.validated = false;
+      state.matched = [];
+      state.incoming = [];
+      showPreview(
+        '<div style="padding:14px;border:1px solid var(--green);border-radius:12px;background:#f0fdf4;color:#166534;line-height:1.7;">' +
+        '<strong>✅ ' + committed + ' questions successfully replaced.</strong><br>' +
+        'Existing document IDs preserved. New documents created: 0.<br>' +
+        'Subject / Class / PYQ / Active metadata preserved.</div>'
+      );
+      setStatus('✅ Replacement completed. Firestore update மட்டும் முடிந்தது. Public JSON / GitHub data file தனியாக update செய்ய வேண்டும்.');
+      if (typeof toast === 'function') toast(committed + ' questions updated. No new documents created.', 'success');
     } catch (error) {
-      setStatus('❌ Update error: ' + error.message + '. Batch commit நடுவில் error ஏற்பட்டால் committed batch-கள் update ஆகியிருக்கலாம்; Firestore-ல் சரிபார்க்கவும்.', true);
+      setStatus('❌ Update error after ' + committed + ' questions committed: ' + error.message +
+        '. Firestore-ல் ஏற்கனவே commit ஆன documents-ஐ சரிபார்க்கவும்.', true);
     } finally {
+      state.busy = false;
       button.textContent = '✅ Confirm & Replace Existing Questions';
       button.disabled = true;
     }
   }
 
-  // Expose handlers for diagnostics and bind with delegation so controls remain wired.
-  window.vetrivelLoadReplacementUnits = loadUnits;
-  window.vetrivelLoadSelectedReplacementUnit = loadSelectedUnit;
-  document.addEventListener('click', event => {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    if (target.closest('#replace-load-unit')) { event.preventDefault(); loadUnits(); }
-    else if (target.closest('#replace-load-selected-unit')) { event.preventDefault(); loadSelectedUnit(); }
-    else if (target.closest('#replace-apply')) { event.preventDefault(); applyReplacement(); }
-    else if (target.closest('.tab[data-tab="replace"]') && !units.length) loadUnits();
-  });
-  document.addEventListener('change', event => {
-    const target = event.target;
-    if (target instanceof Element && target.matches('#replace-file')) readIncomingFile(target.files?.[0]);
-  });
-  setStatus('Replacement module ready. Load / Refresh Topics List அழுத்தவும்.');
+  function init() {
+    const loadTopics = $('replace-load-unit');
+    const loadSelected = $('replace-load-selected-unit');
+    const fileInput = $('replace-file');
+    const apply = $('replace-apply');
+
+    if (!loadTopics || !loadSelected || !fileInput || !apply) {
+      console.error('Vetrivel replacement tab: required HTML controls are missing.');
+      return;
+    }
+
+    loadTopics.addEventListener('click', event => {
+      event.preventDefault();
+      loadUnits();
+    });
+    loadSelected.addEventListener('click', event => {
+      event.preventDefault();
+      loadSelectedUnit();
+    });
+    fileInput.addEventListener('change', event => {
+      readIncomingFile(event.target.files && event.target.files[0]);
+    });
+    apply.addEventListener('click', event => {
+      event.preventDefault();
+      applyReplacement();
+    });
+
+    document.querySelector('.tab[data-tab="replace"]')?.addEventListener('click', () => {
+      if (!state.units.length && !state.busy) loadUnits();
+    });
+
+    window.vetrivelReplacementDiagnostics = () => ({
+      moduleLoaded: true,
+      topicCount: state.units.length,
+      selectedUnit: state.selectedUnit ? state.selectedUnit.class : null,
+      baselineCount: state.baseline.length,
+      incomingCount: state.incoming.length,
+      matchedCount: state.matched.length,
+      validated: state.validated,
+      dataBase: DATA_BASE
+    });
+
+    setStatus('Replacement module ready. “Load / Refresh Topics List” அழுத்தவும்.');
+    console.info('Vetrivel topic replacement module ready. Data base:', DATA_BASE);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
 })();
