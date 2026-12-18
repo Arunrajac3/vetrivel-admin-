@@ -176,7 +176,16 @@
   /* ===== Quiz: focus mode ===== */
   #quiz-screen{display:none;}
   .quiz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:.84rem;color:var(--muted);border-bottom:1px solid var(--rule);padding-bottom:10px;}
-  #quiz-timer{font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;}
+  #quiz-timer-float{
+    position:fixed;top:112px;right:14px;z-index:1200;display:none;align-items:center;gap:8px;
+    padding:10px 14px;background:#fff;border:1px solid var(--navy);border-radius:999px;
+    box-shadow:0 4px 16px rgba(10,35,75,.2);color:var(--navy);font-weight:700;
+    font-size:.9rem;white-space:nowrap;touch-action:none;user-select:none;-webkit-user-select:none;
+    cursor:grab;max-width:calc(100vw - 24px);
+  }
+  #quiz-timer-float.dragging{cursor:grabbing;box-shadow:0 6px 20px rgba(10,35,75,.28);}
+  #quiz-timer-grip{font-size:1rem;line-height:1;color:#73839b;letter-spacing:-2px;}
+  #quiz-timer{font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;}
   #quiz-timer.low-time{color:var(--red);}
   .progress-bar{height:4px;background:var(--paper2);margin-bottom:22px;}
   .progress-fill{height:100%;background:var(--navy);transition:width .3s ease;}
@@ -628,11 +637,14 @@
 
   <!-- ===== QUIZ SCREEN ===== -->
   <div id="quiz-screen">
+    <div id="quiz-timer-float" role="status" aria-label="தேர்வு நேரம்" title="இழுத்து வேண்டிய இடத்தில் வைக்கவும்">
+      <span id="quiz-timer-grip" aria-hidden="true">⠿</span>
+      <span id="quiz-timer">⏱ --:--</span>
+    </div>
     <div class="card">
       <div class="quiz-top">
         <span id="quiz-title-label"></span>
         <span style="display:flex;align-items:center;gap:8px;">
-          <span id="quiz-timer">⏱ --:--</span>
           <span id="quiz-progress-label"></span>
           <button id="bookmark-icon-btn" title="Revision-க்கு Bookmark பண்ணு" style="background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:4px 8px;font-size:.85rem;cursor:pointer;">🔖</button>
           <button id="report-icon-btn" type="button" aria-label="Report question" title="இந்த வினாவில் பிழை இருந்தால் Report செய்யவும்" style="display:none;background:#fff;border:1px solid var(--red);color:var(--red);border-radius:8px;padding:5px 9px;font-size:.78rem;font-weight:700;white-space:nowrap;cursor:pointer;">🚩 Report</button>
@@ -1185,6 +1197,10 @@ function showScreen(name){
     const screen = document.getElementById(screenId);
     if(screen) screen.style.display = screenName === name ? 'block' : 'none';
   });
+  const floatingTimer = document.getElementById('quiz-timer-float');
+  if(floatingTimer){
+    floatingTimer.style.display = name === 'quiz' && quizEndTimestamp ? 'flex' : 'none';
+  }
 
   // Keep navigation within the quiz experience instead of jumping to the
   // document's very top. The small offset leaves room for the site header.
@@ -1948,6 +1964,8 @@ function startTimer(questionCount){
   const totalSeconds = Math.round((questionCount / TNPSC_BASE_QUESTIONS) * TNPSC_BASE_MINUTES * 60);
   quizStartTimestamp = Date.now();
   quizEndTimestamp = quizStartTimestamp + totalSeconds * 1000;
+  const floatingTimer = document.getElementById('quiz-timer-float');
+  if(floatingTimer) floatingTimer.style.display = 'flex';
   updateTimerDisplay();
   timerIntervalId = setInterval(updateTimerDisplay, 1000);
 }
@@ -1981,6 +1999,67 @@ function updateTimerDisplay(){
   if(remainingMs <= 2*60*1000) timerEl.classList.add('low-time');
   else timerEl.classList.remove('low-time');
 }
+
+// Make the floating timer movable with touch or mouse. Its position is not
+// persisted; each new test starts from the default corner.
+(function enableFloatingTimerDrag(){
+  const timer = document.getElementById('quiz-timer-float');
+  if(!timer) return;
+  let dragging = false;
+  let offsetX = 0;
+  let offsetY = 0;
+
+  function clampPosition(left, top){
+    const margin = 8;
+    const maxLeft = Math.max(margin, window.innerWidth - timer.offsetWidth - margin);
+    const maxTop = Math.max(margin, window.innerHeight - timer.offsetHeight - margin);
+    return {
+      left: Math.min(Math.max(margin, left), maxLeft),
+      top: Math.min(Math.max(margin, top), maxTop)
+    };
+  }
+
+  timer.addEventListener('pointerdown', function(event){
+    if(event.button !== undefined && event.button !== 0) return;
+    const rect = timer.getBoundingClientRect();
+    dragging = true;
+    offsetX = event.clientX - rect.left;
+    offsetY = event.clientY - rect.top;
+    timer.style.left = rect.left + 'px';
+    timer.style.top = rect.top + 'px';
+    timer.style.right = 'auto';
+    timer.style.bottom = 'auto';
+    timer.classList.add('dragging');
+    if(timer.setPointerCapture) timer.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+
+  timer.addEventListener('pointermove', function(event){
+    if(!dragging) return;
+    const pos = clampPosition(event.clientX - offsetX, event.clientY - offsetY);
+    timer.style.left = pos.left + 'px';
+    timer.style.top = pos.top + 'px';
+  });
+
+  function endDrag(event){
+    if(!dragging) return;
+    dragging = false;
+    timer.classList.remove('dragging');
+    if(event && timer.releasePointerCapture && timer.hasPointerCapture && timer.hasPointerCapture(event.pointerId)){
+      timer.releasePointerCapture(event.pointerId);
+    }
+  }
+  timer.addEventListener('pointerup', endDrag);
+  timer.addEventListener('pointercancel', endDrag);
+
+  window.addEventListener('resize', function(){
+    if(!timer.style.left || timer.style.display === 'none') return;
+    const rect = timer.getBoundingClientRect();
+    const pos = clampPosition(rect.left, rect.top);
+    timer.style.left = pos.left + 'px';
+    timer.style.top = pos.top + 'px';
+  });
+})();
 
 // ===== Match Question Handlers =====
 // Supports common TNPSC formats:
