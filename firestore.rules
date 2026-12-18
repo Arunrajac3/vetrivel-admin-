@@ -57,7 +57,38 @@ service cloud.firestore {
     }
 
     match /reports/{reportId} {
-      allow create: if true;
+      // Public/guest question-correction submissions are accepted only as bounded pending reports.
+      // Only the admin can read, review, approve, reject, update or delete submissions.
+      allow create: if request.resource.data.keys().hasOnly([
+          'reportType', 'questionId', 'questionText', 'subject', 'class',
+          'correctionType', 'comment', 'suggestedCorrection',
+          'evidenceReference', 'reportedByUid', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'reportType', 'questionId', 'questionText', 'correctionType',
+          'comment', 'suggestedCorrection', 'evidenceReference', 'status', 'createdAt'
+        ])
+        && request.resource.data.reportType == 'question_correction'
+        && request.resource.data.questionId is string
+        && request.resource.data.questionId.size() > 0
+        && request.resource.data.questionId.size() <= 200
+        && request.resource.data.questionText is string
+        && request.resource.data.questionText.size() <= 5000
+        && request.resource.data.correctionType in [
+          'answer', 'question', 'options', 'explanation', 'ambiguity', 'other'
+        ]
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() > 0
+        && request.resource.data.comment.size() <= 2000
+        && request.resource.data.suggestedCorrection == request.resource.data.comment
+        && request.resource.data.evidenceReference is string
+        && request.resource.data.evidenceReference.size() <= 1000
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time
+        && (
+          request.resource.data.reportedByUid == null
+          || (isSignedIn() && request.resource.data.reportedByUid == request.auth.uid)
+        );
       allow read, update, delete: if isAdmin();
     }
 

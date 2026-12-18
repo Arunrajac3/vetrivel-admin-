@@ -947,7 +947,9 @@ select option{background:#fff;color:#263f5b;}
         <div class="filters" style="margin-top:12px;">
           <select id="reports-status-filter">
             <option value="new">புதியவை (New)</option>
-            <option value="reviewed">பரிசீலிக்கப்பட்டவை (Reviewed)</option>
+            <option value="approved">ஏற்றுக்கொள்ளப்பட்டவை (Approved)</option>
+            <option value="rejected">நிராகரிக்கப்பட்டவை (Rejected)</option>
+            <option value="reviewed">பழைய Reports (Reviewed)</option>
             <option value="">அனைத்தும்</option>
           </select>
           <button class="btn secondary" id="reports-refresh-btn">🔄 புதுப்பி</button>
@@ -4771,89 +4773,78 @@ async function loadReportsBadge(){
   }catch(e){ console.error(e); }
 }
 
+function escapeReportHtml(value){
+  return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[ch]));
+}
+
 async function loadReports(){
   const listEl = document.getElementById('reports-list');
   const emptyEl = document.getElementById('reports-empty');
   listEl.innerHTML = '<div class="loading" style="padding:20px;text-align:center;color:var(--muted);">ஏற்றப்படுகிறது...</div>';
   emptyEl.style.display = 'none';
-
   const statusFilter = document.getElementById('reports-status-filter').value;
-
   try{
-    let query = db.collection('reports').orderBy('createdAt','desc').limit(200);
-    const snap = await query.get();
+    const snap = await db.collection('reports').orderBy('createdAt','desc').limit(200).get();
     let reports = [];
     snap.forEach(doc => reports.push({id:doc.id, ...doc.data()}));
-
-    if(statusFilter){
-      reports = reports.filter(r => (r.status||'new') === statusFilter);
-    }
-
+    if(statusFilter) reports = reports.filter(r => (r.status||'new') === statusFilter);
     listEl.innerHTML = '';
-    if(reports.length === 0){
-      emptyEl.style.display = 'block';
-      return;
-    }
-
+    if(!reports.length){ emptyEl.style.display = 'block'; return; }
     reports.forEach(r => {
       const div = document.createElement('div');
       div.className = 'card';
       div.style.cssText = 'margin-bottom:12px;padding:14px;';
       const dateStr = r.createdAt && r.createdAt.toDate ? r.createdAt.toDate().toLocaleString('ta-IN') : '';
-      const statusBadge = r.status === 'reviewed'
-        ? '<span class="badge easy">பரிசீலிக்கப்பட்டது</span>'
-        : '<span class="badge hard">புதியது</span>';
-
+      const labels = {
+        new:'<span class="badge hard">புதியது · சரிபார்க்க வேண்டும்</span>',
+        approved:'<span class="badge easy">திருத்தப் பரிந்துரை ஏற்றுக்கொள்ளப்பட்டது</span>',
+        rejected:'<span class="badge">நிராகரிக்கப்பட்டது</span>',
+        reviewed:'<span class="badge easy">பரிசீலிக்கப்பட்டது (Legacy)</span>'
+      };
+      const types = {answer:'சரியான விடை',question:'கேள்வி',options:'விடைத் தேர்வுகள்',explanation:'விளக்கம்',ambiguity:'தெளிவின்மை',other:'மற்றவை'};
+      const isCorrection = r.reportType === 'question_correction';
       div.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:8px;">
-          <div style="font-size:.78rem;color:var(--muted);">${subjectLabelsForReports[r.subject]||r.subject||''} · ${r.class||''} · ${dateStr}</div>
-          ${statusBadge}
+        <div style="display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
+          <div style="font-size:.78rem;color:var(--muted);">${escapeReportHtml(subjectLabelsForReports[r.subject]||r.subject||'')} · ${escapeReportHtml(r.class||'')} · ${escapeReportHtml(dateStr)}</div>
+          ${labels[r.status||'new']||labels.new}
         </div>
-        <div style="font-size:.9rem;margin-bottom:8px;"><strong>வினா:</strong> ${(r.questionText||'').replace(/</g,'&lt;')}</div>
-        <div style="font-size:.88rem;background:var(--card2);border-left:3px solid var(--yellow);border-radius:8px;padding:10px 12px;margin-bottom:10px;">
-          <strong>👤 கருத்து:</strong> ${(r.comment||'').replace(/</g,'&lt;')}
+        <div style="font-size:.9rem;margin-bottom:8px;"><strong>வினா:</strong> ${escapeReportHtml(r.questionText||'')}</div>
+        ${isCorrection ? `
+          <div style="font-size:.84rem;margin-bottom:8px;"><strong>பிழை வகை:</strong> ${escapeReportHtml(types[r.correctionType]||r.correctionType||'')}</div>
+          <div style="font-size:.88rem;background:var(--card2);border-left:3px solid var(--blue);border-radius:8px;padding:10px 12px;margin-bottom:8px;"><strong>திருத்தம்:</strong><br>${escapeReportHtml(r.suggestedCorrection||r.comment||'')}</div>
+          ${r.evidenceReference ? `<div style="font-size:.82rem;margin-bottom:8px;"><strong>ஆதாரம்:</strong> ${escapeReportHtml(r.evidenceReference)}</div>` : ''}
+        ` : `<div style="font-size:.88rem;background:var(--card2);border-left:3px solid var(--yellow);border-radius:8px;padding:10px 12px;margin-bottom:10px;"><strong>கருத்து:</strong> ${escapeReportHtml(r.comment||'')}</div>`}
+        <div style="font-size:.75rem;color:var(--muted);margin-bottom:10px;">சமர்ப்பித்தவர்: ${escapeReportHtml(r.reportedByEmail||r.reportedByUid||'Guest')}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn secondary edit-from-report" data-qid="${escapeReportHtml(r.questionId||'')}" style="flex:1;font-size:.82rem;">✏️ வினாவைத் திருத்து</button>
+          ${r.status !== 'approved' && r.status !== 'rejected' ? `<button class="btn green approve-report" data-rid="${r.id}" style="flex:1;font-size:.82rem;">✅ ஏற்கவும்</button><button class="btn secondary reject-report" data-rid="${r.id}" style="flex:1;font-size:.82rem;">✖ நிராகரிக்கவும்</button>` : ''}
         </div>
-        <div style="font-size:.75rem;color:var(--muted);margin-bottom:10px;">Report பண்ணியவர்: ${(r.reportedByEmail||'Guest').replace(/</g,'&lt;')}</div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn secondary edit-from-report" data-qid="${r.questionId}" style="flex:1;font-size:.82rem;">✏️ வினாவை திருத்து</button>
-          ${r.status !== 'reviewed' ? `<button class="btn green mark-reviewed" data-rid="${r.id}" style="flex:1;font-size:.82rem;">✅ பரிசீலிக்கப்பட்டது</button>` : ''}
-        </div>
+        ${isCorrection && r.status !== 'approved' ? '<div class="helptext" style="margin-top:8px;">ஏற்றுக்கொள்வது feedback-ஐ மட்டும் அங்கீகரிக்கும்; live question தானாக மாறாது. வினாவைத் திருத்தி தனியாகச் சேமிக்கவும்.</div>' : ''}
       `;
       listEl.appendChild(div);
     });
-
-    listEl.querySelectorAll('.edit-from-report').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const qid = btn.dataset.qid;
-        try{
-          const doc = await db.collection(QUESTIONS_COLLECTION).doc(qid).get();
-          if(doc.exists){
-            openEditModal({id:doc.id, ...doc.data()});
-          } else {
-            toast('இந்த வினா நீக்கப்பட்டுவிட்டது.', 'error');
-          }
-        }catch(e){
-          toast('பிழை: ' + e.message, 'error');
-        }
-      });
-    });
-
-    listEl.querySelectorAll('.mark-reviewed').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        try{
-          await db.collection('reports').doc(btn.dataset.rid).update({status:'reviewed'});
-          toast('✅ பரிசீலிக்கப்பட்டதாக குறிக்கப்பட்டது.');
-          loadReports();
-          loadReportsBadge();
-        }catch(e){
-          toast('பிழை: ' + e.message, 'error');
-        }
-      });
-    });
-
-  }catch(e){
-    listEl.innerHTML = `<div class="empty" style="color:var(--red);">பிழை: ${e.message}</div>`;
-  }
+    listEl.querySelectorAll('.edit-from-report').forEach(btn => btn.addEventListener('click', async () => {
+      const qid = btn.dataset.qid;
+      if(!qid || qid === 'unknown'){ toast('Question ID இல்லை.', 'error'); return; }
+      try{
+        const doc = await db.collection(QUESTIONS_COLLECTION).doc(qid).get();
+        if(doc.exists) openEditModal({id:doc.id, ...doc.data()});
+        else toast('இந்த வினா நீக்கப்பட்டுவிட்டது.', 'error');
+      }catch(e){ toast('பிழை: ' + e.message, 'error'); }
+    }));
+    async function setReportStatus(btn,status){
+      btn.disabled = true;
+      try{
+        await db.collection('reports').doc(btn.dataset.rid).update({status,reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});
+        toast(status === 'approved' ? 'பரிந்துரை ஏற்றுக்கொள்ளப்பட்டது. வினாவைத் தனியாகத் திருத்தவும்.' : 'பரிந்துரை நிராகரிக்கப்பட்டது.');
+        await loadReports(); await loadReportsBadge();
+      }catch(e){ btn.disabled=false; toast('பிழை: '+e.message,'error'); }
+    }
+    listEl.querySelectorAll('.approve-report').forEach(btn=>btn.addEventListener('click',()=>setReportStatus(btn,'approved')));
+    listEl.querySelectorAll('.reject-report').forEach(btn=>btn.addEventListener('click',()=>setReportStatus(btn,'rejected')));
+  }catch(e){ listEl.innerHTML='<div class="empty" style="color:var(--red);">பிழை: '+escapeReportHtml(e.message)+'</div>'; }
 }
 
 document.getElementById('reports-refresh-btn').addEventListener('click', () => { loadReports(); loadReportsBadge(); });
