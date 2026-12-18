@@ -27,8 +27,12 @@
     return Array.isArray(data) ? data : (Array.isArray(data?.questions) ? data.questions : null);
   }
 
+  function questionId(q) {
+    return String(q?.id || q?.originalId || '').trim();
+  }
+
   function validQuestion(q) {
-    return q && typeof q.id === 'string' && q.id.trim()
+    return q && questionId(q)
       && typeof q.questionText === 'string' && q.questionText.trim()
       && Array.isArray(q.options) && q.options.length === 4
       && q.options.every(x => typeof x === 'string' && x.trim())
@@ -71,7 +75,7 @@
     incomingQuestions = [];
     matchedDocs = [];
     validated = false;
-    $('replace-json').value = '';
+
     $('replace-preview').innerHTML = '';
     $('replace-apply').disabled = true;
     $('replace-file').value = '';
@@ -84,7 +88,7 @@
       const raw = await fetchJson(selectedUnit.file);
       const arr = normalizeArray(raw);
       if (!arr || !arr.length) throw new Error('Unit JSON-ல் questions இல்லை.');
-      const ids = arr.map(q => String(q.id || '').trim());
+      const ids = arr.map(q => questionId(q));
       if (ids.some(id => !id) || new Set(ids).size !== ids.length) {
         throw new Error('Existing unit JSON-ல் missing / duplicate IDs உள்ளன. பாதுகாப்புக்காக நிறுத்தப்பட்டது.');
       }
@@ -116,7 +120,7 @@
       if (!arr || !arr.length) throw new Error('JSON root ஒரு questions array ஆக இருக்க வேண்டும்.');
       const invalid = arr.findIndex(q => !validQuestion(q));
       if (invalid !== -1) throw new Error('Question #' + (invalid + 1) + '-ல் ID / question / 4 options / answer index / explanation சரியாக இல்லை.');
-      const newIds = arr.map(q => q.id.trim());
+      const newIds = arr.map(q => questionId(q));
       if (new Set(newIds).size !== newIds.length) throw new Error('New JSON-ல் duplicate IDs உள்ளன.');
       const oldIds = baselineQuestions.map(q => q.id.trim());
       const oldSet = new Set(oldIds);
@@ -137,7 +141,7 @@
 
   async function preflightFirestore() {
     setStatus('Firestore-ல் ' + incomingQuestions.length + ' existing IDs மட்டும் சரிபார்க்கப்படுகிறது...');
-    const refs = incomingQuestions.map(q => db.collection('questions').doc(q.id));
+    const refs = incomingQuestions.map(q => db.collection('questions').doc(questionId(q)));
     const snaps = await Promise.all(refs.map(ref => ref.get()));
     const missing = [];
     const wrongUnit = [];
@@ -145,16 +149,16 @@
     snaps.forEach((snap, i) => {
       const q = incomingQuestions[i];
       if (!snap.exists) {
-        missing.push(q.id);
+        missing.push(questionId(q));
         return;
       }
       const old = snap.data() || {};
       if ((old.subject && old.subject !== 'group4series') ||
           (old.class && old.class !== selectedUnit.class)) {
-        wrongUnit.push(q.id + ' (' + (old.subject || '?') + ' / ' + (old.class || '?') + ')');
+        wrongUnit.push(questionId(q) + ' ( + (old.subject || '?') + ' / ' + (old.class || '?') + ')');
         return;
       }
-      matchedDocs.push({ id: q.id, ref: refs[i], question: q });
+      matchedDocs.push({ id: questionId(q), ref: refs[i], question: q });
     });
     if (missing.length || wrongUnit.length || matchedDocs.length !== incomingQuestions.length) {
       matchedDocs = [];
