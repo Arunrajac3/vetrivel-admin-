@@ -235,7 +235,9 @@
   }
 
   async function preflightFirestore() {
-    if (!window.firebase || !window.db || !window.auth) {
+    // admin.html declares db and auth with top-level const. They are global
+    // lexical bindings, not properties on window, so reference them directly.
+    if (typeof firebase === 'undefined' || typeof db === 'undefined' || typeof auth === 'undefined') {
       throw new Error('Firebase / Firestore initialize ஆகவில்லை. Admin page-ஐ refresh செய்து மீண்டும் முயற்சிக்கவும்.');
     }
     if (!auth.currentUser || String(auth.currentUser.email || '').toLowerCase() !== ADMIN_EMAIL) {
