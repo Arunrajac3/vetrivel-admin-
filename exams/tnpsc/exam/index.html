@@ -2605,12 +2605,24 @@ function openReportModal(q){
   overlay.className = 'report-overlay';
   overlay.innerHTML = `
     <div class="report-modal">
-      <h3>🚩 வினாவில் தவறு உள்ளதா?</h3>
-      <div style="font-size:.82rem;color:var(--muted);margin-bottom:6px;">உங்கள் கருத்தை பதிவு செய்யவும் — Admin இதை பரிசீலிக்கிறார்.</div>
-      <textarea id="report-text" rows="4" placeholder="எ.கா: விடை தவறு, விளக்கம் தெளிவில்லை, எழுத்துப்பிழை..."></textarea>
+      <h3>📝 வினா திருத்தம் சமர்ப்பிக்கவும்</h3>
+      <div style="font-size:.82rem;color:var(--muted);margin-bottom:10px;">உங்கள் ஆதாரத்துடன் கூடிய திருத்தத்தை Vetrivel TNPSC குழு சரிபார்க்கும். சமர்ப்பித்தவுடன் வினா தானாக மாறாது.</div>
+      <label for="report-type" style="display:block;font-size:.82rem;">பிழை வகை</label>
+      <select id="report-type" style="width:100%;padding:10px;border:1px solid var(--rule-strong);background:#fff;color:var(--ink);margin:6px 0 10px;">
+        <option value="answer">சரியான விடை</option>
+        <option value="question">கேள்வி</option>
+        <option value="options">விடைத் தேர்வுகள்</option>
+        <option value="explanation">விளக்கம்</option>
+        <option value="ambiguity">கேள்வி தெளிவின்மை</option>
+        <option value="other">மற்றவை</option>
+      </select>
+      <label for="report-text" style="display:block;font-size:.82rem;">திருத்தம் / காரணம் *</label>
+      <textarea id="report-text" rows="4" maxlength="2000" placeholder="என்ன திருத்தம் தேவை? ஏன்?"></textarea>
+      <label for="report-evidence" style="display:block;font-size:.82rem;">ஆதாரம் (விருப்பம்)</label>
+      <input id="report-evidence" type="text" maxlength="1000" placeholder="புத்தகம், PDF பக்கம் அல்லது நம்பகமான URL" style="width:100%;padding:10px;border:1px solid var(--rule-strong);background:#fff;color:var(--ink);margin:6px 0 12px;">
       <div class="actions">
         <button class="btn secondary" id="report-cancel-btn">ரத்து</button>
-        <button class="btn green" id="report-submit-btn">அனுப்பு</button>
+        <button class="btn green" id="report-submit-btn">திருத்தத்தை அனுப்பு</button>
       </div>
       <div id="report-error" style="color:var(--red);font-size:.8rem;margin-top:8px;"></div>
     </div>
@@ -2622,27 +2634,35 @@ function openReportModal(q){
 
   overlay.querySelector('#report-submit-btn').addEventListener('click', async () => {
     const text = overlay.querySelector('#report-text').value.trim();
+    const correctionType = overlay.querySelector('#report-type').value;
+    const evidenceReference = overlay.querySelector('#report-evidence').value.trim();
     const errEl = overlay.querySelector('#report-error');
-    if(!text){ errEl.textContent = 'தயவுசெய்து உங்கள் கருத்தை எழுதவும்.'; return; }
+    if(!text){ errEl.textContent = 'திருத்தம் அல்லது காரணத்தை எழுதவும்.'; return; }
 
     const btn = overlay.querySelector('#report-submit-btn');
     btn.disabled = true; btn.textContent = 'அனுப்புகிறது...';
 
     try{
+      const currentUser = auth && auth.currentUser ? auth.currentUser : null;
       await db.collection('reports').add({
-        questionId: q.id,
-        questionText: q.questionText,
-        subject: q.subject,
-        class: q.class,
+        reportType: 'question_correction',
+        questionId: String(q.id || q.questionId || 'unknown'),
+        questionText: String(q.questionText || '').slice(0, 5000),
+        subject: String(q.subject || ''),
+        class: String(q.class || ''),
+        correctionType,
         comment: text,
+        suggestedCorrection: text,
+        evidenceReference,
+        reportedByUid: currentUser ? currentUser.uid : null,
         status: 'new',
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
-      toast('✅ உங்கள் கருத்து அனுப்பப்பட்டது. நன்றி!');
+      toast('✅ திருத்தம் அனுப்பப்பட்டது. Admin சரிபார்த்த பிறகே மாற்றம் செய்யப்படும்.');
       overlay.remove();
     }catch(e){
-      errEl.textContent = 'பிழை: ' + e.message;
-      btn.disabled = false; btn.textContent = 'அனுப்பு';
+      errEl.textContent = 'அனுப்ப முடியவில்லை: ' + e.message;
+      btn.disabled = false; btn.textContent = 'திருத்தத்தை அனுப்பு';
     }
   });
 }
