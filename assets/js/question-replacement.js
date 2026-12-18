@@ -235,17 +235,18 @@
   }
 
   async function preflightFirestore() {
-    // admin.html declares db and auth with top-level const. They are global
-    // lexical bindings, not properties on window, so reference them directly.
-    if (typeof firebase === 'undefined' || typeof db === 'undefined' || typeof auth === 'undefined') {
-      throw new Error('Firebase / Firestore initialize ஆகவில்லை. Admin page-ஐ refresh செய்து மீண்டும் முயற்சிக்கவும்.');
+    const firebaseSdk = window.vetrivelFirebase || window.firebase;
+    const firestore = window.vetrivelFirestore;
+    const adminAuth = window.vetrivelAdminAuth;
+    if (!firebaseSdk || !firestore || !adminAuth) {
+      throw new Error('Firebase bridge கிடைக்கவில்லை. Admin page-ல் Firebase initialization சரிபார்க்கவும்.');
     }
-    if (!auth.currentUser || String(auth.currentUser.email || '').toLowerCase() !== ADMIN_EMAIL) {
+    if (!adminAuth.currentUser || String(adminAuth.currentUser.email || '').toLowerCase() !== ADMIN_EMAIL) {
       throw new Error('Admin login session இல்லை அல்லது அனுமதிக்கப்பட்ட admin account அல்ல. மீண்டும் login செய்யவும்.');
     }
 
     setStatus('Firestore-ல் ' + state.incoming.length + ' existing document IDs சரிபார்க்கப்படுகிறது. எந்த data-வும் update ஆகவில்லை...');
-    const refs = state.incoming.map(q => db.collection('questions').doc(questionId(q)));
+    const refs = state.incoming.map(q => firestore.collection('questions').doc(questionId(q)));
     const missing = [];
     const wrongUnit = [];
     const matched = [];
@@ -300,7 +301,7 @@
       setStatus('Valid Preview இல்லை. JSON file-ஐ மீண்டும் upload செய்து validation செய்யவும்.', true);
       return;
     }
-    if (!auth.currentUser || String(auth.currentUser.email || '').toLowerCase() !== ADMIN_EMAIL) {
+    if (!window.vetrivelAdminAuth.currentUser || String(window.vetrivelAdminAuth.currentUser.email || '').toLowerCase() !== ADMIN_EMAIL) {
       setStatus('Admin login session முடிந்துவிட்டது. மீண்டும் login செய்து validation செய்யவும்.', true);
       return;
     }
@@ -322,15 +323,15 @@
       const BATCH_SIZE = 400;
       for (let start = 0; start < state.matched.length; start += BATCH_SIZE) {
         const chunk = state.matched.slice(start, start + BATCH_SIZE);
-        const batch = db.batch();
+        const batch = window.vetrivelFirestore.batch();
         chunk.forEach(({ ref, question }) => {
           const update = {
             questionText: question.questionText.trim(),
             options: question.options.map(option => option.trim()),
             correctAnswerIndex: question.correctAnswerIndex,
             explanation: question.explanation.trim(),
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-            updatedBy: auth.currentUser.email
+            updatedAt: window.vetrivelFirebase.firestore.FieldValue.serverTimestamp(),
+            updatedBy: window.vetrivelAdminAuth.currentUser.email
           };
           if (typeof question.difficulty === 'string' && question.difficulty.trim()) {
             update.difficulty = question.difficulty.trim();
