@@ -1484,6 +1484,9 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 const QUESTIONS_COLLECTION = "questions";
+window.vetrivelFirebase = firebase;
+window.vetrivelAdminAuth = auth;
+window.vetrivelFirestore = db;
 
 // ============================================================
 // EXAM CATALOG — legacy TNPSC documents remain compatible.
