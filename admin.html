@@ -379,6 +379,7 @@ select option{background:#fff;color:#263f5b;}
     <div class="tabs">
       <div class="tab active" data-tab="add">➕ வினா சேர்</div>
       <div class="tab" data-tab="bulk">📦 Bulk Import</div>
+      <div class="tab" data-tab="replace">🔁 Topic-wise Replace</div>
       <div class="tab" data-tab="pdf">📄 PDF Import</div>
       <div class="tab" data-tab="browse">📋 அனைத்து வினாக்கள்</div>
       <div class="tab" data-tab="history">🕘 Question History</div>
@@ -1430,6 +1431,38 @@ select option{background:#fff;color:#263f5b;}
 
   </div>
 </div>
+
+
+    <!-- ===== TAB: TOPIC-WISE QUESTION REPLACEMENT ===== -->
+    <div class="tab-content" id="tab-replace" style="display:none;">
+      <div class="card">
+        <h3>🔁 Topic-wise Question Replacement</h3>
+        <div class="helptext">
+          ஒரு Tamil Unit தேர்வு செய்து, அதற்கான புதிய upgraded JSON upload செய்யவும்.
+          Existing question IDs அனைத்தும் match ஆன பிறகே Firestore update அனுமதிக்கப்படும்.
+          இந்த feature புதிய documents உருவாக்காது.
+        </div>
+        <div class="field" style="margin-top:14px;">
+          <label>1. Topic / Unit தேர்வு செய்யவும்</label>
+          <select id="replace-unit" style="width:100%;">
+            <option value="">Load பட்டியலை அழுத்தவும்</option>
+          </select>
+        </div>
+        <button class="btn secondary" id="replace-load-unit" type="button">↻ Load / Refresh Topics</button>
+        <div class="field" style="margin-top:16px;">
+          <label>2. Upgraded JSON File upload செய்யவும்</label>
+          <input type="file" id="replace-file" accept=".json,application/json" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:#fbfdff;color:var(--text);">
+        </div>
+        <div id="replace-status" class="helptext" style="display:none;white-space:pre-wrap;margin-top:12px;"></div>
+        <div id="replace-preview" style="margin-top:12px;"></div>
+        <button class="btn green" id="replace-apply" type="button" disabled style="margin-top:14px;">✅ Confirm &amp; Replace Existing Questions</button>
+        <div class="helptext" style="margin-top:12px;">
+          பாதுகாப்பு: IDs missing / duplicate / extra இருந்தால் முழு update நிறுத்தப்படும்.
+          எல்லா IDs-யும் Firestore-ல் அதே topic-க்கு சொந்தமான existing documents ஆக இருக்க வேண்டும்.
+          Confirm செய்த பிறகே question text, options, answer, explanation போன்றவை update ஆகும்.
+        </div>
+      </div>
+    </div>
 
 <div id="toast"></div>
 
@@ -5895,6 +5928,7 @@ document.getElementById('insta-open-actions-btn')?.addEventListener('click', () 
 })();
 </script>
 <script src="assets/js/question-upgrade.js"></script>
+<script src="assets/js/question-replacement.js"></script>
 <script src="assets/js/instagram-manager.js"></script>
 </body>
 </html>
