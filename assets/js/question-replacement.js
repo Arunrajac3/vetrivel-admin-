@@ -225,12 +225,20 @@
     }
   }
 
-  $('replace-load-unit')?.addEventListener('click', loadUnits);
-  $('replace-load-selected-unit')?.addEventListener('click', loadSelectedUnit);
-  $('replace-file')?.addEventListener('change', e => readIncomingFile(e.target.files?.[0]));
-  $('replace-apply')?.addEventListener('click', applyReplacement);
-
-  document.querySelector('.tab[data-tab="replace"]')?.addEventListener('click', () => {
-    if (!units.length) loadUnits();
+  // Expose handlers for diagnostics and bind with delegation so controls remain wired.
+  window.vetrivelLoadReplacementUnits = loadUnits;
+  window.vetrivelLoadSelectedReplacementUnit = loadSelectedUnit;
+  document.addEventListener('click', event => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest('#replace-load-unit')) { event.preventDefault(); loadUnits(); }
+    else if (target.closest('#replace-load-selected-unit')) { event.preventDefault(); loadSelectedUnit(); }
+    else if (target.closest('#replace-apply')) { event.preventDefault(); applyReplacement(); }
+    else if (target.closest('.tab[data-tab="replace"]') && !units.length) loadUnits();
   });
+  document.addEventListener('change', event => {
+    const target = event.target;
+    if (target instanceof Element && target.matches('#replace-file')) readIncomingFile(target.files?.[0]);
+  });
+  setStatus('Replacement module ready. Load / Refresh Topics List அழுத்தவும்.');
 })();
