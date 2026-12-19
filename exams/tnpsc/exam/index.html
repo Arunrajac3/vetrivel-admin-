@@ -2266,10 +2266,13 @@ function renderQuestion(){
 
   if(alreadyAnswered){
     // Learning mode reveals feedback immediately. Exam mode keeps all feedback hidden until submission.
-    if(!IS_EXAM_MODE){
-      const selectedIdx = qSelectedAnswer[qIdx];
-      const correctIdx = q.correctAnswerIndex;
-      const optEls = document.querySelectorAll('#opts-container .opt');
+    const selectedIdx = qSelectedAnswer[qIdx];
+    const correctIdx = q.correctAnswerIndex;
+    const optEls = document.querySelectorAll('#opts-container .opt');
+    if(IS_EXAM_MODE){
+      // Keep the user's saved choice visibly selected while hiding correctness until submission.
+      if(selectedIdx != null && optEls[selectedIdx]) optEls[selectedIdx].classList.add('selected');
+    } else {
       optEls.forEach((el, idx) => {
         if(idx === correctIdx) el.classList.add('correct');
         else if(idx === selectedIdx) el.classList.add('wrong');
@@ -2301,6 +2304,9 @@ function selectOption(selectedIdx){
       if(idx === correctIdx) el.classList.add('correct');
       else if(idx === selectedIdx) el.classList.add('wrong');
     });
+  } else if(optEls[selectedIdx]) {
+    // In exam mode show the chosen option, but do not reveal right/wrong yet.
+    optEls[selectedIdx].classList.add('selected');
   }
 
   qStatus[qIdx] = 'answered';
