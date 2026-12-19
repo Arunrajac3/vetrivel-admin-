@@ -2593,10 +2593,14 @@ function renderReviewScreen(filterMode = 'wrong-and-unanswered'){
     div.className = 'card';
     div.style.cssText = 'margin-bottom:12px;padding:16px;';
     const optsHtml = (q.options||[]).map((opt, idx) => {
-      let cls = '';
-      if(idx === q.correctAnswerIndex) cls = 'correct';
-      else if(idx === selectedIdx) cls = 'wrong';
-      return `<div class="opt ${cls}" style="cursor:default;">${(opt||'').replace(/</g,'&lt;')}</div>`;
+      const isSelected = status === 'answered' && idx === selectedIdx;
+      const isCorrect = idx === q.correctAnswerIndex;
+      const cls = isCorrect ? 'correct' : (isSelected ? 'wrong' : '');
+      const tags = [
+        isSelected ? '<span style="display:inline-block;margin-left:8px;padding:2px 7px;border-radius:3px;background:#1d4ed8;color:#fff;font-size:.7rem;font-weight:700;">நீங்கள் தேர்வு செய்தது</span>' : '',
+        isCorrect ? '<span style="display:inline-block;margin-left:8px;padding:2px 7px;border-radius:3px;background:var(--green);color:#fff;font-size:.7rem;font-weight:700;">சரியான விடை</span>' : ''
+      ].join('');
+      return `<div class="opt ${cls}" style="cursor:default;display:block;"><span>${(opt||'').replace(/</g,'&lt;')}</span>${tags}</div>`;
     }).join('');
     div.innerHTML = `
       <div style="font-size:.74rem;color:var(--gold);font-weight:700;margin-bottom:6px;">கேள்வி ${qIdx+1}${isUnanswered ? ' · பதிலளிக்கவில்லை' : ''}</div>
