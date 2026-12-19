@@ -1,0 +1,79 @@
+{
+  "updatedAt": "2026-12-19T15:15:24.980Z",
+  "examCategory": "TNPSC",
+  "examName": "TNPSC_LEGACY",
+  "subject": "tamil",
+  "totalQuestions": 1496,
+  "units": [
+    {
+      "class": "10th இயல் 1 to 3",
+      "file": "tnpsc-tnpsc-legacy-tamil-10th-இயல்-1-to-3.json",
+      "count": 100
+    },
+    {
+      "class": "10th இயல் 4 to 6",
+      "file": "tnpsc-tnpsc-legacy-tamil-10th-இயல்-4-to-6.json",
+      "count": 99
+    },
+    {
+      "class": "10th இயல் 7 to 9",
+      "file": "tnpsc-tnpsc-legacy-tamil-10th-இயல்-7-to-9.json",
+      "count": 100
+    },
+    {
+      "class": "6th Term 1",
+      "file": "tnpsc-tnpsc-legacy-tamil-6th-term-1.json",
+      "count": 100
+    },
+    {
+      "class": "6th Term 2",
+      "file": "tnpsc-tnpsc-legacy-tamil-6th-term-2.json",
+      "count": 100
+    },
+    {
+      "class": "6th Term 3",
+      "file": "tnpsc-tnpsc-legacy-tamil-6th-term-3.json",
+      "count": 99
+    },
+    {
+      "class": "7th tamil term 1",
+      "file": "tnpsc-tnpsc-legacy-tamil-7th-tamil-term-1.json",
+      "count": 100
+    },
+    {
+      "class": "7th tamil term 2",
+      "file": "tnpsc-tnpsc-legacy-tamil-7th-tamil-term-2.json",
+      "count": 100
+    },
+    {
+      "class": "7th tamil term 3",
+      "file": "tnpsc-tnpsc-legacy-tamil-7th-tamil-term-3.json",
+      "count": 100
+    },
+    {
+      "class": "8th இயல் 1 to 3",
+      "file": "tnpsc-tnpsc-legacy-tamil-8th-இயல்-1-to-3.json",
+      "count": 98
+    },
+    {
+      "class": "8th இயல் 4 to 6",
+      "file": "tnpsc-tnpsc-legacy-tamil-8th-இயல்-4-to-6.json",
+      "count": 100
+    },
+    {
+      "class": "8th இயல் 7 to 9",
+      "file": "tnpsc-tnpsc-legacy-tamil-8th-இயல்-7-to-9.json",
+      "count": 100
+    },
+    {
+      "class": "9th இயல் 1 to 3",
+      "file": "tnpsc-tnpsc-legacy-tamil-9th-இயல்-1-to-3.json",
+      "count": 100
+    },
+    {
+      "class": "9th இயல் 4 to 6",
+      "file": "tnpsc-tnpsc-legacy-tamil-9th-இயல்-4-to-6.json",
+      "count": 200
+    }
+  ]
+}
