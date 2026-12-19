@@ -2956,6 +2956,7 @@ function renderAllUsersList(){
             <div><strong style="color:${tamil.active ? 'var(--green)' : tamil.expired ? 'var(--red)' : 'var(--muted)'}">TAMIL: ${tamilLabel}</strong> · Valid until: <strong>${tamil.date ? tamil.date.toLocaleDateString('en-IN') : (u.hasGroup4Series ? 'Legacy access' : '—')}</strong></div>
             <div><strong style="color:${gs.active ? 'var(--green)' : gs.expired ? 'var(--red)' : 'var(--muted)'}">GS: ${gsLabel}</strong> · Valid until: <strong>${gs.date ? gs.date.toLocaleDateString('en-IN') : '—'}</strong></div>
             <div>Batch: <strong>${(u.batchName || u.batchId || '—').toString().replace(/</g,'&lt;')}</strong></div>
+            ${(tamil.active || gs.active) ? '<div style="margin-top:6px;"><span style="display:inline-block;background:#E6F4EC;color:#17663A;border:1px solid #A8D9BB;border-radius:999px;padding:4px 9px;font-size:.7rem;font-weight:800;letter-spacing:.02em;">✓ TESTING USER ACCESS</span></div>' : ''}
           </div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
