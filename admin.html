@@ -11,9 +11,10 @@
 <meta name="apple-mobile-web-app-title" content="VT Admin">
 <link rel="manifest" href="admin-manifest.json">
 <link rel="apple-touch-icon" href="assets/logo.png">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
   :root{
@@ -739,7 +740,11 @@ select option{background:#fff;color:#263f5b;}
         </div>
         <div class="helptext">ஒரு pilot batch-க்கு அதிகபட்சம் 10 கேள்விகள். PYQ தானாகவே நீக்கப்படும்.</div>
         <div id="aiq-question-list" style="margin-top:12px;"><div class="empty">முதலில் Unit load செய்யவும்.</div></div>
-        <button class="btn" id="aiq-build-prompt" type="button" disabled style="margin-top:12px;">3. AI Upgrade Prompt உருவாக்கு</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+<button class="btn" id="aiq-build-prompt" type="button" disabled>AI Prompt உருவாக்கு (Manual)</button>
+<button class="btn green" id="aiq-generate-gemini" type="button" disabled>3. Gemini மூலம் தானாக Generate</button>
+</div>
+<div id="aiq-gemini-status" class="helptext" style="margin-top:8px;">10 non-PYQ questions + Government PDF தேர்வு செய்த பிறகு Gemini generation தொடங்கலாம்.</div>
       </div>
       <div class="card">
         <h3>AI Prompt</h3>
@@ -1481,6 +1486,26 @@ const firebaseConfig = {
   measurementId: "G-Z8YL3F7T72"
 };
 firebase.initializeApp(firebaseConfig);
+// App Check initialization must happen before Firebase services are used.
+const VETRIVEL_APPCHECK_SITE_KEY = "6LcuCEouAAAAAAyPoWo6Z985L1RZGfgysgR8c_g4";
+window.vetrivelAppCheckReady = false;
+(async () => {
+  try {
+    const appCheck = firebase.appCheck();
+    await appCheck.activate(
+      new firebase.appCheck.ReCaptchaEnterpriseProvider(VETRIVEL_APPCHECK_SITE_KEY),
+      true
+    );
+    // Do not enable AI generation until a real App Check token can be obtained.
+    await appCheck.getToken(false);
+    window.vetrivelAppCheckReady = true;
+    window.dispatchEvent(new Event("vetrivel-app-check-ready"));
+  } catch (error) {
+    window.vetrivelAppCheckReady = false;
+    console.error("Firebase App Check initialization failed:", error);
+    window.dispatchEvent(new Event("vetrivel-app-check-failed"));
+  }
+})();
 const auth = firebase.auth();
 const db = firebase.firestore();
 const QUESTIONS_COLLECTION = "questions";

@@ -6,6 +6,10 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const BASE = new URL('data/', window.location.href).toString();
+  function syncGeminiButton() {
+    const button = $('aiq-generate-gemini');
+    if (button) button.disabled = selectedIds.size !== 10 || !activeReference || window.vetrivelAppCheckReady !== true;
+  }
   const SOURCES = {
     tamil: { index: 'series-index.json', label: 'Tamil Series' },
     gs: { index: 'gs-series-index.json', label: 'GS Series' }
@@ -58,7 +62,9 @@
     $('aiq-reference-status').textContent = '';
     $('aiq-reference-pages').value = '';
     $('aiq-build-prompt').disabled = selectedIds.size === 0;
+    syncGeminiButton();
     if (!activeReference) {
+      syncGeminiButton();
       $('aiq-reference-status').textContent = 'PDF reference தேர்வு செய்யப்படவில்லை. Source இல்லாமல் prompt உருவாக்கலாம்; ஆனால் reference verification தேவை.';
       return;
     }
@@ -83,10 +89,10 @@
         const page = await pdf.getPage(pageNo);
         const content = await page.getTextContent();
         const text = content.items.map(item => item.str || '').join(' ').replace(/\s+/g, ' ').trim();
+        referencePageNumbers.push(pageNo);
         if (text) {
           const chunk = '[PDF page ' + pageNo + '] ' + text;
           pages.push(chunk);
-          referencePageNumbers.push(pageNo);
           chars += chunk.length;
         }
         if (chars >= 45000) break;
@@ -100,6 +106,7 @@
       activeReference = null;
       referenceText = '';
       referencePageNumbers = [];
+      syncGeminiButton();
       $('aiq-reference-status').textContent = '❌ PDF extract செய்ய முடியவில்லை: ' + error.message;
     }
   }
@@ -130,6 +137,7 @@
     const eligible = loadedQuestions.filter(q => !isPyq(q));
     $('aiq-selected-count').textContent = selectedIds.size + ' / 10';
     $('aiq-build-prompt').disabled = selectedIds.size === 0;
+    syncGeminiButton();
     $('aiq-select-first').disabled = eligible.length === 0;
     if (!loadedQuestions.length) {
       list.innerHTML = '<div class="empty">கேள்விகள் load செய்யப்படவில்லை.</div>';
@@ -200,7 +208,7 @@
       toast('Question JSON load failed', 'error');
     } finally { $('aiq-load-questions').disabled = false; }
   }
-  function buildPrompt() {
+  function buildPrompt(includeReferenceText = true) {
     const chosen = selectedQuestions();
     if (!chosen.length || chosen.length > 10) return;
     const source = $('aiq-source').value === 'tamil' ? 'TNPSC தமிழ்' : 'TNPSC GS';
@@ -235,7 +243,7 @@
       JSON.stringify(payload, null, 2),
       'SELECTED GOVERNMENT PDF: ' + (activeReference ? JSON.stringify({ title: activeReference.title, path: activeReference.path, unitFile: activeReference.unitFile, topics: activeReference.topics || [] }) : 'இல்லை'),
       'GOVERNMENT PDF EXTRACTED TEXT WITH PAGE LABELS (பின்வரும் உரையை primary evidence ஆகப் பயன்படுத்தவும்):',
-      referenceText || 'PDF text வழங்கப்படவில்லை. Source/page எண்ணை உருவாக்க வேண்டாம்.',
+      includeReferenceText && referenceText ? referenceText : 'PDF இணைப்பாக வழங்கப்படுகிறது. PDF-ஐ primary source ஆகப் பயன்படுத்தவும்; page/source எண்ணை ஊகிக்க வேண்டாம்.',
       'மொழி: ' + source + '. TNPSC syllabus-ஐ மீற வேண்டாம்.'
     ].join('\n\n');
     $('aiq-prompt').value = prompt;
@@ -243,6 +251,52 @@
     $('aiq-save-drafts').disabled = false;
     toast('AI prompt தயார். Copy செய்து AI-யில் பயன்படுத்தவும்.', 'success');
   }
+  async function generateWithGemini() {
+    const button=$('aiq-generate-gemini'), status=$('aiq-gemini-status');
+    const user=auth.currentUser;
+    if(!user || user.email!=='arunrajac3sac@gmail.com') { status.textContent='Admin account-ல் login செய்யவும்.'; return; }
+    if(window.vetrivelAppCheckReady!==true) { status.textContent='App Check initialize ஆகவில்லை; request அனுப்பப்படவில்லை.'; return; }
+    if(!activeReference || !activeReference.path) { status.textContent='Government PDF தேர்வு செய்யவும்.'; return; }
+    const chosen=selectedQuestions();
+    if(chosen.length!==10 || chosen.some(isPyq)) { status.textContent='சரியாக 10 non-PYQ questions தேர்வு செய்யவும்.'; return; }
+    button.disabled=true; button.textContent='Gemini generate செய்கிறது...';
+    status.textContent='PDF + 10 questions Gemini-க்கு அனுப்பப்படுகிறது. Paid fallback கிடையாது.';
+    try {
+      const [{getApp},{getAI,getGenerativeModel,GoogleAIBackend}]=await Promise.all([
+        import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js')
+      ]);
+      const ai=getAI(getApp(),{backend:new GoogleAIBackend()});
+      const model=getGenerativeModel(ai,{model:'gemini-3.8-flash',generationConfig:{responseMimeType:'application/json',temperature:0.35}});
+      const pdfUrl=new URL(activeReference.path,window.location.href).toString();
+      const response=await fetch(pdfUrl,{cache:'no-store'});
+      if(!response.ok) throw new Error('PDF load failed HTTP '+response.status);
+      const blob=await response.blob();
+      if (blob.size > 15 * 1024 * 1024) throw new Error('PDF 15 MB-ஐ விட பெரியது. இந்த pilot-ல் சிறிய PDF பயன்படுத்தவும்.');
+      if (blob.type && blob.type !== 'application/pdf') throw new Error('தேர்ந்தெடுத்த file PDF அல்ல.');
+      const pdfPart=await new Promise((resolve,reject)=>{
+        const reader=new FileReader(); reader.onerror=()=>reject(new Error('PDF read failed'));
+        reader.onload=()=>{const s=String(reader.result||''),i=s.indexOf(','); if(i<0) reject(new Error('PDF encoding failed')); else resolve({inlineData:{data:s.slice(i+1),mimeType:'application/pdf'}});};
+        reader.readAsDataURL(blob);
+      });
+      $('aiq-response').value = '';
+      buildPrompt(false);
+      $('aiq-save-drafts').disabled = true;
+      const result=await model.generateContent([pdfPart,$('aiq-prompt').value]);
+      const output=result.response.text();
+      if(!output || !output.trim()) throw new Error('Gemini empty response');
+      $('aiq-response').value=output.trim(); $('aiq-save-drafts').disabled=false;
+      status.textContent='Gemini response கிடைத்தது. Validate & Save as Draft அழுத்தவும். Validation pass ஆகும் வரை Firestore write இல்லை.';
+    } catch(error) {
+      const msg=String(error?.message||error), quota=/429|quota|resource.?exhausted|rate.?limit/i.test(msg);
+      status.textContent=(quota?'⏸️ Free quota limit. Paid fallback இல்லை. Quota reset ஆன பிறகு மீண்டும் Generate அழுத்தவும். ':'Generation failed: ')+msg;
+      button.textContent=quota?'Resume / Generate மீண்டும்':'Gemini மூலம் மீண்டும் Generate';
+    } finally {
+      syncGeminiButton();
+      if(button.textContent==='Gemini generate செய்கிறது...') button.textContent='3. Gemini மூலம் தானாக Generate';
+    }
+  }
+
   function parseAiResponse() {
     let parsed;
     try { parsed = JSON.parse($('aiq-response').value.trim()); }
@@ -394,6 +448,10 @@
       renderQuestions();
     });
     $('aiq-build-prompt').addEventListener('click', buildPrompt);
+    $('aiq-generate-gemini').addEventListener('click', generateWithGemini);
+    window.addEventListener('vetrivel-app-check-ready', syncGeminiButton);
+    window.addEventListener('vetrivel-app-check-failed', syncGeminiButton);
+    syncGeminiButton();
     $('aiq-copy-prompt').addEventListener('click', copyPrompt);
     $('aiq-save-drafts').addEventListener('click', saveDrafts);
     $('aiq-refresh-drafts').addEventListener('click', loadDrafts);
