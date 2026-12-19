@@ -13,7 +13,7 @@
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Vetrivel TNPSC — Group 4 Exam Mode">
-<meta property="og:description" content="₹199 Tamil Unit-wise Series with 50 tests and free PYQ practice.">
+<meta property="og:description" content="Tamil Unit-wise Series testing is in progress. Free PYQ practice is available.">
 <meta property="og:url" content="https://www.vetriveltnpsc.in/exams/tnpsc/exam/">
 <meta property="og:site_name" content="Vetrivel TNPSC">
 <meta property="og:locale" content="ta_IN">
@@ -22,7 +22,7 @@
 <!-- Twitter -->
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Vetrivel TNPSC — Group 4 Exam Mode">
-<meta name="twitter:description" content="₹199 Tamil Unit-wise Series · 50 tests · Free PYQ practice.">
+<meta name="twitter:description" content="Tamil Unit-wise Series testing in progress · 50 tests · Free PYQ practice.">
 
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#0B1F44">
@@ -460,7 +460,7 @@
     <img src="/assets/logo.png" alt="Vetrivel TNPSC">
     <h1 data-i18n="appTitle">Vetrivel TNPSC</h1>
     <div class="tagline" data-i18n="tagline">வேலுடன் வெற்றியை நோக்கி</div>
-    <div class="sub-pill">₹199 Tamil Unit-wise Series · 50 Tests</div>
+    <div class="sub-pill">Testing in process · Tamil Unit-wise Series · 50 Tests</div>
     <div id="streak-badge" style="display:none;margin-top:6px;">
       <span style="background:linear-gradient(90deg,#f97316,#f59e0b);color:#1a1200;font-weight:800;font-size:.85rem;padding:5px 14px;border-radius:20px;">🔥 <span id="streak-count-val">0</span> நாள் தொடர்ச்சி</span>
     </div>
@@ -471,14 +471,14 @@
   <section class="sales-banner" id="sales-banner" aria-labelledby="sales-banner-title">
     <div class="sales-banner__top">
       <span class="sales-banner__eyebrow">VETRIVEL TNPSC · GROUP 4</span>
-      <span class="sales-banner__price">₹199</span>
+      <span class="sales-banner__price">Testing in process</span>
     </div>
     <h2 id="sales-banner-title">தமிழ் Unit-wise Test Series</h2>
     <p class="sales-banner__lead">Group 4 தேர்வுக்கான 50 Tests · திட்டமிட்ட பயிற்சி · தேர்வு முறையிலான வினாக்கள்</p>
     <div class="sales-banner__stats" aria-label="Series details">
       <div><strong id="trust-q-count">8,700+</strong><span>வினாக்கள்</span></div>
       <div><strong id="trust-unit-count">50</strong><span>Tests</span></div>
-      <div><strong>₹199</strong><span>1 ஆண்டு அணுகல்</span></div>
+      <div><strong>Testing</strong><span>in process</span></div>
     </div>
     <div class="sales-banner__actions">
       <button type="button" class="sales-btn sales-btn--primary" id="sales-start-quiz-btn">Start Quiz</button>
@@ -766,11 +766,11 @@ function renderSeriesBanner(){
  banner.classList.remove('member-banner');
  if(hasGroup4SeriesAccess()){
   banner.classList.add('member-banner');
-  banner.innerHTML='<div class="sales-banner__top"><span class="sales-banner__eyebrow">VETRIVEL TNPSC · YOUR LEARNING SPACE</span><span class="sales-banner__member-badge">✓ MEMBER ACCESS</span></div><h2 id="sales-banner-title">வெற்றிப் பயணம் தொடரட்டும்!</h2><p class="sales-banner__lead">உங்கள் Tamil Unit-wise Series அணுகல் செயல்பாட்டில் உள்ளது. தொடர்ந்து பயிற்சி செய்து உங்கள் இலக்கை அடையுங்கள்!</p><div class="sales-banner__stats"><div><strong>50</strong><span>Tests Unlocked</span></div><div><strong>8,700+</strong><span>Practice Questions</span></div></div><div class="sales-banner__actions"><button type="button" class="sales-btn sales-btn--primary" id="member-continue-btn">Continue Learning →</button><button type="button" class="sales-btn sales-btn--secondary" id="member-pyq-btn">Practice PYQ</button></div><p class="sales-banner__member-note">🔓 உங்கள் உறுப்பினர் அணுகல் உறுதி செய்யப்பட்டுள்ளது.</p>';
+  banner.innerHTML='<div class="sales-banner__top"><span class="sales-banner__eyebrow">VETRIVEL TNPSC · YOUR LEARNING SPACE</span><span class="sales-banner__member-badge">✓ TESTING USER ACCESS</span></div><h2 id="sales-banner-title">வெற்றிப் பயணம் தொடரட்டும்!</h2><p class="sales-banner__lead">உங்களுக்கு Testing User Access வழங்கப்பட்டுள்ளது. தொடர்ந்து பயிற்சி செய்து உங்கள் இலக்கை அடையுங்கள்!</p><div class="sales-banner__stats"><div><strong>50</strong><span>Tests Unlocked</span></div><div><strong>8,700+</strong><span>Practice Questions</span></div></div><div class="sales-banner__actions"><button type="button" class="sales-btn sales-btn--primary" id="member-continue-btn">Continue Learning →</button><button type="button" class="sales-btn sales-btn--secondary" id="member-pyq-btn">Practice PYQ</button></div><p class="sales-banner__member-note">🔓 Testing user access செயல்பாட்டில் உள்ளது.</p>';
   document.getElementById('member-continue-btn')?.addEventListener('click',()=>startGroup4Series());
   document.getElementById('member-pyq-btn')?.addEventListener('click',()=>openSubject('pyq'));
  }else{
-  banner.innerHTML='<div class="sales-banner__top"><span class="sales-banner__eyebrow">VETRIVEL TNPSC · GROUP 4</span><span class="sales-banner__price">₹199</span></div><h2 id="sales-banner-title">தமிழ் Unit-wise Test Series</h2><p class="sales-banner__lead">Group 4 தேர்வுக்கான 50 Tests · திட்டமிட்ட பயிற்சி · தேர்வு முறையிலான வினாக்கள்</p><div class="sales-banner__stats"><div><strong id="trust-q-count">8,700+</strong><span>வினாக்கள்</span></div><div><strong id="trust-unit-count">50</strong><span>Tests</span></div><div><strong>₹199</strong><span>1 ஆண்டு அணுகல்</span></div></div><div class="sales-banner__actions"><button type="button" class="sales-btn sales-btn--primary" id="sales-start-quiz-btn">Start Quiz</button><button type="button" class="sales-btn sales-btn--secondary" id="sales-free-test-btn">1 Free Test · PYQ</button></div><p class="sales-banner__note">இலவச PYQ பயிற்சியும் கிடைக்கும் · வேலுடன் வெற்றியை நோக்கி.</p>';
+  banner.innerHTML='<div class="sales-banner__top"><span class="sales-banner__eyebrow">VETRIVEL TNPSC · GROUP 4</span><span class="sales-banner__price">Testing in process</span></div><h2 id="sales-banner-title">தமிழ் Unit-wise Test Series</h2><p class="sales-banner__lead">Group 4 தேர்வுக்கான 50 Tests · திட்டமிட்ட பயிற்சி · தேர்வு முறையிலான வினாக்கள்</p><div class="sales-banner__stats"><div><strong id="trust-q-count">8,700+</strong><span>வினாக்கள்</span></div><div><strong id="trust-unit-count">50</strong><span>Tests</span></div><div><strong>Testing</strong><span>in process</span></div></div><div class="sales-banner__actions"><button type="button" class="sales-btn sales-btn--primary" id="sales-start-quiz-btn">Start Quiz</button><button type="button" class="sales-btn sales-btn--secondary" id="sales-free-test-btn">1 Free Test · PYQ</button></div><p class="sales-banner__note">இலவச PYQ பயிற்சியும் கிடைக்கும் · வேலுடன் வெற்றியை நோக்கி.</p>';
   document.getElementById('sales-start-quiz-btn')?.addEventListener('click',async()=>{if(!auth.currentUser){showLoginOverlay();return;}const card=document.getElementById('group4-series-card');card?.scrollIntoView({behavior:'smooth',block:'center'});await updateGroup4SeriesCard();const enter=document.getElementById('enter-group4-series-btn');const unlock=document.getElementById('unlock-group4-series-btn');if(enter)enter.click();else if(unlock)unlock.click();else showGroup4PaywallModal();});
   document.getElementById('sales-free-test-btn')?.addEventListener('click',()=>openSubject('pyq')); updateTrustStrip();
  }
@@ -1348,7 +1348,7 @@ async function loadSubjects(){
       note.innerHTML = `
         <div style="font-size:1.35rem;margin-bottom:6px;">🔓</div>
         <div style="font-weight:700;margin-bottom:4px;">அனைத்து PYQ தேர்வுகளும் இலவசம்</div>
-        <div class="helptext">Login செய்து TNPSC Previous Year Questions-ஐ எத்தனை முறை வேண்டுமானாலும் practice செய்யலாம். Tamil 50-unit series மட்டும் ₹199 paid batch members-க்கு கிடைக்கும்.</div>`;
+        <div class="helptext">Login செய்து TNPSC Previous Year Questions-ஐ எத்தனை முறை வேண்டுமானாலும் practice செய்யலாம். Tamil Unit-wise Series தற்போது testing-ல் உள்ளது. Access வழங்கப்பட்ட users தொடர்ந்து பயன்படுத்தலாம்.</div>`;
       grid.appendChild(note);
     }
 
@@ -1419,7 +1419,7 @@ async function updateGroup4SeriesCard(){
   if(!actions) return;
   if(!hasGroup4SeriesAccess()){
     actions.innerHTML = `
-      <button type="button" id="unlock-group4-series-btn" class="btn">🔒 Unlock Tamil Series · ₹199</button>
+      <button type="button" id="unlock-group4-series-btn" class="btn">🔒 Testing in process</button>
       <span style="font-size:.75rem;color:#a5b4fc;">50 Tests · PYQ access</span>`;
     document.getElementById('unlock-group4-series-btn')?.addEventListener('click', showGroup4PaywallModal);
     return;
@@ -1430,7 +1430,7 @@ async function updateGroup4SeriesCard(){
     const unitN = (idx.units || []).length;
     if(count === 0 || unitN === 0){
       actions.innerHTML = `
-        <span style="background:#4f46e5;color:#fff;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:20px;">₹199</span>
+        <span style="background:#4f46e5;color:#fff;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:20px;">Testing in process</span>
         <span style="font-size:.78rem;color:#a5b4fc;">Series files upload ஆகும் வரை காத்திருக்கவும்</span>`;
       return;
     }
@@ -1439,7 +1439,7 @@ async function updateGroup4SeriesCard(){
       <button type="button" id="enter-group4-series-btn" class="btn" style="background:#22c55e;border:none;padding:8px 16px;font-size:.85rem;border-radius:10px;font-weight:700;cursor:pointer;">
         🚀 Enter Tamil Series (${unitN} Tests · ${count} Q)
       </button>
-      <span style="font-size:.75rem;color:#a5b4fc;">Paid batch access · Unlimited tests</span>`;
+      <span style="font-size:.75rem;color:#a5b4fc;">Testing user access · Unlimited tests</span>`;
     document.getElementById('enter-group4-series-btn')?.addEventListener('click', startGroup4Series);
   }catch(e){
     actions.innerHTML = `
@@ -1502,61 +1502,22 @@ async function startGSSeries(){
   }
 }
 
-const G4_UPI_ID = 'arunrajac3@ybl';
-const G4_PRICE = '199';
-const G4_WHATSAPP = '918344092651'; // 8344092651 with country code
-
 function showGroup4PaywallModal(){
-  const user = auth.currentUser;
-  const email = (user && user.email) ? user.email : '';
-  const waText = encodeURIComponent(
-    `Vetrivel TNPSC — Group 4 Series payment\n` +
-    `Amount: ₹${G4_PRICE}\n` +
-    `UPI: ${G4_UPI_ID}\n` +
-    `Login email: ${email || '(please type your app login email)'}\n` +
-    `I have paid. Please enable access.`
-  );
-  const waUrl = `https://wa.me/${G4_WHATSAPP}?text=${waText}`;
-
   const overlay = document.createElement('div');
   overlay.className = 'report-overlay';
   overlay.innerHTML = `
     <div class="report-modal" style="text-align:center;max-width:400px;">
-      <div style="font-size:2.4rem;">🎯</div>
-      <h3 style="margin-bottom:8px;">Tamil Unit-wise Series — ₹199</h3>
-      <div class="helptext" style="margin-bottom:14px;text-align:left;line-height:1.55;">
-        <strong>50 Tamil unit-wise tests unlock — ₹${G4_PRICE}</strong><br>
-        All Tamil units · Unlimited attempts · Timer · Analysis<br><br>
-        PYQ tests எல்லா login users-க்கும் free.
+      <div style="font-size:2.4rem;">🧪</div>
+      <h3 style="margin-bottom:8px;">Tamil Unit-wise Series</h3>
+      <div class="helptext" style="margin-bottom:14px;text-align:center;line-height:1.65;">
+        <strong>Testing in process</strong><br><br>
+        Tamil Unit-wise Series தற்போது testing நிலையில் உள்ளது. Testing முடிந்ததும் access மற்றும் launch விவரங்கள் அறிவிக்கப்படும்.
       </div>
-      <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:left;margin-bottom:14px;font-size:.88rem;">
-        <div style="margin-bottom:8px;"><strong>1. UPI-ல pay பண்ணுங்க</strong></div>
-        <div style="font-family:monospace;font-size:1rem;font-weight:800;color:var(--gold);word-break:break-all;">${G4_UPI_ID}</div>
-        <div style="margin-top:6px;color:var(--muted);">Amount: <strong style="color:var(--text);">₹${G4_PRICE}</strong></div>
-        <div style="margin-top:4px;color:var(--muted);font-size:.8rem;">Payment note / remark-ல உங்கள் <strong>login email</strong> போடுங்க${email ? ': ' + email : ''}</div>
-        <div style="margin-top:12px;"><strong>2. Screenshot WhatsApp-க்கு அனுப்புங்க</strong></div>
-        <div style="margin-top:4px;">WhatsApp: <strong>8344092651</strong></div>
-        <div style="margin-top:8px;color:var(--muted);font-size:.8rem;">✅ <strong>24 hours</strong>-க்குள் access enable ஆகும்</div>
-      </div>
-      <div class="actions" style="flex-direction:column;gap:8px;">
-        <a id="g4-paywall-paid" href="${waUrl}" target="_blank" rel="noopener" class="btn green" style="width:100%;text-decoration:none;display:block;box-sizing:border-box;text-align:center;">
-          ✅ I have paid — WhatsApp-ல அனுப்பு
-        </a>
-        <button type="button" class="btn secondary" id="g4-paywall-copy" style="width:100%;">📋 UPI ID copy</button>
-        <button type="button" class="btn secondary" id="g4-paywall-ok" style="width:100%;">Close</button>
-      </div>
+      <button type="button" class="btn secondary" id="g4-paywall-ok" style="width:100%;">Close</button>
     </div>
   `;
   document.body.appendChild(overlay);
   overlay.querySelector('#g4-paywall-ok').addEventListener('click', () => overlay.remove());
-  overlay.querySelector('#g4-paywall-copy')?.addEventListener('click', async () => {
-    try{
-      await navigator.clipboard.writeText(G4_UPI_ID);
-      toast('UPI ID copied: ' + G4_UPI_ID);
-    }catch(e){
-      toast(G4_UPI_ID);
-    }
-  });
   overlay.addEventListener('click', e => { if(e.target === overlay) overlay.remove(); });
 }
 
@@ -1568,7 +1529,7 @@ async function canStartGroup4SeriesTest(){
 async function startGroup4Series(){
   if(!hasGroup4SeriesAccess()){
     if(!auth.currentUser) requireLogin('Tamil Unit-wise Series attempt செய்ய Login அவசியம்.');
-    else toast('Tamil Series access இல்லை. ₹199 payment செய்து access பெறுங்கள்.');
+    else toast('Tamil Series testing நடைபெற்று வருகிறது. Access வழங்கப்பட்ட users மட்டும் தொடரலாம்.');
     showGroup4PaywallModal();
     return;
   }
@@ -1595,7 +1556,7 @@ function openSeriesUnitList(units, seriesSubject){
   const locked = !isPaid;
   const subtitle = isGS
     ? (isPaid ? '🔬 GS Unit-wise Series — எல்லா tests available' : '🔬 GS Unit-wise Series — Access required')
-    : (isPaid ? '📚 Tamil Unit-wise Series — எல்லா tests available' : '📚 Tamil Unit-wise Series — ₹199 unlock');
+    : (isPaid ? '📚 Tamil Unit-wise Series — எல்லா tests available' : '📚 Tamil Unit-wise Series — Testing in process');
 
   document.getElementById('class-subject-title').textContent = subtitle;
   const chipRow = document.getElementById('class-chip-row');
@@ -1606,7 +1567,7 @@ function openSeriesUnitList(units, seriesSubject){
     note.className = 'card';
     note.style.cssText = 'margin-bottom:12px;text-align:center;';
     note.innerHTML = `
-      <div style="font-weight:700;margin-bottom:6px;">🔒 Tamil Series — ₹199</div>
+      <div style="font-weight:700;margin-bottom:6px;">🔒 Tamil Series — Testing in process</div>
       <div class="helptext">Login செய்து payment details WhatsApp-ல் அனுப்புங்கள். Admin access enable செய்வார்.</div>
       <button type="button" class="btn" id="g4-list-paywall-btn" style="margin-top:10px;background:#4f46e5;">Unlock Tamil Series</button>`;
     chipRow.appendChild(note);
@@ -1773,7 +1734,7 @@ function startQuiz(subj, klass){
     : hasFullAccess();
   if(!hasPoolAccess && !isFreePYQPool){
     if(!auth.currentUser) requireLogin('Tamil Unit-wise Series attempt செய்ய Login அவசியம்.');
-    else toast('Tamil Series access இல்லை. ₹199 payment செய்து access பெறுங்கள்.');
+    else toast('Tamil Series testing நடைபெற்று வருகிறது. Access வழங்கப்பட்ட users மட்டும் தொடரலாம்.');
     if(subj === 'group4series') showGroup4PaywallModal();
     return;
   }
