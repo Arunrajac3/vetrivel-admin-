@@ -14,7 +14,7 @@
   var BOTTOM = [
     { href: '/', label: 'Home', icon: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z' },
     { href: '/exams/', label: 'Exams', icon: 'M4 5h16v4H4zM4 11h16v4H4zM4 17h10v3H4z' },
-    { href: '/practice/', label: 'Practice', icon: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' },
+    { href: '/practice/tnpsc/', label: 'Practice', icon: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' },
     { href: '/mock/', label: 'Mock', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2' },
     { href: '/dashboard/', label: 'Account', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' }
   ];
