@@ -1,0 +1,1902 @@
+[
+  {
+    "id": "0LBAqgNeo5rfqa7kHL7G",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘உறக்கத்தில் காணும் காட்சி வேறு; விழிப்பில் நிகழும் உண்மை வேறு’ என்ற கருத்தை வெளிப்படுத்தும் சொற்களில், ‘கனவு’ என்பதன் நேர் எதிரான சொல் எது?",
+    "options": [
+      "பகல்",
+      "நனவு",
+      "வெள்ளை",
+      "மேடு"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "உறக்கத்தில் காணும் நிலையாகிய கனவுக்கு நேர் எதிரானது விழிப்பு நிலையாகிய நனவு.",
+    "active": true
+  },
+  {
+    "id": "2sIhj321mKgUjYRVqcun",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்ச்சொல் - அறிமுகம்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "எதிர்ச்சொல் என்பதற்கான சரியான விளக்கம் எது?",
+    "options": [
+      "ஒரு சொல்லின் நேர்மாறான அல்லது முரணான பொருளைத் தரும் சொல்",
+      "ஒரே பொருளைத் தரும் வெவ்வேறு சொல்",
+      "ஒரே எழுத்தில் தொடங்கும் சொல்",
+      "பிறமொழியிலிருந்து வந்த சொல்"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "எதிர்ச்சொல் என்பது பொருளில் நேர்மாறான சொல்லைக் குறிக்கும்; ஒத்த பொருளுடைய சொற்கள் எதிர்ச்சொல் ஆகாது.",
+    "active": true
+  },
+  {
+    "id": "3skhlbgVfAqSyiqe67NC",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘இல்லார்க்கு ஈதல் அறம்’ என்ற வாக்கியத்தில் ‘இல்லார்’ என்ற சொல்லுக்கு நேர் எதிரான பொருள் தரும் சொல் எது?",
+    "options": [
+      "விரும்பாதவர்",
+      "உயர்ந்தவர்",
+      "அறிவுடையார்",
+      "உடையார்"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "இல்லார் என்பது உடைமை இல்லாதவரைக் குறிக்கும்; அதன் நேர் எதிரான சொல் உடைமை உடையவரைக் குறிக்கும் உடையார்.",
+    "active": true
+  },
+  {
+    "id": "43UeQ5uqBhAjv4YEmX3u",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "கீழ்க்காணும் எதிர்ச்சொல் இணைகளில் பொருந்தாத ஒன்றைத் தேர்ந்தெடுக்க.",
+    "options": [
+      "இனிப்பு – கசப்பு",
+      "உயர்வு – தாழ்வு",
+      "நகுதல் – சிரித்தல",
+      "காய் – கனி"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "நகுதல், சிரித்தல் இரண்டும் ஒரே பொருளைத் தரும் ஒத்த சொற்கள்; எனவே இது எதிர்ச்சொல் இணை அல்ல. மற்ற மூன்றும் நேர்மாறான பொருளுடைய இணைகள்.",
+    "active": true
+  },
+  {
+    "id": "4OOAhGkUj1sbUYkLCl6j",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவன் பேசிய சொற்களில் நயம் இருந்தது; அதனால் கேட்டோர் மனம் மகிழ்ந்தனர்’ என்ற தொடரில் ‘நயம்’ என்பதன் நேர் எதிரான சொல்லை உணர்த்தும் பொருள் எது?",
+    "options": [
+      "துன்பம்",
+      "பகைமை கொள்ளுதல்",
+      "அறிவுடையார்",
+      "அழுதல்"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "நயம் இன்பம் தரும் தன்மையைக் குறிக்கும்; அதற்கு நேர் எதிரானது துன்பம்.",
+    "active": true
+  },
+  {
+    "id": "4cPVJxKLcLM0ken0PI6B",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘இப்பிறவியில் செய்த நன்மை, அடுத்த பிறவியிலும் பயன் தரும்’ என்ற கருத்தில், ‘இம்மை’ என்பதன் எதிர்ச்சொல் எது?",
+    "options": [
+      "நனவு",
+      "மறுமை",
+      "பகல்",
+      "கனி"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "இம்மை இப்பிறவியையும், மறுமை அடுத்த பிறவியையும் குறிக்கும்; இவை நேர் எதிரானவை.",
+    "active": true
+  },
+  {
+    "id": "4e5w0Z47K4gBZ06BapWE",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவன் கடுகி வந்தான்’ என்ற தொடரில் ‘கடுகி’ என்ற சொல்லுக்குப் பொருளில் நேர் எதிரான சொல் எது?",
+    "options": [
+      "பின்னர்",
+      "வருந்தி",
+      "உயர்ந்து",
+      "மெதுவாக"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "‘கடுகி’ என்பது விரைவாக என்ற பொருள் தரும்; அதற்கு நேர் எதிரானது மெதுவாக என்பதாகும்.",
+    "active": true
+  },
+  {
+    "id": "58BfjeTo4QOQ7aBwZr8P",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘மாணவர்களின் முயற்சியைக் கண்டு ஆசிரியர் பாராட்டினார்’ என்ற தொடரில், ‘பாராட்டு’ என்ற சொல்லுக்கு நேர் எதிரான செயல் எது?",
+    "options": [
+      "இகழ்ச்சி",
+      "உயர்ச்சி",
+      "தீயொழுக்கம்",
+      "அழுகை"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "பாராட்டு என்பது புகழ்ந்து கூறுதல்; அதற்கு நேர் எதிரானது குறைகூறி இகழ்தல்.",
+    "active": true
+  },
+  {
+    "id": "5LNAYGymsQBdxusZFTN5",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘உண்மை பேசுவதே வாய்மை’ என்ற கருத்தில், ‘வாய்மை’ என்ற சொல்லுக்கு நேர் எதிரான சொல் எது?",
+    "options": [
+      "பொய்மை",
+      "நல்லொழுக்கம்",
+      "இனிமை",
+      "கனவு"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "வாய்மை என்பது உண்மை பேசுதல்; அதற்கு நேர் எதிரானது பொய்மை.",
+    "active": true
+  },
+  {
+    "id": "5hOrKaDI8DQKPdlnmhvp",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘துன்னலர் வந்த வழியை நண்பர்கள் நன்கு அறிவர்’ என்ற கருத்தில், ‘துன்னலர்’ என்பதன் எதிர்ச்சொல்லாக அமையும் சொல் எது?",
+    "options": [
+      "வருந்தாத",
+      "அழியாத",
+      "நண்பர்",
+      "நிலையற்ற பொருள்"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "துன்னலர் என்பது பகைவரைக் குறிக்கும்; அதற்கு நேர் எதிரானவர் நண்பர்.",
+    "active": true
+  },
+  {
+    "id": "5lv7j5EkZ5x5k7a6WmAj",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவனுக்குப் புதிய செயலைக் கற்பதில் ஆர்வம் குறைவு’ என்ற தொடரில், ‘ஆர்வம்’ என்ற சொல்லுக்கு நேர் எதிரான சொல் எது?",
+    "options": [
+      "அச்சம்",
+      "பகைமை",
+      "பெருமிதம்",
+      "விருப்பமின்மை"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "ஆர்வம் என்பது விருப்பத்தின் வெளிப்பாடு; அதற்கு நேர் எதிரானது விருப்பமின்மை.",
+    "active": true
+  },
+  {
+    "id": "6vJgKgwZjnxD7SdJ2aUR",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவன் புகழ்சால் செயல்களையே செய்து வந்தான்’ என்ற தொடரில், ‘புகழ்சால்’ என்பதற்கு நேர் எதிரான விளைவைத் தரும் சொற்றொடர் எது?",
+    "options": [
+      "வெறுத்து",
+      "விலகி இருப்பவர்",
+      "கீழோர்",
+      "பழியைத் தரும்"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "புகழ் தரும் செயலுக்கு நேர் எதிரானது பழியைத் தரும் செயல்.",
+    "active": true
+  },
+  {
+    "id": "76PGxIcg2DH1X6wvK7ft",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்ச்சொல் - அறிமுகம்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘வெற்றி’ மற்றும் ‘தோல்வி’ ஆகிய சொற்கள் எவ்வகையைச் சேர்ந்தவை?",
+    "options": [
+      "எதிர்ச்சொல் ஜோடி",
+      "ஒத்த சொற்கள்",
+      "இணைச்சொற்கள்",
+      "வேற்றுச்சொற்கள்"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "இரண்டும் ஒன்றுக்கொன்று நேர்மாறான பொருளைத் தருவதால் இவை எதிர்ச்சொல் ஜோடி ஆகும்.",
+    "active": true
+  },
+  {
+    "id": "7Hsf4t5PmgX8B2KrfPfI",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Easy",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘இனிப்பு’ என்பதற்கு நேர் எதிரான சுவை குறிக்கும் சொல் எது?",
+    "options": [
+      "கசப்பு",
+      "கீழ்",
+      "மேடு",
+      "பள்ளம்"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "இனிப்பு என்பது இனிய சுவையையும், கசப்பு அதற்கு நேர் எதிரான சுவையையும் குறிக்கும்.",
+    "active": true
+  },
+  {
+    "id": "7uUuNQk4FbgDjuG71Qq2",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘ஊரார் இருவரையும் பார்த்து, நட்பு கொண்டவர்கள் பகைமை கொண்டவர்களாக மாறிவிட்டார்கள்’ என்ற தொடரில், ‘நட்டல்’ என்ற செயலுக்கு நேர் எதிரான செயல் எது?",
+    "options": [
+      "புகழ்ந்துரைத்தல்",
+      "இன்பம்",
+      "அழுதல்",
+      "பகைமை கொள்ளுதல்"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "நட்டல் என்பது நட்பு கொள்ளுதல்; அதற்கு நேர் எதிரானது பகைமை கொள்ளுதல்.",
+    "active": true
+  },
+  {
+    "id": "83UL7MQV7omc6avfgeVo",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவன் பெரியோரின் அறிவுரையை உவந்து ஏற்றான்’ என்ற தொடரில், ‘உவந்து’ என்பதற்கு நேர் எதிரான மனநிலையைக் குறிக்கும் சொல் எது?",
+    "options": [
+      "வெறுத்து",
+      "அண்மை",
+      "பழியைத் தரும்",
+      "கீழோர்"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "உவந்து என்பது மகிழ்ச்சியுடன் ஏற்பதைக் குறிக்கும்; அதற்கு நேர் எதிரானது வெறுத்து ஒதுக்குவது.",
+    "active": true
+  },
+  {
+    "id": "8KU1OkyYjnLTReXNCiTH",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘இன்சொல் பேசுபவரிடம் எல்லோரும் நட்புடன் பழகுவர்’ என்ற கருத்தில், ‘இன்சொல்’ என்பதற்கு நேர் எதிரான சொல் எது?",
+    "options": [
+      "தீமை",
+      "வன்சொல்",
+      "வளமை",
+      "வெறுத்து"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "இன்சொல் இனிமையான சொல்; வன்சொல் கடுமையான சொல்.",
+    "active": true
+  },
+  {
+    "id": "8OhQDlo0osYUxcWPWW53",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்மறைச் சொற்கள்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "முன்னிலை பன்மை எதிர்மறை வினைமுற்று எது?",
+    "options": [
+      "நீ அல்லை",
+      "அவர் அல்லர்",
+      "அவை அல்ல",
+      "நீவீர் அல்லீர்"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "முன்னிலை பன்மையில் எதிர்மறை வினைமுற்று ‘நீவீர் அல்லீர்’ ஆகும். ‘நீ அல்லை’ முன்னிலை ஒருமை.",
+    "active": true
+  },
+  {
+    "id": "8xSJzZVGDqNi6fINNipJ",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்மறைச் சொற்கள்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "படர்க்கை பலர்பால் எதிர்மறை வினைமுற்று எது?",
+    "options": [
+      "அவள் அல்லள்",
+      "அவன் அல்லன்",
+      "அஃது அன்று",
+      "அவர் அல்லர்"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "படர்க்கை பலர்பாலில் எதிர்மறை வினைமுற்று ‘அவர் அல்லர்’ ஆகும்.",
+    "active": true
+  },
+  {
+    "id": "AHGGvc5WCSq0xPLiaJpP",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘இம்முயற்சி எளிது என்று நினைத்தேன்; ஆனால் அது மிகவும் கடினமாக இருந்தது’ என்ற தொடரில், ‘எளிது’ என்பதற்கு நேர் எதிரான சொல் எது?",
+    "options": [
+      "இரவு",
+      "இகழ்ச்சி",
+      "அரிது",
+      "நட்பு"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "எளிது என்பது எளிமையைக் குறிக்கும்; அதற்கு நேர் எதிரானது அரிது, அதாவது கடினமானது.",
+    "active": true
+  },
+  {
+    "id": "AsLPzhrdNAMBfEXsEVZ6",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "பழைய நூல்களில் ‘ஈனும்’ என்ற சொல் கொடுக்கும் பொருளில் இடம்பெறும்போது, அதன் எதிர்ச்சொல்லாகக் கொள்ளப்படும் சொல் எது?",
+    "options": [
+      "பெறும்",
+      "விருப்பமின்மை",
+      "பகை",
+      "அன்பில்லாதவர்"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "ஈதல் (கொடுத்தல்) வினைக்கு நேர் எதிராகப் பெறுதல் வினை அமைகிறது.",
+    "active": true
+  },
+  {
+    "id": "E4pZTIF4uBf4DE0jHRwD",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘தன் குடும்பத்தோடு வாழ்ந்து, பிறருக்கு உதவும் வாழ்க்கை நெறி’ என்பதற்கு நேர் எதிரான வாழ்க்கை நெறி எது?",
+    "options": [
+      "நல்லவர்",
+      "இல்லறம்",
+      "நன்மை",
+      "தீயொழுக்கம்"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "குடும்ப வாழ்க்கையுடன் கூடிய நெறி இல்லறம்; அதற்கு நேர் எதிரானது துறவறம். இங்கு கேட்கப்படுவது துறவறத்தின் எதிர்ப்பக்கம்.",
+    "active": true
+  },
+  {
+    "id": "EAIwE8xjIMr7ZbpbiuD2",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்ச்சொல் - அறிமுகம்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘இன்பம்’ மற்றும் ‘துன்பம்’ பற்றிய கூற்று எது சரி?",
+    "options": [
+      "இரண்டும் ஒரே பொருளைத் தரும் ஒத்த சொற்கள்",
+      "இரண்டும் ஒரே பாலைக் குறிக்கும் சொற்கள்",
+      "இரண்டும் வினைமுற்று வடிவங்கள்",
+      "இரண்டும் நேர்மாறான பொருளைத் தரும் எதிர்ச்சொல் ஜோடி"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "இன்பம் – துன்பம் நேர்மாறான பொருளுடைய எதிர்ச்சொற்கள்; ஒத்த சொற்கள் அல்ல.",
+    "active": true
+  },
+  {
+    "id": "ECjmu1bI5ZcaAKC0l9Hy",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்மறைச் சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "கீழ்க்காண்பவற்றுள் பொருந்தாததைத் தேர்ந்தெடுக்க.",
+    "options": [
+      "நான் அல்லேன்",
+      "அவன் அல்லன்",
+      "அவள் அல்லள்",
+      "அவர் அல்லர்"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "அவன் அல்லன், அவள் அல்லள், அவர் அல்லர் ஆகியவை படர்க்கை எதிர்மறை வினைமுற்றுகள்; நான் அல்லேன் தன்மை ஒருமை.",
+    "active": true
+  },
+  {
+    "id": "ErqkJWDDB3yFY5df5xfB",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "கூற்று I: ‘உருகுவார்’ என்பதன் எதிர்ச்சொல் ‘வருந்த மாட்டார்’. கூற்று II: ‘வருந்த மாட்டார்’ என்பது ‘உருகுவார்’ என்பதற்கு ஒத்த சொல். சரியானது எது?",
+    "options": [
+      "கூற்று I மட்டும் சரி",
+      "கூற்று II மட்டும் சரி",
+      "கூற்று I மற்றும் II சரி",
+      "கூற்று I மற்றும் II தவறு"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "உருகுவார் × வருந்த மாட்டார் என்பது எதிர்ச்சொல் இணை; அவை ஒத்த சொற்கள் அல்ல. எனவே கூற்று I மட்டும் சரி.",
+    "active": true
+  },
+  {
+    "id": "FnyWUoTTcejNGFHeiNBx",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்மறைச் சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "பொருந்தாத இணையைத் தேர்ந்தெடுக்க.",
+    "options": [
+      "அஃது அன்று – ஒன்றன்பால்",
+      "நீ அல்லை – பலர்பால்",
+      "அவை அல்ல – பலவின்பால்",
+      "அவள் அல்லள் – பெண்பால் ஒருமை"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "‘நீ அல்லை’ முன்னிலை ஒருமை வினைமுற்று; அதைப் பலர்பால் என்பது தவறு.",
+    "active": true
+  },
+  {
+    "id": "Fot7IReRtLgvWoDdbbV6",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Easy",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘முதுமை’ என்ற நிலைக்கு நேர் எதிரான வயது நிலையைக் குறிக்கும் சொல் எது?",
+    "options": [
+      "தாழ்வு",
+      "வேற்றுமை",
+      "இளமை",
+      "இறக்கம்"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "முதுமை வயது முதிர்ந்த நிலை; அதற்கு நேர் எதிரானது இளமை.",
+    "active": true
+  },
+  {
+    "id": "GzMIrRB4sciItZKI4ZW1",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘மரத்தின் உம்பர் கிளையில் பறவை அமர்ந்திருந்தது’ என்ற தொடரில், ‘உம்பர்’ என்பதற்கு நேர் எதிரான திசை எது?",
+    "options": [
+      "மேடு",
+      "பகை",
+      "கசப்பு",
+      "கீழே"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "உம்பர் என்பது மேல்திசையைக் குறிக்கும்; அதற்கு நேர் எதிரானது கீழே.",
+    "active": true
+  },
+  {
+    "id": "H5O1Tic06lRAClbmHokm",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘பள்ளத்தில் நீர் தேங்கியது’ என்ற தொடரில், ‘பள்ளம்’ என்ற இடத்தின் நேர் எதிரான நிலத்தோற்றம் எது?",
+    "options": [
+      "கீழ்",
+      "கசப்பு",
+      "மேடு",
+      "கீழே"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "பள்ளம் தாழ்ந்த இடம்; அதற்கு நேர் எதிரானது உயர்ந்த இடமாகிய மேடு.",
+    "active": true
+  },
+  {
+    "id": "I5gkCAqWLn2igUk82T8c",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்மறைச் சொற்கள்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘வேறு, உண்டு, இல்லை’ ஆகிய சொற்கள் எதற்குப் பொதுவானவை?",
+    "options": [
+      "தன்மைக்கு மட்டும்",
+      "படர்க்கைக்கு மட்டும்",
+      "மூவிடத்திற்கும் ஐம்பாலுக்கும்",
+      "முன்னிலைக்கு மட்டும்"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "‘வேறு, உண்டு, இல்லை’ ஆகியவை மூவிடம், ஐம்பால் ஆகிய அனைத்திற்கும் பொதுவான சொற்கள்.",
+    "active": true
+  },
+  {
+    "id": "IFVKo9R4vbxPnFfJiSpH",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Easy",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘பகல்’ என்பதற்கு நேர் எதிரான பொழுது எது?",
+    "options": [
+      "நட்பு",
+      "இகழ்ச்சி",
+      "இரவு",
+      "அழுகை"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "பகல் என்பது ஒளி உள்ள நேரம்; அதற்கு நேர் எதிரானது இரவு.",
+    "active": true
+  },
+  {
+    "id": "INgNGxmon3k9P60VUnPA",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘இளையோர் பெரியோரை மதிக்க வேண்டும்’ என்ற கருத்தில், ‘இளையோர்’ என்பதற்கு நேர் எதிரானவர்கள் யார்?",
+    "options": [
+      "வருந்தம்",
+      "வேற்றுமை",
+      "பேதை",
+      "முதியோர்"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "இளையோர் வயதில் இளையவர்; அதற்கு நேர் எதிரானவர்கள் வயதில் மூத்த முதியோர்.",
+    "active": true
+  },
+  {
+    "id": "Ij6Yx6bBnQ1FCyMxFnlu",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘இகல் கொண்ட இருவருக்கிடையே சமாதானம் ஏற்பட்டது’ என்ற தொடரில், ‘இகல்’ என்பதற்கு நேர் எதிரான மனநிலை எது?",
+    "options": [
+      "இன்பம்",
+      "அறிவுடையார்",
+      "நட்பு",
+      "துன்பம்"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "இகல் என்பது பகை அல்லது மாறுபாடு; அதற்கு நேர் எதிரானது நட்பு.",
+    "active": true
+  },
+  {
+    "id": "JPFRaBISDXFRJ3fXoxom",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவன் பல அல்லல்களைக் கடந்து வாழ்ந்தான்’ என்ற தொடரில், ‘அல்லல்’ என்பதற்கு நேர் எதிரான நிலை எது?",
+    "options": [
+      "இன்பம்",
+      "வருத்தம்",
+      "புகழ்ந்துரைத்தல்",
+      "செலுத்தாத"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "அல்லல் என்பது துன்பம்; அதற்கு நேர் எதிரானது இன்பம்.",
+    "active": true
+  },
+  {
+    "id": "KP4miPdYOAxO9qc7x0Q5",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘பேரிலக்கியங்கள் பல்வேறு அறக் கருத்துகளை விளக்கின’ என்ற கூற்றில், ‘பேரிலக்கியங்கள்’ என்பதற்கு எதிரான இலக்கிய வகை எது?",
+    "options": [
+      "உயர்ந்தவர்",
+      "சிற்றிலக்கியங்கள்",
+      "ஒற்றுமை",
+      "நட்பு"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "பேரிலக்கியம் பெரிய அளவிலான இலக்கியம்; அதற்கு எதிரானது சிறிய அளவிலான சிற்றிலக்கியங்கள்.",
+    "active": true
+  },
+  {
+    "id": "KhEOYViLKxcr491Vl7AQ",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்ச்சொல் - அறிமுகம்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "ஒரு சொல்லிற்கு நேர்மாறான அல்லது முரணான பொருளைத் தரும் சொல் எவ்வாறு அழைக்கப்படுகிறது?",
+    "options": [
+      "வேற்றுச்சொல்",
+      "ஒத்தசொல்",
+      "இணைச்சொல்",
+      "எதிர்ச்சொல்"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "நேர்மாறான பொருளைத் தரும் சொல் எதிர்ச்சொல் எனப்படும்; ஒத்த பொருளைத் தருவது ஒத்தசொல்.",
+    "active": true
+  },
+  {
+    "id": "LPfaT1kCnSl9cadZXmEY",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘பேதையார் கூட்டத்தில் சொல்லும் கருத்து பயனற்றது’ என்ற கூற்றில், ‘பேதையார்’ என்பதற்கு நேர் எதிரானவர் யார்?",
+    "options": [
+      "துன்பம்",
+      "அழுதல்",
+      "பகை",
+      "அறிவுடையார்"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "பேதையார் அறிவற்றவர்; அதற்கு நேர் எதிரானவர் அறிவுடையார்.",
+    "active": true
+  },
+  {
+    "id": "M08vk3EHktS3AvkohdkX",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘தவறு செய்த மாணவனை ஆசிரியர் இடித்துரைத்தார்’ என்ற தொடரில், ‘இடித்தல்’ என்பதற்கு நேர் எதிரான செயல் எது?",
+    "options": [
+      "பகைமை கொள்ளுதல்",
+      "இன்பம்",
+      "செலுத்தாத",
+      "புகழ்ந்துரைத்தல்"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "இடித்தல் கடிந்து குறை கூறுதல்; அதற்கு நேர் எதிரானது புகழ்ந்துரைத்தல்.",
+    "active": true
+  },
+  {
+    "id": "MGF5hlZ4HVbrAeIlvTiC",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘மெய்ப்பொருளை அறிந்தவர் நிலையற்ற பொருளில் மயங்கார்’ என்ற கருத்தில், ‘மெய்ப்பொருள்’ என்பதற்கு நேர் எதிரானது எது?",
+    "options": [
+      "அழியாத",
+      "நிலையற்ற பொருள்",
+      "மெதுவாக",
+      "வருந்த மாட்டார்"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "மெய்ப்பொருள் நிலையான உண்மைப் பொருள்; அதற்கு நேர் எதிரானது நிலையற்ற பொருள்.",
+    "active": true
+  },
+  {
+    "id": "N5qbBMbYJhDu0LDXu6DZ",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘காமுறுவர் பலர் உள்ளனர்; ஆனால் அவர்களில் சிலர் விரும்பாதவர்’ — இத்தொடரில், ‘காமுறுவர்’ என்பதற்கு நேர் எதிரான சொல் எது?",
+    "options": [
+      "விரும்பாதவர்",
+      "அரிது",
+      "பாதுகாப்பின்மை",
+      "ஒற்றுமை"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "காமுறுவர் விரும்புபவர்; அதற்கு நேர் எதிரானவர் விரும்பாதவர்.",
+    "active": true
+  },
+  {
+    "id": "Na9eNIQiR7NUTAqBAvl0",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவர்களுக்கிடையே நண்பு வளர்ந்தது’ என்ற தொடரில், ‘நண்பு’ என்பதற்கு நேர் எதிரான உறவு எது?",
+    "options": [
+      "மேடு",
+      "பகை",
+      "கீழே",
+      "விருப்பமின்மை"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "நண்பு நட்பைக் குறிக்கும்; அதற்கு நேர் எதிரானது பகை.",
+    "active": true
+  },
+  {
+    "id": "O5saCKFsBQijiJKU3iu6",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘நன்கணியர் அருகில் இருப்பார்; ஆனால் ஒருவர் அவரிடமிருந்து விலகி இருந்தார்’ என்ற கூற்றில், ‘நன்கணியர்’ என்பதற்கு நேர் எதிரானவர் யார்?",
+    "options": [
+      "வெறுத்து",
+      "அண்மை",
+      "விலகி இருப்பவர்",
+      "வாடாத மரம்"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "நன்கணியர் நெருங்கி இருப்பவர்; அதற்கு நேர் எதிரானவர் விலகி இருப்பவர்.",
+    "active": true
+  },
+  {
+    "id": "Oh2BCSPeDNkP0Okzv9vW",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்மறைச் சொற்கள்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "பெண்பால் ஒருமை, படர்க்கை எதிர்மறை வினைமுற்று எது?",
+    "options": [
+      "அவர் அல்லர்",
+      "அவள் அல்லள்",
+      "அவன் அல்லன்",
+      "அவை அல்ல"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "படர்க்கை பெண்பால் ஒருமையில் எதிர்மறை வினைமுற்று ‘அவள் அல்லள்’ ஆகும்.",
+    "active": true
+  },
+  {
+    "id": "PJGqyo5tm8ihsetsfweO",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்மறைச் சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "கூற்று I: ‘அஃது அன்று’ ஒன்றன்பால் எதிர்மறை வினைமுற்று. கூற்று II: ‘அவை அல்ல’ ஒன்றன்பால் எதிர்மறை வினைமுற்று. சரியானது எது?",
+    "options": [
+      "கூற்று II மட்டும் சரி",
+      "கூற்று I மட்டும் சரி",
+      "கூற்று I மற்றும் II சரி",
+      "கூற்று I மற்றும் II தவறு"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "‘அஃது அன்று’ ஒன்றன்பால்; ‘அவை அல்ல’ பலவின்பால். எனவே கூற்று I மட்டும் சரி.",
+    "active": true
+  },
+  {
+    "id": "Pm4OEfBWYIj6qIl49jZe",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Easy",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘உயர்வு’ என்பதற்கு நேர் எதிரான நிலை எது?",
+    "options": [
+      "தாழ்வு",
+      "வேற்றுமை",
+      "முதியோர்",
+      "சிரிப்பு"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "உயர்வு மேல்நிலையைக் குறிக்கும்; அதற்கு நேர் எதிரானது தாழ்வு.",
+    "active": true
+  },
+  {
+    "id": "QWsO0ANykm8nZq0Drncy",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘மரத்தின் மேல் கிளையில் குரங்கு இருந்தது; கீழ் கிளையில் பறவை இருந்தது’ என்ற தொடரில், ‘மேல்’ என்பதற்கு நேர் எதிரான திசை சொல் எது?",
+    "options": [
+      "நடு",
+      "கீழ்",
+      "கசப்பு",
+      "உள்"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "மேல் என்பது உயரத்தைக் குறிக்கும்; அதற்கு நேர் எதிரானது கீழ்.",
+    "active": true
+  },
+  {
+    "id": "RXxiD4yDBtHL6csHndS1",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘வேற்றுமை’ என்பதற்கு நேர் எதிரான மனநிலை சொல் எது?",
+    "options": [
+      "நட்பு",
+      "விரும்பாதவர்",
+      "ஒற்றுமை",
+      "அரிது"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "வேற்றுமை வேறுபாட்டைக் குறிக்கும்; அதற்கு நேர் எதிரானது ஒற்றுமை.",
+    "active": true
+  },
+  {
+    "id": "SDp7Qf2O31M8H03XH4KM",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Easy",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அழுகை’ என்பதற்கு நேர் எதிரான உணர்வு எது?",
+    "options": [
+      "இறக்கம்",
+      "இளமை",
+      "சிரிப்பு",
+      "தீமை"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "அழுகை துயரத்தின் வெளிப்பாடு; அதற்கு நேர் எதிரானது சிரிப்பு.",
+    "active": true
+  },
+  {
+    "id": "Si9SmkpQ4dx7M7ol8vXR",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அரசன் தன் நாட்டைக் காப்பாற்ற ஏமாப்பு பெற்றிருந்தான்’ என்ற தொடரில், ‘ஏமாப்பு’ என்பதற்கு நேர் எதிரான நிலை எது?",
+    "options": [
+      "பாதுகாப்பின்மை",
+      "விரும்பாதவர்",
+      "ஒற்றுமை",
+      "நட்பு"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "ஏமாப்பு பாதுகாப்பைக் குறிக்கும்; அதற்கு நேர் எதிரானது பாதுகாப்பின்மை.",
+    "active": true
+  },
+  {
+    "id": "StaHfltprr9coFfQX1of",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவன் அமர்ந்து கேட்ட கதை அனைவருக்கும் பிடித்தது’ என்ற தொடரில், ‘அமர்ந்து’ என்பதற்கு நேர் எதிரான மனநிலை எது?",
+    "options": [
+      "பள்ளம்",
+      "வன்சொல்",
+      "செழுமை",
+      "வெறுத்து"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "அமர்ந்து விரும்பி ஏற்பதைக் குறிக்கும்; அதற்கு நேர் எதிரானது வெறுத்து ஒதுக்குவது.",
+    "active": true
+  },
+  {
+    "id": "SuDUe3StXwZh523Tbh7v",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘மடி’ என்ற சோம்பல் நிலைக்கு நேர் எதிரான பண்பு எது?",
+    "options": [
+      "தீமை",
+      "நகை",
+      "வளமை",
+      "சுறுசுறுப்பு"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "மடி சோம்பலைக் குறிக்கும்; அதற்கு நேர் எதிரானது சுறுசுறுப்பு.",
+    "active": true
+  },
+  {
+    "id": "T7nYIxVhSjEVWEHfVs0t",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்மறைச் சொற்கள்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "பலவின் பால் எதிர்மறை வினைமுற்று எது?",
+    "options": [
+      "அவை அல்ல",
+      "அஃது அன்று",
+      "அவர் அல்லர்",
+      "நாம் அல்லோம்"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "பலவின்பாலில் எதிர்மறை வினைமுற்று ‘அவை அல்ல’ ஆகும்.",
+    "active": true
+  },
+  {
+    "id": "TlTsHQN4fdksaD1sY25I",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்மறைச் சொற்கள்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "முன்னிலை ஒருமை எதிர்மறை வினைமுற்று எது?",
+    "options": [
+      "அவன் அல்லன்",
+      "அவள் அல்லள்",
+      "நீவீர் அல்லீர்",
+      "நீ அல்லை"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "முன்னிலை ஒருமையில் எதிர்மறை வினைமுற்று ‘நீ அல்லை’ ஆகும்.",
+    "active": true
+  },
+  {
+    "id": "UC23WHoUHnz1N70r6qub",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘குழந்தையின் நகுதல் அனைவரையும் மகிழ்வித்தது’ என்ற தொடரில், ‘நகுதல்’ என்பதற்கு நேர் எதிரான செயல் எது?",
+    "options": [
+      "சினம்",
+      "வெறுத்தல்",
+      "அழுதல்",
+      "பகைமை"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "நகுதல் சிரித்தல்; அதற்கு நேர் எதிரானது அழுதல்.",
+    "active": true
+  },
+  {
+    "id": "UPnqNtd7UxQlUr9XRiDU",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘சாயினும் உயர்ந்த தன்மை அழியாதது’ என்ற கருத்தில், ‘சாயினும்’ என்பதற்கு நேர் எதிரான சொல் எது?",
+    "options": [
+      "வருந்தாத",
+      "நண்பர்",
+      "அழியாத",
+      "இன்பம்"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "சாயினும் அழிந்தாலும் என்ற பொருள்; அதற்கு நேர் எதிரானது அழியாத.",
+    "active": true
+  },
+  {
+    "id": "UT5XMxsgVnqHlV4Cs38H",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘நண்பரின் வெற்றியைக் கண்டு அவன் உவப்ப அடைந்தான்’ என்ற தொடரில், ‘உவப்ப’ என்பதற்கு நேர் எதிரான மன உணர்வு எது?",
+    "options": [
+      "மெதுவாக",
+      "வருந்த",
+      "செல்வர்",
+      "வறியவர்"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "உவப்ப மகிழ்ச்சியைக் குறிக்கும்; அதற்கு நேர் எதிரானது வருந்த.",
+    "active": true
+  },
+  {
+    "id": "UTQNBxB8NYSEJ2QMO2YJ",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘மழை பெய்து பள்ளம் நிரம்பியது; ஆனால் அவல் பகுதி வறண்டது’ என்ற தொடரில், ‘அவல்’ என்பதற்கு நேர் எதிரான நிலத்தோற்றம் எது?",
+    "options": [
+      "அன்பில்லாதவர்",
+      "கசப்பு",
+      "இளமை",
+      "மேடு"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "அவல் தாழ்ந்த நிலத்தைக் குறிக்கும்; அதற்கு நேர் எதிரானது மேடு.",
+    "active": true
+  },
+  {
+    "id": "VUmJaHNXHGOlXyZsXqBZ",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘கயவர் பொருளை வைத்து பெருமை பேசுவர்’ என்ற கருத்தில், ‘கயவர்’ என்பதற்கு நேர் எதிரானவர் யார்?",
+    "options": [
+      "செல்வர்",
+      "இளையோர்",
+      "மேல்குடிமுடையார்",
+      "பேதையார்"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "கயவர் இழிந்தவர்; அதற்கு நேர் எதிரானவர் உயர்குடியில் பிறந்த மேல்குடிமுடையார்.",
+    "active": true
+  },
+  {
+    "id": "WdlAjvMiRYD1ReYasYdj",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘நயமில பேச்சு ஒருவருக்கும் பயன் தராது’ என்ற கூற்றில், ‘நயமில’ என்பதற்கு நேர் எதிரான சொல் எது?",
+    "options": [
+      "வருத்தம்",
+      "இனிமை",
+      "கீழான பொருள்",
+      "அறிவற்றவர்"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "நயமில இனிமையற்றது என்று பொருள்; அதற்கு நேர் எதிரானது இனிமை.",
+    "active": true
+  },
+  {
+    "id": "X0fIXMclNOQ9fd21jpyZ",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அரு’ என்பது கண்ணுக்குத் தெரியாத பொருளைக் குறிக்கும் சொல். இதற்கு நேர் எதிரான சொல் எது?",
+    "options": [
+      "அருள்",
+      "அறம்",
+      "உருவம்",
+      "அறிவு"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "அரு உருவமற்ற பொருளைக் குறிக்கும்; அதற்கு நேர் எதிரானது உருவம்.",
+    "active": true
+  },
+  {
+    "id": "XhJWzhsrSe4WEdFt4Ggv",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘ஊரில் மூத்தோர் பஞ்சாயத்தில் தீர்ப்புக் கூறுவர்’ என்ற தொடரில், ‘மூத்தோர்’ என்பதற்கு நேர் எதிரானவர் யார்?",
+    "options": [
+      "சிறியோர்",
+      "தலைவர்",
+      "புலவர்",
+      "வீரர்"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "மூத்தோர் வயதில் பெரியவர்; அதற்கு நேர் எதிரானவர் சிறியோர்.",
+    "active": true
+  },
+  {
+    "id": "b6gmzDhXSxaUA2oFXiHS",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவன் புரை இல்லாத வாழ்க்கை நடத்தினான்’ என்ற தொடரில், ‘புரை’ என்பதற்கு நேர் எதிரான நிலை எது?",
+    "options": [
+      "முதியோர்",
+      "குற்றமில்லாத",
+      "வருந்தம்",
+      "பேதை"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "புரை குற்றத்தைக் குறிக்கும்; அதற்கு நேர் எதிரானது குற்றமில்லாத நிலை.",
+    "active": true
+  },
+  {
+    "id": "cc219Zsm5NcMv1Zu4BX2",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Easy",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘தீமை’ என்பதற்கு நேர் எதிரான சொல் எது?",
+    "options": [
+      "வருத்தம்",
+      "நன்மை",
+      "நல்லவர்",
+      "இல்லறம்"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "தீமை தீய விளைவைத் தரும்; அதற்கு நேர் எதிரானது நன்மை.",
+    "active": true
+  },
+  {
+    "id": "dGddnV2gW3bBE4yw6qEw",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘மருள் சூழ்ந்த மனம் பொருளைக் காணாது’ என்ற கருத்தில், ‘மருள்’ என்பதற்கு நேர் எதிரான சொல் எது?",
+    "options": [
+      "தெருள்",
+      "அருள்",
+      "உருள்",
+      "பொருள்"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "மருள் மயக்கம்; அதற்கு நேர் எதிரானது தெருள், அதாவது தெளிவு.",
+    "active": true
+  },
+  {
+    "id": "gF6jUnGdKBrQcE7KG64Z",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்ச்சொல் - அறிமுகம்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "கீழ்க்கண்டவற்றுள் எதிர்ச்சொல் ஜோடி எது?",
+    "options": [
+      "வீடு – கூடு",
+      "பகை – நட்பு",
+      "நிலம் – கடல்",
+      "நல்ல – நீண்ட"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "பகை × நட்பு ஆகியவை நேர்மாறான பொருளுடைய எதிர்ச்சொல் ஜோடி.",
+    "active": true
+  },
+  {
+    "id": "gc17r1Zkgk0PbU0g0LWS",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவன் சொன்ன சொல் சுடும்’ என்ற தொடரில், ‘சுடும்’ என்பதற்கு நேர் எதிரான நிலை எது?",
+    "options": [
+      "வருந்தாத",
+      "நண்பர்",
+      "அழியாத",
+      "வருந்தம்"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "சுடும் துன்புறுத்தும் தன்மை; அதற்கு நேர் எதிரானது வருந்தாத, அதாவது துன்பம் தராதது.",
+    "active": true
+  },
+  {
+    "id": "gmrtCt4qUXd5S2XtrzAW",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘பராபரம் பற்றிய சிந்தனை உயர்ந்தது’ என்ற கருத்தில், ‘பராபரம்’ என்பதற்கு நேர் எதிரான பொருள் எது?",
+    "options": [
+      "பகை",
+      "அறிவற்றவர்",
+      "நன்மை",
+      "கீழான பொருள்"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "பராபரம் மேலான பொருள்; அதற்கு நேர் எதிரானது கீழான பொருள்.",
+    "active": true
+  },
+  {
+    "id": "i1lT5sXlnTXrC9NG05OP",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவன் ஆன்ற அறிவுடையவன்’ என்ற தொடரில், ‘ஆன்ற’ என்பதற்கு நேர் எதிரான நிலை எது?",
+    "options": [
+      "நிறைந்த",
+      "தாழ்ந்த",
+      "பகை",
+      "இனிமை"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "ஆன்ற உயர்ந்த நிலையைக் குறிக்கும்; அதற்கு நேர் எதிரானது தாழ்ந்த.",
+    "active": true
+  },
+  {
+    "id": "iEfRDNVhY1Vr4VVvdhsr",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவன் கல்லைக் கடலில் உய்த்து எறிந்தான்’ என்ற தொடரில், ‘உய்த்து’ என்பதற்கு நேர் எதிரான செயல் எது?",
+    "options": [
+      "இன்பம்",
+      "செலுத்தாத",
+      "புகழ்ந்துரைத்தல்",
+      "வருத்தம்"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "உய்த்து என்பது செலுத்துதல்; அதற்கு நேர் எதிரானது செலுத்தாத.",
+    "active": true
+  },
+  {
+    "id": "imBN7tFaUswnPGpaSIqv",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘துவ்வாமை நீங்கி வளமை பெருகியது’ என்ற கூற்றில், ‘துவ்வாமை’ என்பதற்கு நேர் எதிரான நிலை எது?",
+    "options": [
+      "வன்சொல்",
+      "வளமை",
+      "சிரிப்பு",
+      "தீமை"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "துவ்வாமை வளமின்மையைக் குறிக்கும்; அதற்கு நேர் எதிரானது வளமை.",
+    "active": true
+  },
+  {
+    "id": "j4WfaDsp0fX6f75ezy19",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்மறைச் சொற்கள்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "தன்மை பன்மை எதிர்மறை வினைமுற்று எது?",
+    "options": [
+      "நான் அல்லேன்",
+      "நாம் அல்லோம்",
+      "நீவீர் அல்லீர்",
+      "நீ அல்லை"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "தன்மை பன்மையில் எதிர்மறை வினைமுற்று ‘நாம் அல்லோம்’ ஆகும்.",
+    "active": true
+  },
+  {
+    "id": "jBiUS5iOP0N2mnOfFsiR",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவன் பெற்ற ஆனந்தம் நீண்ட நாள் நீடிக்கவில்லை’ என்ற தொடரில், ‘ஆனந்தம்’ என்பதற்கு நேர் எதிரான உணர்வு எது?",
+    "options": [
+      "நல்லவர்",
+      "பகை",
+      "வருத்தம்",
+      "அறிவற்றவர்"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "ஆனந்தம் மகிழ்ச்சி; அதற்கு நேர் எதிரானது வருத்தம்.",
+    "active": true
+  },
+  {
+    "id": "jBk0um25CtzoSZAKt2YH",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘உணர்வு நல்லதாக இருந்தால் செயலும் நல்லதாகும்’ என்ற கருத்தில், ‘உணர்வு’ என்பதற்கு நேர் எதிரான மனநிலை எது?",
+    "options": [
+      "கீழோர்",
+      "தீய எண்ணம்",
+      "பழியைத் தரும்",
+      "இனிப்பான சொற்கள்"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "நல்ல உணர்வுக்கு நேர் எதிரானது தீய எண்ணம்.",
+    "active": true
+  },
+  {
+    "id": "jEux6ara3LeTDyYHPQXz",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவர் ஈரம் உள்ள நெஞ்சினர்’ என்ற தொடரில், ‘ஈரம்’ என்பதற்கு நேர் எதிரான பண்பு எது?",
+    "options": [
+      "நகை",
+      "வருத்தம்",
+      "பகை",
+      "இரக்கமின்மை"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "ஈரம் இரக்கத்தைக் குறிக்கும்; அதற்கு நேர் எதிரானது இரக்கமின்மை.",
+    "active": true
+  },
+  {
+    "id": "jHiDzaPZDWMabx9yUEXb",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘மலை ஏறுவது ஏற்றம்; இறங்குவது’ என்ற தொடரில் ‘ஏற்றம்’ என்பதற்கு நேர் எதிரான செயல் எது?",
+    "options": [
+      "வேற்றுமை",
+      "இளமை",
+      "சிரிப்பு",
+      "இறக்கம்"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "ஏற்றம் மேலே செல்வதைக் குறிக்கும்; அதற்கு நேர் எதிரானது இறக்கம்.",
+    "active": true
+  },
+  {
+    "id": "jf3J5I6adtkDQ3gkXye0",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘ஊக்கம் குன்றியவன் வெற்றி பெறுவது அரிது’ என்ற கருத்தில், ‘ஊக்கம்’ என்பதற்கு நேர் எதிரான நிலை எது?",
+    "options": [
+      "சோர்வு",
+      "நன்றி",
+      "வளமை",
+      "பாதுகாப்பு"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "ஊக்கம் உற்சாகத்தைக் குறிக்கும்; அதற்கு நேர் எதிரானது சோர்வு.",
+    "active": true
+  },
+  {
+    "id": "kWUgBo52wCexQO9Sm5i5",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘கடையர் செயல்கள் சமூகத்திற்குக் கேடு விளைவிக்கும்’ என்ற கூற்றில், ‘கடையர்’ என்பதற்கு நேர் எதிரானவர் யார்?",
+    "options": [
+      "செல்வர்",
+      "விரும்பாதவர்",
+      "உயர்ந்தவர்",
+      "ஒற்றுமை"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "கடையர் இழிந்தவர்; அதற்கு நேர் எதிரானவர் உயர்ந்தவர்.",
+    "active": true
+  },
+  {
+    "id": "mcHXDlgtMWoL80wOT2Wj",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்ச்சொல் - அறிமுகம்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘நன்மை தரும் செயல்களைச் செய்தல் சிறப்பு’ — இத்தொடரில் ‘நன்மை’ என்ற சொல்லின் எதிர்ச்சொல் எது?",
+    "options": [
+      "தீமை",
+      "இகழ்ச்சி",
+      "பகைமை",
+      "தோல்வி"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "நன்மை × தீமை என்பது எதிர்ச்சொல் ஜோடி.",
+    "active": true
+  },
+  {
+    "id": "mpPBbdZud5ylvuX7YDTB",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவன் மனத்தில் ஐயம் இருந்தது; பின்னர் உண்மை தெரிந்தது’ என்ற தொடரில், ‘ஐயம்’ என்பதற்கு நேர் எதிரான மனநிலை எது?",
+    "options": [
+      "ஊக்கம்",
+      "தெளிவு",
+      "சோர்வு",
+      "நட்பு"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "ஐயம் சந்தேகத்தைக் குறிக்கும்; அதற்கு நேர் எதிரானது தெளிவு.",
+    "active": true
+  },
+  {
+    "id": "nPQ8guHf9SqiLZrXpRI0",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘பாதுகாப்பு கருதி மக்கள் ஆபத்திலிருந்து அணுகு’ என்ற கருத்தில், ‘அணுகு’ என்பதற்கு நேர் எதிரான செயல் எது?",
+    "options": [
+      "விலகு",
+      "ஊக்கம்",
+      "உதிர்",
+      "அறிவு"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "அணுகு நெருங்குதல்; அதற்கு நேர் எதிரானது விலகுதல்.",
+    "active": true
+  },
+  {
+    "id": "nSUSyduQv2DxEVMUM2g2",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அல்லவை’ என்பதற்கு நேர் எதிரான சொல் எது?",
+    "options": [
+      "நல்லவை",
+      "மறுமை",
+      "வெள்ளை",
+      "நனவு"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "அல்லவை தீயவற்றைக் குறிக்கும்; அதற்கு நேர் எதிரானது நல்லவை.",
+    "active": true
+  },
+  {
+    "id": "nowQIip84WZjF3fMZQeR",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘ஆர்வலர் பலர் நூலகத்தில் கூடினர்’ என்ற தொடரில், ‘ஆர்வலர்’ என்பதற்கு நேர் எதிரானவர் யார்?",
+    "options": [
+      "பெறும்",
+      "பகை",
+      "கீழோர்",
+      "அன்பில்லாதவர்"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "ஆர்வலர் அன்புடையவர்; அதற்கு நேர் எதிரானவர் அன்பில்லாதவர்.",
+    "active": true
+  },
+  {
+    "id": "oBbDOW2xUGfHwnW1KysK",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவர்கள் அனைவரும் ஒருமித்துக் குரல் கொடுத்தனர்’ என்ற தொடரில், ‘ஒருமித்து’ என்பதற்கு நேர் எதிரான நிலை எது?",
+    "options": [
+      "பிளவுபட்டு",
+      "உதிர்ந்து",
+      "மறைந்து",
+      "நிலைத்து"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "ஒருமித்து ஒன்றுபட்டு என்பதைக் குறிக்கும்; அதற்கு நேர் எதிரானது பிளவுபட்டு.",
+    "active": true
+  },
+  {
+    "id": "ohbpPw2uuHEyE85xCp1S",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘நிகர் இல்லாத திறமை’ என்ற தொடரில், ‘நிகர்’ என்பதற்கு நேர் எதிரான நிலை எது?",
+    "options": [
+      "சமமான",
+      "சமமற்ற",
+      "ஒத்த",
+      "மேன்மையான"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "நிகர் சமம் என்பதைக் குறிக்கும்; அதற்கு நேர் எதிரானது சமமற்ற.",
+    "active": true
+  },
+  {
+    "id": "pApjuugNtveHAyxyP50L",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘நீரவர் அறிவுடன் பேசுவர்’ என்ற கூற்றில், ‘நீரவர்’ என்பதற்கு நேர் எதிரானவர் யார்?",
+    "options": [
+      "கீழான பொருள்",
+      "பகை",
+      "அறிவற்றவர்",
+      "நல்லவர்"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "நீரவர் அறிவுடையவர்; அதற்கு நேர் எதிரானவர் அறிவற்றவர்.",
+    "active": true
+  },
+  {
+    "id": "pEmHcfdT8kkfSh3Q7jUq",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்மறைச் சொற்கள்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "தன்மை ஒருமை எதிர்மறை வினைமுற்று எது?",
+    "options": [
+      "நீ அல்லை",
+      "அவன் அல்லன்",
+      "நாம் அல்லோம்",
+      "நான் அல்லேன்"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "தன்மை ஒருமையில் எதிர்மறை வினைமுற்று ‘நான் அல்லேன்’ ஆகும்.",
+    "active": true
+  },
+  {
+    "id": "pLyotOkl7k6YRFAXqIhX",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்மறைச் சொற்கள்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘பறவைகள் கூட்டில் இல்லை; அவை ____’ — வெற்றிடத்தை நிரப்பும் சரியான எதிர்மறை வினைமுற்று எது?",
+    "options": [
+      "அவர் அல்லர்",
+      "அவள் அல்லள்",
+      "அவை அல்ல",
+      "அவன் அல்லன்"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "பலவின்பாலான ‘அவை’ என்பதற்கு எதிர்மறை வினைமுற்று ‘அவை அல்ல’ ஆகும்.",
+    "active": true
+  },
+  {
+    "id": "qZXaEOhQSnH9B4a0bQ5C",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "எதிர்மறைச் சொற்கள்",
+    "difficulty": "Moderate",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவள் அல்லள்’ மற்றும் ‘அவன் அல்லன்’ இரண்டும் எந்த இடத்தைச் சார்ந்தவை?",
+    "options": [
+      "முன்னிலை ஒருமை",
+      "தன்மை பன்மை",
+      "படர்க்கை ஒருமை",
+      "படர்க்கை பன்மை"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "அவள், அவன் ஆகிய சொற்கள் படர்க்கை ஒருமையைச் சார்ந்தவை.",
+    "active": true
+  },
+  {
+    "id": "qqVTXZKv4GqCK5BpnpTo",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘இன்னா’ என்பதற்கு நேர் எதிரான நிலை எது?",
+    "options": [
+      "பகல்",
+      "மறுமை",
+      "நல்ல",
+      "நனவு"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "இன்னா துன்புறுத்தும் தன்மை; அதற்கு நேர் எதிரானது நல்ல.",
+    "active": true
+  },
+  {
+    "id": "s8O7uFsNcQxhQOg5HHWQ",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Easy",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘நல்ல’ என்பதற்கு நேர் எதிரான சொல் எது?",
+    "options": [
+      "பொய்மை",
+      "கனி",
+      "தீய",
+      "நனவு"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "நல்ல என்பதன் நேர் எதிர் தீய.",
+    "active": true
+  },
+  {
+    "id": "uodH2Zf9qmoAQqMLRF0r",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘அவன் நல்லொழுக்கம் உடையவன்’ என்ற கூற்றில், அதற்கு நேர் எதிரான பண்பு எது?",
+    "options": [
+      "நன்மை",
+      "இல்லறம்",
+      "தீயொழுக்கம்",
+      "உயர்ச்சி"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "நல்லொழுக்கத்திற்கு நேர் எதிரானது தீயொழுக்கம்.",
+    "active": true
+  },
+  {
+    "id": "vL3LaXO6fbNc6mm5lS54",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Easy",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘காய்’ என்பதற்கு நேர் எதிரான நிலை எது?",
+    "options": [
+      "வெள்ளை",
+      "நனவு",
+      "மென்மை",
+      "கனி"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "காய் முதிராத நிலை; அதற்கு நேர் எதிரானது கனி.",
+    "active": true
+  },
+  {
+    "id": "wkTLFCl84ijJoPRMIBeY",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘தாழ்ச்சி நிலையிலிருந்து உயர்ந்தவன்’ என்ற கருத்தில், ‘தாழ்ச்சி’ என்பதற்கு நேர் எதிரான நிலை எது?",
+    "options": [
+      "இல்லறம்",
+      "தீயொழுக்கம்",
+      "நனவு",
+      "உயர்ச்சி"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "தாழ்ச்சி தாழ்ந்த நிலை; அதற்கு நேர் எதிரானது உயர்ச்சி.",
+    "active": true
+  },
+  {
+    "id": "yAadkxf5eHWDJPF4TrrG",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘பூரிப்பு நிறைந்த முகத்தில் துயர் மறைந்தது’ என்ற தொடரில், ‘பூரிப்பு’ என்பதற்கு நேர் எதிரான உணர்வு எது?",
+    "options": [
+      "பகைமை",
+      "சோகம்",
+      "நகை",
+      "வீரம்"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "பூரிப்பு மகிழ்ச்சி; அதற்கு நேர் எதிரானது சோகம்.",
+    "active": true
+  },
+  {
+    "id": "yKH6BLNI5oOirpL7SOo3",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Easy",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘சிறுவன்’ என்பதற்கு நேர் எதிரான பாலைக் குறிக்கும் சொல் எது?",
+    "options": [
+      "சிறுமி",
+      "தோழன்",
+      "மாணவன்",
+      "அரசன்"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "சிறுவன் ஆண்பால்; அதற்கு நேர் எதிரான பெண்பால் சொல் சிறுமி.",
+    "active": true
+  },
+  {
+    "id": "yMueBFi2Fq90O0OXlGup",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘மகளிர் பங்கேற்ற விழாவில் ஆடவர் பாதுகாப்புப் பணி செய்தனர்’ என்ற தொடரில், ‘மகளிர்’ என்பதற்கு நேர் எதிரானவர்கள் யார்?",
+    "options": [
+      "அரசி",
+      "மாணவி",
+      "தோழி",
+      "ஆடவர்"
+    ],
+    "correctAnswerIndex": 3,
+    "explanation": "மகளிர் பெண்கள்; அதற்கு நேர் எதிரானவர்கள் ஆடவர் (ஆண்கள்).",
+    "active": true
+  },
+  {
+    "id": "yzgrxfyXKI3q3wlnd9er",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘வற்றல் மரம் பட்டுப்போய் நிற்கிறது’ என்ற தொடரில், ‘வற்றல் மரம்’ என்பதற்கு நேர் எதிரான மரம் எது?",
+    "options": [
+      "பூ மரம்",
+      "கனி மரம்",
+      "வாடாத மரம்",
+      "குளிர் மரம்"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "வற்றல் மரம் காய்ந்த மரம்; அதற்கு நேர் எதிரானது வாடாத மரம்.",
+    "active": true
+  },
+  {
+    "id": "z4nUpePfAbyBSj1aWYYd",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Easy",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘கறுப்பு’ என்பதற்கு நேர் எதிரான நிறம் எது?",
+    "options": [
+      "மேடு",
+      "நனவு",
+      "வெள்ளை",
+      "கீழ்"
+    ],
+    "correctAnswerIndex": 2,
+    "explanation": "கறுப்பு × வெள்ளை என்பது நேர் எதிரான நிறங்கள்.",
+    "active": true
+  },
+  {
+    "id": "zeUQt0ZDcJXqRle00Ncp",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘பயனுடையார் சமூகத்தில் மதிக்கப்படுவர்’ என்ற கருத்தில், ‘பயனுடையார்’ என்பதற்கு நேர் எதிரானவர் யார்?",
+    "options": [
+      "நட்பு",
+      "பயனிலார்",
+      "இகழ்ச்சி",
+      "சிற்றிலக்கியங்கள்"
+    ],
+    "correctAnswerIndex": 1,
+    "explanation": "பயனுடையார் பயன் தருபவர்; அதற்கு நேர் எதிரானவர் பயனிலார்.",
+    "active": true
+  },
+  {
+    "id": "zlAv6cCkGUj1E5RqaSUo",
+    "subject": "group4series",
+    "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+    "topic": "6-12ம் வகுப்பு பழைய புத்தக எதிர்சொற்கள்",
+    "difficulty": "Hard",
+    "isPYQ": false,
+    "pyqYear": null,
+    "questionText": "‘மேலோர் நல்வழி காட்டுவர்’ என்ற தொடரில், ‘மேலோர்’ என்பதற்கு நேர் எதிரானவர்கள் யார்?",
+    "options": [
+      "கீழோர்",
+      "பழியைத் தரும்",
+      "வெறுத்து",
+      "தீய எண்ணம்"
+    ],
+    "correctAnswerIndex": 0,
+    "explanation": "மேலோர் உயர்ந்தோர்; அதற்கு நேர் எதிரானவர்கள் கீழோர்.",
+    "active": true
+  }
+]
