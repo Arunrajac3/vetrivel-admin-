@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "series": "Vetrivel TNPSC – Mock Test Series",
+  "tests": [
+    {
+      "id": "VTM01",
+      "title": "Mock Test 01 – Full Length",
+      "subtitle": "Group 4 Pattern · 200 Questions",
+      "file": "/data/mock-tests/mock-test-01.json",
+      "questionCount": 200,
+      "durationMinutes": 180,
+      "sections": [
+        {
+          "name": "தமிழ்",
+          "count": 100
+        },
+        {
+          "name": "பொது அறிவு",
+          "count": 75
+        },
+        {
+          "name": "கணிதம் / திறனறிவு",
+          "count": 25
+        }
+      ],
+      "active": true
+    }
+  ]
+}
