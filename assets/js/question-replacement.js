@@ -106,12 +106,12 @@
     resetValidation();
     state.selectedUnit = null;
     state.baseline = [];
-    setStatus('GitHub data/series-index.json-லிருந்து Topic பட்டியல் பெறப்படுகிறது...');
+    setStatus('GitHub data/exam/series-index.json-லிருந்து Topic பட்டியல் பெறப்படுகிறது...');
 
     try {
-      const index = await fetchJson('series-index.json');
+      const index = await fetchJson('exam/series-index.json');
       if (!index || !Array.isArray(index.units)) {
-        throw new Error('series-index.json-ல் units பட்டியல் இல்லை.');
+        throw new Error('exam/series-index.json-ல் units பட்டியல் இல்லை.');
       }
 
       state.units = index.units.filter(unit =>
