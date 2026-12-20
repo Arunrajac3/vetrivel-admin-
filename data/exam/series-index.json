@@ -1,61 +1,61 @@
 {
-  "updatedAt": "2026-12-20T16:30:00.000Z",
+  "updatedAt": "2026-12-20T18:45:00.000Z",
   "subject": "group4series",
   "totalQuestions": 1120,
   "units": [
     {
       "class": "Tamil Unit 1 -  அயற்சொல் தமிழ்ச்சொல்",
-      "file": "exam/series-tamil-unit-1-அயற்சொல்-தமிழ்ச்சொல்.json",
+      "file": "series-tamil-unit-1-அயற்சொல்-தமிழ்ச்சொல்.json",
       "count": 100
     },
     {
       "class": "Tamil Unit 1 - இன எழுத்துக்கள்",
-      "file": "exam/series-tamil-unit-1-இன-எழுத்துக்கள்.json",
+      "file": "series-tamil-unit-1-இன-எழுத்துக்கள்.json",
       "count": 100
     },
     {
       "class": "Tamil Unit 1 - எதிர்ச்சொல்",
-      "file": "exam/series-tamil-unit-1-எதிர்ச்சொல்.json",
+      "file": "series-tamil-unit-1-எதிர்ச்சொல்.json",
       "count": 100
     },
     {
       "class": "Tamil Unit 1 - ஒருமை பன்மை",
-      "file": "exam/series-tamil-unit-1-ஒருமை-பன்மை.json",
+      "file": "series-tamil-unit-1-ஒருமை-பன்மை.json",
       "count": 100
     },
     {
       "class": "Tamil Unit 1 - குறில்-நெடில் வேறுபாடு",
-      "file": "exam/series-tamil-unit-1-குறில்-நெடில்-வேறுபாடு.json",
+      "file": "series-tamil-unit-1-குறில்-நெடில்-வேறுபாடு.json",
       "count": 100
     },
     {
       "class": "Unit 1 - சுட்டு எழுத்துகள்",
-      "file": "exam/series-tamil-unit-1-சுட்டு-எழுத்துகள்.json",
+      "file": "series-tamil-unit-1-சுட்டு-எழுத்துகள்.json",
       "count": 100
     },
     {
       "class": "Unit 1 - பிரித்து எழுதுதல் – சேர்த்து எழுதுதல்",
-      "file": "exam/series-tamil-unit-1-பிரித்து-எழுதுதல்-சேர்த்து-எழுதுதல்.json",
+      "file": "series-tamil-unit-1-பிரித்து-எழுதுதல்-சேர்த்து-எழுதுதல்.json",
       "count": 120
     },
     {
       "class": "Unit 1 - ரகர றகர வேறுபாடு",
-      "file": "exam/series-tamil-unit-1-ரகர-றகர-வேறுபாடு.json",
+      "file": "series-tamil-unit-1-ரகர-றகர-வேறுபாடு.json",
       "count": 100
     },
     {
       "class": "Unit 1 - லகர ளகர ழகர வேறுபாடு",
-      "file": "exam/series-tamil-unit-1-லகர-ளகர-ழகர-வேறுபாடு.json",
+      "file": "series-tamil-unit-1-லகர-ளகர-ழகர-வேறுபாடு.json",
       "count": 100
     },
     {
       "class": "Unit 1 - வினா எழுத்துகள்",
-      "file": "exam/series-unit-1-வினா-எழுத்துகள்.json",
+      "file": "series-unit-1-வினா-எழுத்துகள்.json",
       "count": 100
     },
     {
       "class": "Unit 1 - வினைச்சொல்",
-      "file": "exam/series-unit-1-வினைச்சொல்.json",
+      "file": "series-unit-1-வினைச்சொல்.json",
       "count": 100
     }
   ]
