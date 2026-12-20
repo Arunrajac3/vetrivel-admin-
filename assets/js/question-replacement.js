@@ -14,6 +14,8 @@
     baseline: [],
     incoming: [],
     matched: [],
+    toCreate: [],
+    remapped: [],
     validated: false,
     busy: false
   };
@@ -34,6 +36,8 @@
   function resetValidation() {
     state.incoming = [];
     state.matched = [];
+    state.toCreate = [];
+    state.remapped = [];
     state.validated = false;
     const apply = $('replace-apply');
     if (apply) apply.disabled = true;
@@ -238,130 +242,163 @@
     const firebaseSdk = window.vetrivelFirebase || window.firebase;
     const firestore = window.vetrivelFirestore;
     const adminAuth = window.vetrivelAdminAuth;
-    if (!firebaseSdk || !firestore || !adminAuth) {
-      throw new Error('Firebase bridge கிடைக்கவில்லை. Admin page-ல் Firebase initialization சரிபார்க்கவும்.');
-    }
+    if (!firebaseSdk || !firestore || !adminAuth) throw new Error('Firebase bridge கிடைக்கவில்லை.');
     if (!adminAuth.currentUser || String(adminAuth.currentUser.email || '').toLowerCase() !== ADMIN_EMAIL) {
-      throw new Error('Admin login session இல்லை அல்லது அனுமதிக்கப்பட்ட admin account அல்ல. மீண்டும் login செய்யவும்.');
+      throw new Error('Admin login session இல்லை. மீண்டும் login செய்யவும்.');
+    }
+    if (state.incoming.some(q => q.isPYQ === true || String(q.questionType || '').toUpperCase() === 'PYQ')) {
+      throw new Error('PYQ questions உள்ள JSON-ஐ இந்த replacement மூலம் மாற்ற முடியாது.');
     }
 
-    setStatus('Firestore-ல் ' + state.incoming.length + ' existing document IDs சரிபார்க்கப்படுகிறது. எந்த data-வும் update ஆகவில்லை...');
-    const refs = state.incoming.map(q => firestore.collection('questions').doc(questionId(q)));
+    setStatus('Firestore IDs மற்றும் duplicate question text சரிபார்க்கப்படுகிறது. இன்னும் update செய்யப்படவில்லை...');
+    const firestore = window.vetrivelFirestore;
+    const matched = [];
     const missing = [];
     const wrongUnit = [];
-    const matched = [];
+    const protectedDocs = [];
+    const refs = state.incoming.map(q => firestore.collection('questions').doc(questionId(q)));
 
-    // Limit concurrent reads to avoid a burst of Firestore requests.
     for (let start = 0; start < refs.length; start += 20) {
-      const chunkRefs = refs.slice(start, start + 20);
-      const chunkSnaps = await Promise.all(chunkRefs.map(ref => ref.get()));
-      chunkSnaps.forEach((snap, offset) => {
-        const q = state.incoming[start + offset];
-        const id = questionId(q);
-        if (!snap.exists) {
-          missing.push(id);
-          return;
-        }
+      const snaps = await Promise.all(refs.slice(start, start + 20).map(ref => ref.get()));
+      snaps.forEach((snap, offset) => {
+        const question = state.incoming[start + offset];
+        const id = questionId(question);
+        if (!snap.exists) { missing.push({ id, question }); return; }
         const old = snap.data() || {};
+        if (old.isPYQ === true || String(old.questionType || '').toUpperCase() === 'PYQ') {
+          protectedDocs.push(id); return;
+        }
         if ((old.subject && old.subject !== 'group4series') ||
             (old.class && normalizeClass(old.class) !== normalizeClass(state.selectedUnit.class))) {
-          wrongUnit.push(id);
-          return;
+          wrongUnit.push(id); return;
         }
-        matched.push({ id, ref: chunkRefs[offset], question: q });
+        matched.push({ id, ref: refs[start + offset], question, type: 'update' });
       });
     }
 
-    if (missing.length || wrongUnit.length || matched.length !== state.incoming.length) {
-      const details = [];
-      if (missing.length) details.push('Firestore-ல் இல்லாத IDs: ' + missing.length + ' (' + missing.slice(0, 5).join(', ') + ')');
-      if (wrongUnit.length) details.push('வேறு subject / unit-க்கு சேர்ந்த IDs: ' + wrongUnit.length + ' (' + wrongUnit.slice(0, 5).join(', ') + ')');
-      throw new Error(details.join('. ') + '. பாதுகாப்புக்காக எந்த question-மும் மாற்றப்படவில்லை.');
+    if (wrongUnit.length || protectedDocs.length) {
+      throw new Error(
+        (wrongUnit.length ? 'வேறு Unit IDs: ' + wrongUnit.slice(0, 5).join(', ') + '. ' : '') +
+        (protectedDocs.length ? 'PYQ பாதுகாப்புக்காக நிறுத்தப்பட்டது: ' + protectedDocs.slice(0, 5).join(', ') : '')
+      );
+    }
+
+    // Missing Firestore IDs are checked by exact question text. If a question
+    // exists under an auto-generated ID, update that document instead of creating a duplicate.
+    const toCreate = [];
+    const remapped = [];
+    for (const item of missing) {
+      const textValue = String(item.question.questionText || '').trim();
+      const snap = await firestore.collection('questions').where('questionText', '==', textValue).limit(5).get();
+      const candidates = snap.docs.filter(doc => {
+        const d = doc.data() || {};
+        return doc.id !== item.id && d.isPYQ !== true &&
+          String(d.questionType || '').toUpperCase() !== 'PYQ' &&
+          (!d.subject || d.subject === 'group4series') &&
+          (!d.class || normalizeClass(d.class) === normalizeClass(state.selectedUnit.class));
+      });
+      if (candidates.length > 1) {
+        throw new Error('ஒரே question text பல Firestore documents-ல் உள்ளது: ' + textValue + '. Manual check தேவை.');
+      }
+      if (candidates.length === 1) {
+        const doc = candidates[0];
+        remapped.push({ id: item.id, actualId: doc.id });
+        matched.push({ id: doc.id, ref: doc.ref, question: item.question, type: 'update' });
+      } else {
+        toCreate.push({ id: item.id, ref: firestore.collection('questions').doc(item.id), question: item.question, type: 'create' });
+      }
     }
 
     state.matched = matched;
+    state.toCreate = toCreate;
+    state.remapped = remapped;
     state.validated = true;
-    const apply = $('replace-apply');
-    if (apply) apply.disabled = false;
+    $('replace-apply').disabled = false;
 
     showPreview(
       '<div style="padding:14px;border:1px solid var(--green);border-radius:12px;background:#f0fdf4;color:#166534;line-height:1.7;">' +
-      '<strong>✅ Replacement Preview Ready</strong><br>' +
-      'Selected Unit: ' + escapeHtml(state.selectedUnit.class) + '<br>' +
-      'Existing IDs matched: <strong>' + matched.length + ' / ' + state.incoming.length + '</strong><br>' +
-      'New documents: 0 · Missing IDs: 0 · Duplicate IDs: 0<br>' +
-      '<strong>இன்னும் Firestore update செய்யப்படவில்லை.</strong></div>'
+      '<strong>✅ Update Preview Ready</strong><br>' +
+      'Existing IDs matched: <strong>' + (matched.length - remapped.length) + '</strong><br>' +
+      'Existing docs found under alternate IDs: <strong>' + remapped.length + '</strong><br>' +
+      'Missing docs to create using original IDs: <strong>' + toCreate.length + '</strong><br>' +
+      'Duplicate IDs: 0 · Wrong Unit: 0 · PYQ touched: 0<br>' +
+      '<strong>Old questions will not be deleted. No backup is created. Nothing has been written yet.</strong></div>'
     );
-    setStatus('✅ எல்லா IDs-யும் Firestore-ல் அதே Unit-க்கு match ஆகின்றன. Preview சரிபார்த்த பிறகு மட்டுமே Confirm செய்யவும்.');
+    setStatus('✅ Preflight முடிந்தது. Preview-ஐ சரிபார்த்து Confirm செய்தால் புதிய கேள்விகள் update ஆகும்.');
   }
 
   async function applyReplacement() {
-    if (state.busy || !state.validated || !state.selectedUnit ||
-        state.matched.length !== state.incoming.length || !state.matched.length) {
-      setStatus('Valid Preview இல்லை. JSON file-ஐ மீண்டும் upload செய்து validation செய்யவும்.', true);
-      return;
+    const total = state.matched.length + state.toCreate.length;
+    if (state.busy || !state.validated || !state.selectedUnit || total !== state.incoming.length) {
+      setStatus('சரியான Preview இல்லை. JSON-ஐ மீண்டும் upload செய்யவும்.', true); return;
     }
-    if (!window.vetrivelAdminAuth.currentUser || String(window.vetrivelAdminAuth.currentUser.email || '').toLowerCase() !== ADMIN_EMAIL) {
-      setStatus('Admin login session முடிந்துவிட்டது. மீண்டும் login செய்து validation செய்யவும்.', true);
-      return;
+    const user = window.vetrivelAdminAuth.currentUser;
+    if (!user || String(user.email || '').toLowerCase() !== ADMIN_EMAIL) {
+      setStatus('Admin login session முடிந்தது. மீண்டும் login செய்யவும்.', true); return;
     }
-
-    const count = state.matched.length;
-    const confirmed = window.confirm(
-      'கவனம்!\n\n' + state.selectedUnit.class + '\n' + count +
-      ' existing questions மட்டும் update செய்யப்படும்.\nDocument IDs மாறாது; புதிய documents உருவாகாது.\n\nதொடரலாமா?'
-    );
-    if (!confirmed) return;
+    const updateCount = state.matched.length;
+    const createCount = state.toCreate.length;
+    if (!window.confirm(
+      state.selectedUnit.class + '\n\n' + updateCount + ' questions update செய்யப்படும்.\n' +
+      createCount + ' missing questions original IDs-ல் create செய்யப்படும்.\n' +
+      'Old questions delete செய்யப்படாது. Backup உருவாக்கப்படாது.\n\nதொடரலாமா?'
+    )) return;
 
     const button = $('replace-apply');
-    state.busy = true;
-    button.disabled = true;
-    button.textContent = 'Updating...';
+    state.busy = true; button.disabled = true; button.textContent = 'Updating...';
     let committed = 0;
-
     try {
-      const BATCH_SIZE = 400;
-      for (let start = 0; start < state.matched.length; start += BATCH_SIZE) {
-        const chunk = state.matched.slice(start, start + BATCH_SIZE);
+      const operations = [
+        ...state.matched.map(item => ({ ...item, type: 'update' })),
+        ...state.toCreate.map(item => ({ ...item, type: 'create' }))
+      ];
+      for (let start = 0; start < operations.length; start += 400) {
         const batch = window.vetrivelFirestore.batch();
-        chunk.forEach(({ ref, question }) => {
+        const chunk = operations.slice(start, start + 400);
+        chunk.forEach(item => {
+          const q = item.question;
           const update = {
-            questionText: question.questionText.trim(),
-            options: question.options.map(option => option.trim()),
-            correctAnswerIndex: question.correctAnswerIndex,
-            explanation: question.explanation.trim(),
+            questionText: q.questionText.trim(),
+            options: q.options.map(x => x.trim()),
+            correctAnswerIndex: q.correctAnswerIndex,
+            explanation: q.explanation.trim(),
             updatedAt: window.vetrivelFirebase.firestore.FieldValue.serverTimestamp(),
-            updatedBy: window.vetrivelAdminAuth.currentUser.email
+            updatedBy: user.email
           };
-          if (typeof question.difficulty === 'string' && question.difficulty.trim()) {
-            update.difficulty = question.difficulty.trim();
+          if (typeof q.difficulty === 'string' && q.difficulty.trim()) update.difficulty = q.difficulty.trim();
+          if (typeof q.topic === 'string') update.topic = q.topic.trim();
+          if (item.type === 'update') {
+            batch.update(item.ref, update);
+          } else {
+            const source = Object.assign({}, q);
+            delete source.id; delete source.originalId;
+            source.examCategory = source.examCategory || 'TNPSC';
+            source.examName = source.examName || 'TNPSC_LEGACY';
+            source.questionType = 'REGULAR';
+            source.subject = 'group4series';
+            source.class = state.selectedUnit.class;
+            source.isPYQ = false;
+            source.pyqYear = null;
+            source.active = source.active !== false;
+            source.createdAt = window.vetrivelFirebase.firestore.FieldValue.serverTimestamp();
+            source.createdBy = user.email;
+            Object.assign(source, update);
+            batch.set(item.ref, source);
           }
-          if (typeof question.topic === 'string') update.topic = question.topic.trim();
-          // Preserve subject, class, isPYQ, pyqYear, active and all unrelated metadata.
-          batch.update(ref, update);
         });
         await batch.commit();
         committed += chunk.length;
+        setStatus('⏳ ' + committed + ' / ' + total + ' questions update செய்யப்பட்டன...');
       }
 
-      state.validated = false;
-      state.matched = [];
-      state.incoming = [];
-      showPreview(
-        '<div style="padding:14px;border:1px solid var(--green);border-radius:12px;background:#f0fdf4;color:#166534;line-height:1.7;">' +
-        '<strong>✅ ' + committed + ' questions successfully replaced.</strong><br>' +
-        'Existing document IDs preserved. New documents created: 0.<br>' +
-        'Subject / Class / PYQ / Active metadata preserved.</div>'
-      );
-      setStatus('✅ Replacement completed. Firestore update மட்டும் முடிந்தது. Public JSON / GitHub data file தனியாக update செய்ய வேண்டும்.');
-      if (typeof toast === 'function') toast(committed + ' questions updated. No new documents created.', 'success');
+      state.validated = false; state.matched = []; state.toCreate = []; state.incoming = [];
+      showPreview('<div style="padding:14px;border:1px solid var(--green);border-radius:12px;background:#f0fdf4;color:#166534;line-height:1.7;"><strong>✅ ' + committed + ' questions updated.</strong><br>Old questions deleted: 0 · Backup created: 0<br>Existing Firestore IDs preserved where available.</div>');
+      setStatus('✅ Update முடிந்தது. Dashboard refresh செய்து updated JSON-ஐ GitHub data file-லும் மாற்றவும்.');
+      if (typeof toast === 'function') toast(committed + ' questions updated.', 'success');
     } catch (error) {
-      setStatus('❌ Update error after ' + committed + ' questions committed: ' + error.message +
-        '. Firestore-ல் ஏற்கனவே commit ஆன documents-ஐ சரிபார்க்கவும்.', true);
+      setStatus('❌ ' + committed + ' / ' + total + ' operations commit ஆனது. Error: ' + error.message + '. Firestore-ல் partial update உள்ளதா சரிபார்த்து மீண்டும் முயற்சிக்கவும்.', true);
     } finally {
-      state.busy = false;
-      button.textContent = '✅ Confirm & Replace Existing Questions';
-      button.disabled = true;
+      state.busy = false; button.textContent = '✅ Confirm & Update Questions'; button.disabled = true;
     }
   }
 
@@ -403,6 +440,8 @@
       baselineCount: state.baseline.length,
       incomingCount: state.incoming.length,
       matchedCount: state.matched.length,
+      createCount: state.toCreate.length,
+      remappedCount: state.remapped.length,
       validated: state.validated,
       dataBase: DATA_BASE
     });
