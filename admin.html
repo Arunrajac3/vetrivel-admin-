@@ -1439,8 +1439,8 @@ select option{background:#fff;color:#263f5b;}
         <h3>🔁 Topic-wise Question Replacement</h3>
         <div class="helptext">
           ஒரு Tamil Unit தேர்வு செய்து, அதற்கான புதிய upgraded JSON upload செய்யவும்.
-          Existing question IDs அனைத்தும் match ஆன பிறகே Firestore update அனுமதிக்கப்படும்.
-          இந்த feature புதிய documents உருவாக்காது.
+          Existing IDs match ஆனால் அதே documents update ஆகும். Firestore-ல் இல்லாத IDs மட்டும் அதே ID-யில் புதிதாக உருவாக்கப்படும்.
+          பழைய questions delete செய்யப்படாது; backup உருவாக்கப்படாது.
         </div>
         <div class="field" style="margin-top:14px;">
           <label>1. Topic / Unit தேர்வு செய்யவும்</label>
@@ -1456,11 +1456,11 @@ select option{background:#fff;color:#263f5b;}
         </div>
         <div id="replace-status" class="helptext" style="display:none;white-space:pre-wrap;margin-top:12px;"></div>
         <div id="replace-preview" style="margin-top:12px;"></div>
-        <button class="btn green" id="replace-apply" type="button" disabled style="margin-top:14px;">✅ Confirm &amp; Replace Existing Questions</button>
+        <button class="btn green" id="replace-apply" type="button" disabled style="margin-top:14px;">✅ Confirm &amp; Update Questions</button>
         <div class="helptext" style="margin-top:12px;">
-          பாதுகாப்பு: IDs missing / duplicate / extra இருந்தால் முழு update நிறுத்தப்படும்.
-          எல்லா IDs-யும் Firestore-ல் அதே topic-க்கு சொந்தமான existing documents ஆக இருக்க வேண்டும்.
-          Confirm செய்த பிறகே question text, options, answer, explanation போன்றவை update ஆகும்.
+          பாதுகாப்பு: Duplicate IDs / invalid questions / வேறு Unit / PYQ கண்டறியப்பட்டால் update நிறுத்தப்படும்.
+          Missing ID-க்கு அதே question பழைய auto-generated ID-ல் உள்ளதா முதலில் தேடும்; இல்லையெனில் JSON ID-யில் புதிய document உருவாக்கும்.
+          Subject, Class, PYQ மற்றும் Active metadata பாதுகாக்கப்படும். Confirm செய்த பிறகே update நடக்கும்.
         </div>
       </div>
     </div>
@@ -5933,7 +5933,7 @@ document.getElementById('insta-open-actions-btn')?.addEventListener('click', () 
 })();
 </script>
 <script src="assets/js/question-upgrade.js"></script>
-<script src="assets/js/question-replacement.js?v=20261218-2" onerror="var s=document.getElementById('replace-status');if(s){s.style.display='block';s.style.color='var(--red)';s.textContent='❌ Replacement JavaScript load ஆகவில்லை. assets/js/question-replacement.js path / hosting-ஐ சரிபார்க்கவும்.';}"></script>
+<script src="assets/js/question-replacement.js?v=20261220-1" onerror="var s=document.getElementById('replace-status');if(s){s.style.display='block';s.style.color='var(--red)';s.textContent='❌ Replacement JavaScript load ஆகவில்லை. assets/js/question-replacement.js path / hosting-ஐ சரிபார்க்கவும்.';}"></script>
 <script src="assets/js/instagram-manager.js"></script>
 </body>
 </html>
