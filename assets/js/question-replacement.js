@@ -288,17 +288,27 @@
     const toCreate = [];
     const remapped = [];
     for (const item of missing) {
-      const textValue = String(item.question.questionText || '').trim();
-      const snap = await firestore.collection('questions').where('questionText', '==', textValue).limit(5).get();
-      const candidates = snap.docs.filter(doc => {
-        const d = doc.data() || {};
-        return doc.id !== item.id && d.isPYQ !== true &&
-          String(d.questionType || '').toUpperCase() !== 'PYQ' &&
-          (!d.subject || d.subject === 'group4series') &&
-          (!d.class || normalizeClass(d.class) === normalizeClass(state.selectedUnit.class));
-      });
+      const baselineQuestion = state.baseline.find(q => questionId(q) === item.id);
+      const searchTexts = [...new Set([
+        String(baselineQuestion && baselineQuestion.questionText || '').trim(),
+        String(item.question.questionText || '').trim()
+      ].filter(Boolean))];
+      const candidateMap = new Map();
+      for (const textValue of searchTexts) {
+        const snap = await firestore.collection('questions').where('questionText', '==', textValue).limit(10).get();
+        snap.docs.forEach(doc => {
+          const d = doc.data() || {};
+          if (doc.id !== item.id && d.isPYQ !== true &&
+              String(d.questionType || '').toUpperCase() !== 'PYQ' &&
+              (!d.subject || d.subject === 'group4series') &&
+              (!d.class || normalizeClass(d.class) === normalizeClass(state.selectedUnit.class))) {
+            candidateMap.set(doc.id, doc);
+          }
+        });
+      }
+      const candidates = [...candidateMap.values()];
       if (candidates.length > 1) {
-        throw new Error('ஒரே question text பல Firestore documents-ல் உள்ளது: ' + textValue + '. Manual check தேவை.');
+        throw new Error('இந்த question-க்கு பல Firestore documents match ஆகின்றன: ' + item.id + '. Manual check தேவை.');
       }
       if (candidates.length === 1) {
         const doc = candidates[0];
