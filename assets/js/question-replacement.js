@@ -10,6 +10,7 @@
   const ADMIN_EMAIL = 'arunrajac3sac@gmail.com';
   const state = {
     units: [],
+    sourcePool: 'practice',
     selectedUnit: null,
     baseline: [],
     incoming: [],
@@ -106,12 +107,14 @@
     resetValidation();
     state.selectedUnit = null;
     state.baseline = [];
-    setStatus('GitHub data/exam/series-index.json-லிருந்து Topic பட்டியல் பெறப்படுகிறது...');
+    state.sourcePool = $('replace-source-pool')?.value === 'exam' ? 'exam' : 'practice';
+    setStatus('GitHub data/' + state.sourcePool + '/series-index.json-லிருந்து Topic பட்டியல் பெறப்படுகிறது...');
 
     try {
-      const index = await fetchJson('exam/series-index.json');
+      const indexPath = state.sourcePool + '/series-index.json';
+      const index = await fetchJson(indexPath);
       if (!index || !Array.isArray(index.units)) {
-        throw new Error('exam/series-index.json-ல் units பட்டியல் இல்லை.');
+        throw new Error(indexPath + '-ல் units பட்டியல் இல்லை.');
       }
 
       state.units = index.units.filter(unit =>
@@ -163,7 +166,8 @@
     setStatus('“' + unit.class + '” unit JSON load செய்யப்படுகிறது...');
 
     try {
-      const raw = await fetchJson(unit.file);
+      const sourceFile = state.sourcePool + '/' + String(unit.file).replace(/^(?:data\/)?(?:practice|exam)\//, '');
+      const raw = await fetchJson(sourceFile);
       const questions = normalizeQuestions(raw);
       if (!questions || !questions.length) {
         throw new Error('Unit JSON-ல் questions array இல்லை அல்லது காலியாக உள்ளது.');
@@ -173,9 +177,9 @@
       if (ids.some(id => !id)) throw new Error('Existing JSON-ல் ID இல்லாத question உள்ளது.');
       if (new Set(ids).size !== ids.length) throw new Error('Existing JSON-ல் duplicate IDs உள்ளன.');
 
-      state.selectedUnit = unit;
+      state.selectedUnit = Object.assign({}, unit, { sourcePool: state.sourcePool });
       state.baseline = questions;
-      setStatus('✅ Unit load முடிந்தது: ' + unit.class + '\nExisting questions: ' + questions.length +
+      setStatus('✅ Unit load முடிந்தது: ' + unit.class + '\nBaseline source: ' + state.sourcePool.toUpperCase() + '\nExisting questions: ' + questions.length +
         '\nஇப்போது அதே IDs கொண்ட upgraded JSON file upload செய்யவும்.');
     } catch (error) {
       state.selectedUnit = null;
@@ -484,6 +488,14 @@
       if(event.target.closest('#replace-diff-next')){state.diffIndex+=1;renderReplacementPreview();return;}
       const map=event.target.closest('.manual-map');
       if(map){const source=map.dataset.source;const input=$('manual-target-'+source);map.disabled=true;try{await mapManualId(source,input&&input.value);}catch(e){setStatus('❌ Manual mapping: '+e.message,true);}finally{map.disabled=false;}}
+    });
+    $('replace-source-pool')?.addEventListener('change', () => {
+      resetValidation();
+      state.units = [];
+      state.selectedUnit = null;
+      state.baseline = [];
+      $('replace-unit')?.replaceChildren(new Option('Load பட்டியலை அழுத்தவும்', ''));
+      setStatus('Source மாற்றப்பட்டது. புதிய source-ன் Topic பட்டியலை Load / Refresh செய்யவும்.');
     });
     loadTopics.addEventListener('click', event => {
       event.preventDefault();

@@ -1459,12 +1459,19 @@ select option{background:#fff;color:#263f5b;}
       <div class="card">
         <h3>🔁 Topic-wise Question Replacement</h3>
         <div class="helptext">
-          ஒரு Tamil Unit தேர்வு செய்து, அதற்கான புதிய upgraded JSON upload செய்யவும்.
-          Existing IDs match ஆனால் அதே documents update ஆகும். Firestore-ல் இல்லாத IDs மட்டும் அதே ID-யில் புதிதாக உருவாக்கப்படும்.
-          Replace செய்வதற்கு முன் Old vs New Diff Preview-ல் மாற்றங்களைப் பார்க்கலாம். பழைய questions delete செய்யப்படாது; backup உருவாக்கப்படாது.
+          Practice அல்லது Exam JSON-ஐ baseline ஆகத் தேர்வு செய்து Topic load செய்யவும். Practice-ல் உள்ள பழைய 47 topics-ஐத் தேர்வு செய்து upgraded JSON upload செய்தால் அதே IDs கொண்ட Firestore documents update ஆகும்.
+          GitHub Practice JSON மாற்றப்படாது. Confirm செய்த பிறகு upgraded JSON-ஐ தனியாக data/exam/ folder மற்றும் exam/series-index.json-ல் சேர்க்க வேண்டும்.
         </div>
         <div class="field" style="margin-top:14px;">
-          <label>1. Topic / Unit தேர்வு செய்யவும்</label>
+          <label>1. Existing Questions Source (Baseline)</label>
+          <select id="replace-source-pool" style="width:100%;">
+            <option value="practice" selected>Practice — Original Questions</option>
+            <option value="exam">Exam — Existing Upgraded Questions</option>
+          </select>
+          <div class="helptext">புதியதாக upgrade செய்யும் 47 topics-க்கு Practice தேர்வு செய்யவும். ஏற்கெனவே Exam-ல் உள்ள 3 topics-ஐ மீண்டும் update செய்யும்போது Exam தேர்வு செய்யவும்.</div>
+        </div>
+        <div class="field">
+          <label>2. Topic / Unit தேர்வு செய்யவும்</label>
           <select id="replace-unit" style="width:100%;">
             <option value="">Load பட்டியலை அழுத்தவும்</option>
           </select>
@@ -6011,7 +6018,7 @@ document.getElementById('insta-open-actions-btn')?.addEventListener('click', () 
 })();
 </script>
 <script src="assets/js/question-upgrade.js"></script>
-<script src="assets/js/question-replacement.js?v=20261220-1" onerror="var s=document.getElementById('replace-status');if(s){s.style.display='block';s.style.color='var(--red)';s.textContent='❌ Replacement JavaScript load ஆகவில்லை. assets/js/question-replacement.js path / hosting-ஐ சரிபார்க்கவும்.';}"></script>
+<script src="assets/js/question-replacement.js?v=20261220-2" onerror="var s=document.getElementById('replace-status');if(s){s.style.display='block';s.style.color='var(--red)';s.textContent='❌ Replacement JavaScript load ஆகவில்லை. assets/js/question-replacement.js path / hosting-ஐ சரிபார்க்கவும்.';}"></script>
 <script src="assets/js/instagram-manager.js"></script>
 </body>
 </html>
