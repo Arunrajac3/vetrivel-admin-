@@ -281,6 +281,8 @@
       '<button type="button" class="btn secondary manual-map" data-source="' + escapeHtml(x.id) + '">Find & Map</button></div></div>').join('') + '</section>';
   }
   function renderReplacementPreview() {
+    const applyButton = $('replace-apply');
+    if (applyButton) applyButton.disabled = !state.validated || state.toCreate.length > 0;
     showPreview('<div style="padding:14px;border:1px solid var(--green);border-radius:12px;background:#f0fdf4;color:#166534;line-height:1.7"><b>✅ Update Preview Ready</b><br>Existing IDs matched: <b>' + (state.matched.length-state.remapped.length) + '</b><br>Alternate IDs mapped: <b>' + state.remapped.length + '</b><br>Unmatched IDs: <b>' + state.toCreate.length + '</b><br>Nothing has been written yet. No question will be deleted.</div>' + renderManualIds() + renderDiff());
   }
   async function mapManualId(sourceId, actualId) {
@@ -381,7 +383,7 @@
     state.toCreate = toCreate;
     state.remapped = remapped;
     state.validated = true;
-    $('replace-apply').disabled = false;
+    $('replace-apply').disabled = toCreate.length > 0;
 
     state.diffItems = buildDiffItems(); state.diffFilter = 'changed'; state.diffIndex = 0;
     renderReplacementPreview();
@@ -390,7 +392,7 @@
 
   async function applyReplacement() {
     const total = state.matched.length + state.toCreate.length;
-    if (state.busy || !state.validated || !state.selectedUnit || total !== state.incoming.length) {
+    if (state.busy || !state.validated || state.toCreate.length > 0 || !state.selectedUnit || total !== state.incoming.length) {
       setStatus('சரியான Preview இல்லை. JSON-ஐ மீண்டும் upload செய்யவும்.', true); return;
     }
     const user = window.vetrivelAdminAuth.currentUser;
