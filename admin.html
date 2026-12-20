@@ -1099,7 +1099,7 @@ select option{background:#fff;color:#263f5b;}
         <h3>📤 Questions → JSON Export (Split)</h3>
         <div class="helptext">
           <strong>Reads குறைக்க:</strong> Quiz home <code>data/questions-free.json</code> மட்டும் load பண்ணும்.
-          Tamil Exam series → <code>data/exam/series-index.json</code> · GS series → <code>data/gs-series-index.json</code> + unit files <strong>on demand</strong>.<br><br>
+          Tamil series → <code>data/series-index.json</code> · GS series → <code>data/gs-series-index.json</code> + unit files <strong>on demand</strong>.<br><br>
           Export = Firestore-லிருந்து 1 முறை full read. அப்புறம் static — student-க்கு <strong>0 question reads</strong>.
         </div>
 
@@ -1114,7 +1114,7 @@ select option{background:#fff;color:#263f5b;}
             <div class="field">
               <label>Series type</label>
               <select id="export-series-subject" style="width:100%;margin-bottom:10px;">
-                <option value="group4series">📚 Tamil Exam Mode (data/exam/series-index.json)</option>
+                <option value="group4series">📚 Tamil Unit-wise (series-index.json)</option>
                 <option value="gsseries">🔬 GS Unit-wise (gs-series-index.json)</option>
               </select>
               <label>Series units (multi-select)</label>
@@ -1133,7 +1133,7 @@ select option{background:#fff;color:#263f5b;}
             <button class="btn secondary" id="export-gs-index-only-btn" type="button" style="width:100%;margin-top:8px;">⬇️ Export GS Index only</button>
             <div class="helptext" style="margin-top:6px;">GS Unit-wise-ல் உள்ள அனைத்து active topics-ஐ வைத்து index மட்டும் download செய்யும். Unit JSON files download ஆகாது.</div>
             <div class="helptext" style="margin-top:8px;">
-              Tamil Exam → <code>data/exam/series-*.json</code> + <code>data/exam/series-index.json</code><br>
+              Tamil → <code>series-*.json</code> + <code>series-index.json</code><br>
               GS → <code>gs-series-*.json</code> + <code>gs-series-index.json</code>
             </div>
           </div>
@@ -1359,7 +1359,7 @@ select option{background:#fff;color:#263f5b;}
             <label>Question Source</label>
             <select id="insta-source">
               <option value="free">Free Questions — questions-free.json</option>
-              <option value="tamil">Tamil Exam Series — data/exam/series-index.json</option>
+              <option value="tamil">Tamil Series — series-index.json</option>
               <option value="gs">GS Series — gs-series-index.json</option>
             </select>
           </div>
