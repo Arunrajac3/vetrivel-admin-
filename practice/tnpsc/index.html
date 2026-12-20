@@ -516,6 +516,23 @@
       </div>
     </div>
 
+    <!-- ===== TNPSC Legacy School Book Series ===== -->
+    <div class="card reveal" id="legacy-tamil-series-card" style="margin-top:14px;border:1px solid #d97706;background:linear-gradient(135deg,#78350f 0%,#1f2937 100%);">
+      <div style="display:flex;align-items:flex-start;gap:14px;">
+        <div style="font-size:2rem;line-height:1;">📖</div>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:1.05rem;color:#fff;margin-bottom:4px;">TNPSC Legacy – School Book Series</div>
+          <div style="font-size:.82rem;color:#fde68a;line-height:1.5;margin-bottom:10px;">
+            6th to 10th Tamil · Term-wise &amp; இயல்-wise practice
+          </div>
+          <div id="legacy-tamil-series-actions" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span style="background:#b45309;color:#fff;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:20px;">School Books</span>
+            <span style="font-size:.78rem;color:#fde68a;">Loading school book tests...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ===== GS Unit-wise Series (subject: gsseries) ===== -->
     <div class="card reveal" id="gs-series-card" style="margin-top:14px;border:1px solid #0ea5e9;background:linear-gradient(135deg,#0c4a6e 0%,#121b2e 100%);">
       <div style="display:flex;align-items:flex-start;gap:14px;">
@@ -1308,6 +1325,7 @@ async function loadSubjects(){
       document.getElementById('subj-empty').style.display = 'block';
       updateGroup4SeriesCard();
       updateGSSeriesCard();
+      updateLegacyTamilSeriesCard();
       return;
     }
 
@@ -1353,6 +1371,7 @@ async function loadSubjects(){
 
     updateGroup4SeriesCard();
     updateGSSeriesCard();
+    updateLegacyTamilSeriesCard();
     updateTrustStrip();
   }catch(e){
     document.getElementById('subj-loading').textContent = 'பிழை: ' + e.message;
@@ -1388,6 +1407,15 @@ async function loadSeriesIndex(){
   return seriesIndexCache;
 }
 
+let legacyTamilIndexCache = null;
+async function loadLegacyTamilIndex(){
+  if(legacyTamilIndexCache) return legacyTamilIndexCache;
+  const res = await fetch(DATA_DIR + 'tnpsc-tnpsc-legacy-tamil-index.json?v=' + Date.now());
+  if(!res.ok) throw new Error('TNPSC Legacy School Book index load ஆகவில்லை');
+  legacyTamilIndexCache = await res.json();
+  return legacyTamilIndexCache;
+}
+
 let gsSeriesIndexCache = null;
 async function loadGSSeriesIndex(){
   if(gsSeriesIndexCache) return gsSeriesIndexCache;
@@ -1411,6 +1439,48 @@ function hasGroup4SeriesAccess(){
 
 function hasGSSeriesAccess(){
   return currentUserHasGSSeries || isAdminUser();
+}
+
+async function updateLegacyTamilSeriesCard(){
+  const actions = document.getElementById('legacy-tamil-series-actions');
+  if(!actions) return;
+  if(!hasGroup4SeriesAccess()){
+    actions.innerHTML = '<button type="button" class="btn" id="unlock-legacy-tamil-series-btn" style="background:#d97706;border:none;padding:8px 16px;font-size:.85rem;border-radius:10px;font-weight:700;cursor:pointer;">🔒 Login / Access</button><span style="font-size:.75rem;color:#fde68a;">School Book Practice</span>';
+    document.getElementById('unlock-legacy-tamil-series-btn')?.addEventListener('click', () => {
+      if(!auth.currentUser) requireLogin('TNPSC Legacy School Book practice செய்ய Login அவசியம்.');
+      else toast('School Book practice access இல்லை. Admin-ஐ தொடர்பு கொள்ளுங்கள்.');
+    });
+    return;
+  }
+  try{
+    const idx = await loadLegacyTamilIndex();
+    const units = idx.units || [];
+    const count = idx.totalQuestions || units.reduce((sum,u) => sum + (u.count || 0), 0);
+    if(!units.length){
+      actions.innerHTML = '<span style="font-size:.78rem;color:#fde68a;">School Book tests இல்லை</span>';
+      return;
+    }
+    actions.innerHTML = '<button type="button" id="enter-legacy-tamil-series-btn" class="btn" style="background:#d97706;border:none;padding:8px 16px;font-size:.85rem;border-radius:10px;font-weight:700;cursor:pointer;">🚀 Enter School Book Series (' + units.length + ' Tests · ' + count.toLocaleString('en-IN') + ' Q)</button><span style="font-size:.75rem;color:#fde68a;">6th–10th Tamil</span>';
+    document.getElementById('enter-legacy-tamil-series-btn')?.addEventListener('click', startLegacyTamilSeries);
+  }catch(e){
+    actions.innerHTML = '<span style="font-size:.78rem;color:#fde68a;">School Book index load error: ' + (e.message || 'Unknown error') + '</span>';
+  }
+}
+
+async function startLegacyTamilSeries(){
+  if(!hasGroup4SeriesAccess()){
+    if(!auth.currentUser) requireLogin('TNPSC Legacy School Book practice செய்ய Login அவசியம்.');
+    else toast('School Book practice access இல்லை. Admin-ஐ தொடர்பு கொள்ளுங்கள்.');
+    return;
+  }
+  try{
+    const idx = await loadLegacyTamilIndex();
+    const units = idx.units || [];
+    if(!units.length){ toast('School Book tests இல்லை'); return; }
+    openSeriesUnitList(units, 'legacytamil');
+  }catch(e){
+    toast(e.message || 'School Book index load failed');
+  }
 }
 
 async function updateGroup4SeriesCard(){
@@ -1549,13 +1619,16 @@ async function startGroup4Series(){
 function openSeriesUnitList(units, seriesSubject){
   const subj = seriesSubject || 'group4series';
   const isGS = subj === 'gsseries';
+  const isLegacyTamil = subj === 'legacytamil';
   currentSubject = subj;
   const isPaid = isGS ? hasGSSeriesAccess() : hasGroup4SeriesAccess();
   const applyTamilPaywall = !isGS && !isPaid;
   const locked = !isPaid;
   const subtitle = isGS
     ? (isPaid ? '🔬 GS Unit-wise Series — எல்லா tests available' : '🔬 GS Unit-wise Series — Access required')
-    : (isPaid ? '📚 Tamil Unit-wise Series — எல்லா tests available' : '📚 Tamil Unit-wise Series — Testing in process');
+    : isLegacyTamil
+      ? (isPaid ? '📖 TNPSC Legacy – School Book Series' : '📖 TNPSC Legacy – Access required')
+      : (isPaid ? '📚 Tamil Unit-wise Series — எல்லா tests available' : '📚 Tamil Unit-wise Series — Testing in process');
 
   document.getElementById('class-subject-title').textContent = subtitle;
   const chipRow = document.getElementById('class-chip-row');
@@ -1610,7 +1683,7 @@ function openSeriesUnitList(units, seriesSubject){
         const fileName = (u.file || '').replace(/^data\//, '');
         // Tamil Unit-wise JSON files are separated into Practice and Exam pools.
         // GS Series files remain in the data/ root and must not receive a subfolder prefix.
-        const seriesFolder = isGS ? '' : 'practice/';
+        const seriesFolder = (isGS || isLegacyTamil) ? '' : 'practice/';
         const pool = await fetchJsonArray(DATA_DIR + seriesFolder + fileName);
         const active = pool.filter(q => q.active !== false);
         if(active.length === 0){
