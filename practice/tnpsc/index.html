@@ -1382,8 +1382,8 @@ async function updateTrustStrip(){
 
 async function loadSeriesIndex(){
   if(seriesIndexCache) return seriesIndexCache;
-  const res = await fetch(DATA_DIR + 'series-index.json?v=' + Date.now());
-  if(!res.ok) throw new Error('data/series-index.json இல்லை — Admin Export Free + Series பண்ணி data/ folder-ல upload பண்ணுங்க');
+  const res = await fetch(DATA_DIR + 'practice/series-index.json?v=' + Date.now());
+  if(!res.ok) throw new Error('data/practice/series-index.json இல்லை — Admin Export Free + Series பண்ணி data/ folder-ல upload பண்ணுங்க');
   seriesIndexCache = await res.json();
   return seriesIndexCache;
 }

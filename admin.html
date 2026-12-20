@@ -1099,7 +1099,7 @@ select option{background:#fff;color:#263f5b;}
         <h3>📤 Questions → JSON Export (Split)</h3>
         <div class="helptext">
           <strong>Reads குறைக்க:</strong> Quiz home <code>data/questions-free.json</code> மட்டும் load பண்ணும்.
-          Tamil series → <code>data/series-index.json</code> · GS series → <code>data/gs-series-index.json</code> + unit files <strong>on demand</strong>.<br><br>
+          Tamil series → <code>data/exam/exam/series-index.json</code> · GS series → <code>data/gs-exam/series-index.json</code> + unit files <strong>on demand</strong>.<br><br>
           Export = Firestore-லிருந்து 1 முறை full read. அப்புறம் static — student-க்கு <strong>0 question reads</strong>.
         </div>
 
@@ -1114,8 +1114,8 @@ select option{background:#fff;color:#263f5b;}
             <div class="field">
               <label>Series type</label>
               <select id="export-series-subject" style="width:100%;margin-bottom:10px;">
-                <option value="group4series">📚 Tamil Unit-wise (series-index.json)</option>
-                <option value="gsseries">🔬 GS Unit-wise (gs-series-index.json)</option>
+                <option value="group4series">📚 Tamil Unit-wise (exam/series-index.json)</option>
+                <option value="gsseries">🔬 GS Unit-wise (gs-exam/series-index.json)</option>
               </select>
               <label>Series units (multi-select)</label>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -1133,8 +1133,8 @@ select option{background:#fff;color:#263f5b;}
             <button class="btn secondary" id="export-gs-index-only-btn" type="button" style="width:100%;margin-top:8px;">⬇️ Export GS Index only</button>
             <div class="helptext" style="margin-top:6px;">GS Unit-wise-ல் உள்ள அனைத்து active topics-ஐ வைத்து index மட்டும் download செய்யும். Unit JSON files download ஆகாது.</div>
             <div class="helptext" style="margin-top:8px;">
-              Tamil → <code>series-*.json</code> + <code>series-index.json</code><br>
-              GS → <code>gs-series-*.json</code> + <code>gs-series-index.json</code>
+              Tamil → <code>series-*.json</code> + <code>exam/series-index.json</code><br>
+              GS → <code>gs-series-*.json</code> + <code>gs-exam/series-index.json</code>
             </div>
           </div>
 
@@ -4429,7 +4429,7 @@ let questionHistoryLoading = false;
 let questionHistoryRequestId = 0;
 const QUESTION_HISTORY_PAGE_SIZE = 50;
 const HISTORY_SERIES_INDEX_FILES = {
-  group4series: 'data/series-index.json',
+  group4series: 'data/exam/series-index.json',
   gsseries: 'data/gs-series-index.json'
 };
 const historyUnitOptionsCache = {};
@@ -5790,7 +5790,7 @@ document.getElementById('insta-open-actions-btn')?.addEventListener('click', () 
   async function loadReelUnits(){
     const sel = $('reel-unit-select');
     try {
-      const res = await fetch('data/series-index.json?v=' + Date.now(), { cache: 'no-store' });
+      const res = await fetch('data/exam/series-index.json?v=' + Date.now(), { cache: 'no-store' });
       if (!res.ok) throw new Error('series-index.json load ஆகவில்லை');
       const idx = await res.json();
       reelUnits = (idx.units || []).filter(u => u && u.file);
