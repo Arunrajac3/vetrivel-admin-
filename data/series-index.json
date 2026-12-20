@@ -1,10 +1,15 @@
 {
   "updatedAt": "2026-10-11T01:51:26.869Z",
-  "totalQuestions": 7777,
+  "totalQuestions": 7877,
   "units": [
     {
       "class": "Tamil Unit 1 -  அயற்சொல் தமிழ்ச்சொல்",
       "file": "practice/series-tamil-unit-1-அயற்சொல்-தமிழ்ச்சொல் old.json",
+      "count": 100
+    },
+    {
+      "class": "Tamil Unit 1 - எதிர்ச்சொல்",
+      "file": "practice/series-tamil-unit-1-எதிர்ச்சொல்.json",
       "count": 100
     },
     {
