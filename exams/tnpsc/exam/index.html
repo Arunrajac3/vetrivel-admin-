@@ -1609,7 +1609,10 @@ function openSeriesUnitList(units, seriesSubject){
         if(!isGS && !await canStartGroup4SeriesTest()) return;
 
         const fileName = (u.file || '').replace(/^data\//, '');
-        const pool = await fetchJsonArray(DATA_DIR + fileName);
+        // Tamil Unit-wise JSON files are separated into Practice and Exam pools.
+        // GS Series files remain in the data/ root and must not receive a subfolder prefix.
+        const seriesFolder = isGS ? '' : 'exam/';
+        const pool = await fetchJsonArray(DATA_DIR + seriesFolder + fileName);
         const active = pool.filter(q => q.active !== false);
         if(active.length === 0){
           toast('இந்த unit-ல questions இல்லை');
