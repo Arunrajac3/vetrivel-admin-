@@ -577,6 +577,27 @@ select option{background:#fff;color:#263f5b;}
             </select>
           </div>
         </div>
+        <div class="row" style="margin-top:4px;">
+          <div class="field">
+            <label>Question Destination *</label>
+            <select id="bulk-question-pool">
+              <option value="practice">Practice</option>
+              <option value="exam">Exam</option>
+            </select>
+            <div class="helptext">தேர்வு செய்யும் Subject-இன் கேள்விகள் இந்த pool-ல் சேமிக்கப்படும்.</div>
+          </div>
+        </div>
+        <div class="row" id="bulk-tamil-series-config" style="display:none;margin-top:4px;">
+          <div class="field">
+            <label>Tamil Series வகை *</label>
+            <select id="bulk-tamil-series-type">
+              <option value="">— தேர்வு செய்யவும் —</option>
+              <option value="schoolbook">📚 School Book-wise</option>
+              <option value="unitwise">📖 Tamil Unit-wise</option>
+            </select>
+            <div id="bulk-tamil-series-help" class="helptext">Tamil தேர்வு செய்தால் School Book-wise அல்லது Unit-wise குறிப்பிடவும்.</div>
+          </div>
+        </div>
         <div class="field">
           <label>JSON Array Paste பண்ணவும் *</label>
           <textarea id="bulk-json" rows="10" placeholder='[
@@ -3488,6 +3509,37 @@ document.getElementById('clear-form-btn').addEventListener('click', () => {
 // ============================================================
 // BULK IMPORT
 // ============================================================
+function syncBulkTamilSeriesConfig(){
+  const category = document.getElementById('bulk-exam-category')?.value || '';
+  const questionType = document.getElementById('bulk-question-type')?.value || '';
+  const subject = document.getElementById('bulk-subject')?.value || '';
+  const row = document.getElementById('bulk-tamil-series-config');
+  const type = document.getElementById('bulk-tamil-series-type');
+  const help = document.getElementById('bulk-tamil-series-help');
+  if(!row || !type) return;
+  const show = category === 'TNPSC' && questionType !== 'pyq' && subject === 'tamil';
+  row.style.display = show ? 'flex' : 'none';
+  if(show){
+    help.textContent = type.value === 'schoolbook'
+      ? 'School Book-wise questions தற்போது Practice pool-ல் பயன்படுத்தப்படும். Exam page support பின்னர் சேர்க்கப்படும்.'
+      : type.value === 'unitwise'
+        ? 'Tamil Unit-wise questions தேர்வு செய்த Practice / Exam pool-க்கு ஒதுக்கப்படும்.'
+        : 'Tamil கேள்விகளுக்கு School Book-wise அல்லது Unit-wise தேர்வு செய்யவும்.';
+  }
+}
+function invalidateBulkValidation(){
+  validatedBulkData = null;
+  bulkDuplicateFlags = null;
+  const uploadBtn = document.getElementById('bulk-upload-btn');
+  if(uploadBtn) uploadBtn.disabled = true;
+}
+document.getElementById('bulk-subject')?.addEventListener('change', () => { syncBulkTamilSeriesConfig(); invalidateBulkValidation(); });
+document.getElementById('bulk-exam-category')?.addEventListener('change', () => { syncBulkTamilSeriesConfig(); invalidateBulkValidation(); });
+document.getElementById('bulk-question-type')?.addEventListener('change', () => { syncBulkTamilSeriesConfig(); invalidateBulkValidation(); });
+document.getElementById('bulk-tamil-series-type')?.addEventListener('change', () => { syncBulkTamilSeriesConfig(); invalidateBulkValidation(); });
+document.getElementById('bulk-question-pool')?.addEventListener('change', invalidateBulkValidation);
+syncBulkTamilSeriesConfig();
+
 let validatedBulkData = null;
 let bulkDuplicateFlags = null; // parallel array of booleans, same order as validatedBulkData
 
@@ -3516,6 +3568,26 @@ document.getElementById('bulk-validate-btn').addEventListener('click', async () 
   if(!Array.isArray(parsed)){
     resultEl.textContent = '❌ இது ஒரு array இல்லை. [ ] உள்ளே objects இருக்கணும்.';
     return;
+  }
+
+  const bulkCategory = document.getElementById('bulk-exam-category').value;
+  const bulkQuestionType = document.getElementById('bulk-question-type').value;
+  const bulkSubject = document.getElementById('bulk-subject').value;
+  const selectedPool = document.getElementById('bulk-question-pool').value;
+  if(!['practice','exam'].includes(selectedPool)){
+    resultEl.textContent = '❌ Question Destination-ல் Practice அல்லது Exam தேர்வு செய்யவும்.';
+    return;
+  }
+  if(bulkCategory === 'TNPSC' && bulkQuestionType !== 'pyq' && bulkSubject === 'tamil'){
+    const seriesType = document.getElementById('bulk-tamil-series-type').value;
+    if(!['schoolbook','unitwise'].includes(seriesType)){
+      resultEl.textContent = '❌ Tamil Series வகையைத் தேர்வு செய்யவும்: School Book-wise அல்லது Tamil Unit-wise.';
+      return;
+    }
+    if(seriesType === 'schoolbook' && selectedPool === 'exam'){
+      resultEl.textContent = '❌ School Book-wise Exam இன்னும் தயாராகவில்லை. Practice தேர்வு செய்யவும்.';
+      return;
+    }
   }
 
   const errors = [];
@@ -3565,7 +3637,11 @@ document.getElementById('bulk-upload-btn').addEventListener('click', async () =>
 
   const examMeta = getExamMeta('bulk');
   const isSscPyq = examMeta.examCategory === 'SSC' && examMeta.isPYQ;
-  const subject = isSscPyq ? null : document.getElementById('bulk-subject').value;
+  const selectedSubject = isSscPyq ? null : document.getElementById('bulk-subject').value;
+  const isTnpscTamilRegular = examMeta.examCategory === 'TNPSC' && !examMeta.isPYQ && selectedSubject === 'tamil';
+  const tamilSeriesType = isTnpscTamilRegular ? document.getElementById('bulk-tamil-series-type').value : null;
+  const questionPool = document.getElementById('bulk-question-pool').value;
+  const subject = isTnpscTamilRegular && tamilSeriesType === 'unitwise' ? 'group4series' : selectedSubject;
   const klass = isSscPyq
     ? (document.getElementById('bulk-exam-date').value || '').slice(0,4)
     : document.getElementById('bulk-class').value.trim();
@@ -3617,6 +3693,8 @@ document.getElementById('bulk-upload-btn').addEventListener('click', async () =>
           questionType: examMeta.questionType,
           subject: subject,
           class: klass,
+          questionPool,
+          ...(isTnpscTamilRegular ? { tamilSeriesType } : {}),
           topic: item.c || null,
           difficulty: difficulty,
           isPYQ: examMeta.isPYQ,
