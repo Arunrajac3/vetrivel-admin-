@@ -251,7 +251,6 @@
     }
 
     setStatus('Firestore IDs மற்றும் duplicate question text சரிபார்க்கப்படுகிறது. இன்னும் update செய்யப்படவில்லை...');
-    const firestore = window.vetrivelFirestore;
     const matched = [];
     const missing = [];
     const wrongUnit = [];
