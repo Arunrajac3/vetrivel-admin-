@@ -16,6 +16,7 @@
     matched: [],
     toCreate: [],
     remapped: [],
+    diffItems: [], diffFilter: 'changed', diffIndex: 0,
     validated: false,
     busy: false
   };
@@ -38,6 +39,7 @@
     state.matched = [];
     state.toCreate = [];
     state.remapped = [];
+    state.diffItems = []; state.diffFilter = 'changed'; state.diffIndex = 0;
     state.validated = false;
     const apply = $('replace-apply');
     if (apply) apply.disabled = true;
@@ -238,6 +240,63 @@
     }
   }
 
+  function val(v) { return Array.isArray(v) ? v.map(x => String(x == null ? '' : x)).join('\n') : String(v == null ? '' : v); }
+  function buildDiffItems() {
+    const oldById = new Map(state.baseline.map(q => [questionId(q), q]));
+    return state.incoming.map((next, index) => {
+      const previous = oldById.get(questionId(next)) || {};
+      const keys = [['questionText','Question'],['options','Options'],['correctAnswerIndex','Correct answer'],['explanation','Explanation'],['difficulty','Difficulty'],['topic','Topic']];
+      return { id: questionId(next), index, previous, next, changes: keys.filter(([k]) => val(previous[k]) !== val(next[k])) };
+    });
+  }
+  function fieldDiff(label, oldValue, newValue, changed) {
+    const fmt = v => escapeHtml(val(v)).replace(/\n/g, '<br>');
+    return '<div style="margin:9px 0"><b style="font-size:12px">' + escapeHtml(label) + '</b>' +
+      (changed ? '<div style="background:#fff1f2;border-left:3px solid #dc2626;padding:8px;margin-top:4px"><small>OLD −</small><div>' + fmt(oldValue) + '</div></div>' +
+       '<div style="background:#ecfdf5;border-left:3px solid #16a34a;padding:8px;margin-top:4px"><small>NEW +</small><div>' + fmt(newValue) + '</div></div>' : '<div style="padding:8px;background:var(--surface,#f8fafc)">' + fmt(newValue) + '</div>') + '</div>';
+  }
+  function renderDiff() {
+    const items = state.diffFilter === 'all' ? state.diffItems : state.diffItems.filter(x => state.diffFilter === 'changed' ? x.changes.length : !x.changes.length);
+    const changed = state.diffItems.filter(x => x.changes.length).length;
+    if (!items.length) return '<p style="margin-top:12px">இந்த filter-ல் questions இல்லை.</p>';
+    state.diffIndex = Math.max(0, Math.min(state.diffIndex, items.length - 1));
+    const x = items[state.diffIndex];
+    const keys = [['questionText','Question'],['options','Options'],['correctAnswerIndex','Correct answer index'],['explanation','Explanation'],['difficulty','Difficulty'],['topic','Topic']];
+    return '<section style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:14px">' +
+      '<b>Old vs New Question Diff</b> <span style="font-size:12px">' + changed + ' changed · ' + (state.diffItems.length-changed) + ' unchanged</span>' +
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0">' +
+      '<select id="replace-diff-filter"><option value="changed" ' + (state.diffFilter==='changed'?'selected':'') + '>Changed only</option><option value="all" ' + (state.diffFilter==='all'?'selected':'') + '>All questions</option><option value="unchanged" ' + (state.diffFilter==='unchanged'?'selected':'') + '>Unchanged only</option></select>' +
+      '<button type="button" class="btn secondary" id="replace-diff-prev" ' + (state.diffIndex===0?'disabled':'') + '>← Previous</button>' +
+      '<b>' + (state.diffIndex+1) + ' / ' + items.length + '</b>' +
+      '<button type="button" class="btn secondary" id="replace-diff-next" ' + (state.diffIndex>=items.length-1?'disabled':'') + '>Next →</button>' +
+      '<small>ID: <code>' + escapeHtml(x.id) + '</code></small></div>' +
+      keys.map(([k,label]) => fieldDiff(label,x.previous[k],x.next[k],val(x.previous[k])!==val(x.next[k]))).join('') + '</section>';
+  }
+  function renderManualIds() {
+    if (!state.toCreate.length) return '';
+    return '<section style="border:1px solid #f59e0b;border-radius:12px;padding:14px;margin-top:14px"><b>Unmatched IDs — Manual Firestore Mapping</b>' +
+      '<p style="font-size:12px">Admin question search-ல் actual Firestore document ID கண்டுபிடித்து உள்ளிடவும். Find & Map செய்தால் அந்த ஒரு question மட்டும் அந்த document-ல் update ஆகும்.</p>' +
+      state.toCreate.map(x => '<div style="border-top:1px solid var(--border);padding:10px 0"><b>JSON ID: <code>' + escapeHtml(x.id) + '</code></b>' +
+      '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px"><input id="manual-target-' + escapeHtml(x.id) + '" placeholder="Actual Firestore document ID" style="flex:1;min-width:200px;padding:8px;border:1px solid var(--border);border-radius:7px">' +
+      '<button type="button" class="btn secondary manual-map" data-source="' + escapeHtml(x.id) + '">Find & Map</button></div></div>').join('') + '</section>';
+  }
+  function renderReplacementPreview() {
+    showPreview('<div style="padding:14px;border:1px solid var(--green);border-radius:12px;background:#f0fdf4;color:#166534;line-height:1.7"><b>✅ Update Preview Ready</b><br>Existing IDs matched: <b>' + (state.matched.length-state.remapped.length) + '</b><br>Alternate IDs mapped: <b>' + state.remapped.length + '</b><br>Unmatched IDs: <b>' + state.toCreate.length + '</b><br>Nothing has been written yet. No question will be deleted.</div>' + renderManualIds() + renderDiff());
+  }
+  async function mapManualId(sourceId, actualId) {
+    sourceId=String(sourceId||'').trim(); actualId=String(actualId||'').trim();
+    if (!actualId) throw new Error('Actual Firestore document ID உள்ளிடவும்.');
+    if (sourceId===actualId) throw new Error('இந்த JSON ID Firestore-ல் கிடைக்கவில்லை; actual document ID தேவை.');
+    const pos=state.toCreate.findIndex(x=>x.id===sourceId); if(pos<0) throw new Error('இந்த question ஏற்கெனவே map செய்யப்பட்டுள்ளது.');
+    if (state.matched.some(x=>x.ref.id===actualId)) throw new Error('இந்த Firestore document ஏற்கெனவே பயன்படுத்தப்பட்டுள்ளது.');
+    const ref=window.vetrivelFirestore.collection('questions').doc(actualId); const snap=await ref.get();
+    if(!snap.exists) throw new Error('Firestore document கிடைக்கவில்லை.');
+    const d=snap.data()||{};
+    if(d.isPYQ===true || String(d.questionType||'').toUpperCase()==='PYQ') throw new Error('PYQ document-ஐ மாற்ற முடியாது.');
+    if((d.subject && d.subject!=='group4series') || (d.class && normalizeClass(d.class)!==normalizeClass(state.selectedUnit.class))) throw new Error('இது வேறு Subject / Unit document.');
+    const item=state.toCreate.splice(pos,1)[0]; state.matched.push({id:actualId,ref,question:item.question,type:'update'}); state.remapped.push({id:sourceId,actualId});
+    renderReplacementPreview(); setStatus('✅ Manual ID mapping தயார். Confirm செய்த பிறகே இந்த question update ஆகும்.');
+  }
   async function preflightFirestore() {
     const firebaseSdk = window.vetrivelFirebase || window.firebase;
     const firestore = window.vetrivelFirestore;
@@ -324,15 +383,8 @@
     state.validated = true;
     $('replace-apply').disabled = false;
 
-    showPreview(
-      '<div style="padding:14px;border:1px solid var(--green);border-radius:12px;background:#f0fdf4;color:#166534;line-height:1.7;">' +
-      '<strong>✅ Update Preview Ready</strong><br>' +
-      'Existing IDs matched: <strong>' + (matched.length - remapped.length) + '</strong><br>' +
-      'Existing docs found under alternate IDs: <strong>' + remapped.length + '</strong><br>' +
-      'Missing docs to create using original IDs: <strong>' + toCreate.length + '</strong><br>' +
-      'Duplicate IDs: 0 · Wrong Unit: 0 · PYQ touched: 0<br>' +
-      '<strong>Old questions will not be deleted. No backup is created. Nothing has been written yet.</strong></div>'
-    );
+    state.diffItems = buildDiffItems(); state.diffFilter = 'changed'; state.diffIndex = 0;
+    renderReplacementPreview();
     setStatus('✅ Preflight முடிந்தது. Preview-ஐ சரிபார்த்து Confirm செய்தால் புதிய கேள்விகள் update ஆகும்.');
   }
 
@@ -422,6 +474,15 @@
       return;
     }
 
+    $('replace-preview')?.addEventListener('change', event => {
+      if(event.target && event.target.id==='replace-diff-filter'){state.diffFilter=event.target.value;state.diffIndex=0;renderReplacementPreview();}
+    });
+    $('replace-preview')?.addEventListener('click', async event => {
+      if(event.target.closest('#replace-diff-prev')){state.diffIndex=Math.max(0,state.diffIndex-1);renderReplacementPreview();return;}
+      if(event.target.closest('#replace-diff-next')){state.diffIndex+=1;renderReplacementPreview();return;}
+      const map=event.target.closest('.manual-map');
+      if(map){const source=map.dataset.source;const input=$('manual-target-'+source);map.disabled=true;try{await mapManualId(source,input&&input.value);}catch(e){setStatus('❌ Manual mapping: '+e.message,true);}finally{map.disabled=false;}}
+    });
     loadTopics.addEventListener('click', event => {
       event.preventDefault();
       loadUnits();
@@ -451,6 +512,8 @@
       matchedCount: state.matched.length,
       createCount: state.toCreate.length,
       remappedCount: state.remapped.length,
+      unmatchedCount: state.toCreate.length,
+      changedQuestionCount: state.diffItems.filter(x => x.changes.length).length,
       validated: state.validated,
       dataBase: DATA_BASE
     });
