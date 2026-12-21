@@ -1,6 +1,6 @@
 (function(){'use strict';
 const $=id=>document.getElementById(id),state={units:[],questions:[],selected:null,busy:false};
-const sources={practice:[{group:'School Book',index:'data/tnpsc-tnpsc-legacy-tamil-index.json',prefix:'data/'},{group:'Tamil',index:'data/practice/series-index.json',prefix:'data/practice/'},{group:'GS',index:'data/gs-series-index.json',prefix:'data/'}],exam:[{group:'Tamil',index:'data/exam/series-index.json',prefix:'data/exam/'},{group:'GS',index:'data/exam/gs-series-index.json',prefix:'data/exam/',optional:true}]};
+const sources={practice:[{group:'School Book',index:'data/tnpsc-tnpsc-legacy-tamil-index.json',prefix:'data/'},{group:'Tamil',index:'data/practice/series-index.json',prefix:'data/practice/'},{group:'GS',index:'data/gs-series-index.json',prefix:'data/'}],exam:[{group:'Tamil',index:'data/exam/series-index.json',prefix:'data/exam/'},{group:'GS',index:'data/gs-series-index.json',prefix:'data/'}]};
 function status(s,bad){const e=$('pdfgen-status');if(e){e.textContent=s;e.style.color=bad?'#b42318':'var(--muted)';}}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function slug(v){return String(v||'test').replace(/\.json$/i,'').replace(/[^\p{L}\p{N}_-]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,90)||'test';}
