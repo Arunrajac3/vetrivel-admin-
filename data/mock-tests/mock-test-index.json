@@ -4,7 +4,7 @@
   "tests": [
     {
       "id": "VTM01",
-      "title": "Mock Test 01 – Full Length",
+      "title": "Free Mock Test 01",
       "subtitle": "Group 4 Pattern · 200 Questions",
       "file": "/data/mock-tests/mock-test-01.json",
       "questionCount": 200,
