@@ -3370,9 +3370,7 @@ document.getElementById('add-question-btn').addEventListener('click', async () =
   const isDup = await isDuplicateQuestion(question);
   if(isDup){
     btn.disabled = false; btn.textContent = '✅ வினாவை சேமி';
-    const proceed = confirm('⚠️ இந்த வினா ஏற்கனவே database-ல் உள்ளது (Duplicate)!
-
-இருந்தும் சேமிக்கவா?');
+    const proceed = confirm('⚠️ இந்த வினா ஏற்கனவே database-ல் உள்ளது (Duplicate)!\n\nஇருந்தும் சேமிக்கவா?');
     if(!proceed) return;
   }
 
