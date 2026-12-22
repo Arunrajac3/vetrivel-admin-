@@ -124,7 +124,7 @@
       "D) இல்பொருள் உவமையணி"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "'போல' என்ற உருபு வெளிப்படையாக வந்துள்ளதால் இது உவமையணி[span_3](start_span)[span_3](end_span)",
+    "explanation": "'போல' என்ற உருபு வெளிப்படையாக வந்துள்ளதால் இது உவமையணி",
     "active": true,
     "mockTestId": "VTM10",
     "section": "தமிழ்"
@@ -254,7 +254,7 @@
       "A) தொல்காப்பியர்"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "சிந்துக்குத் தந்தை எனப் போற்றப்படுபவர் பாரதியார்[span_6](start_span)[span_6](end_span)",
+    "explanation": "சிந்துக்குத் தந்தை எனப் போற்றப்படுபவர் பாரதியார்",
     "active": true,
     "mockTestId": "VTM10",
     "section": "தமிழ்"
@@ -384,7 +384,7 @@
       "D) 6"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "குடமுழா ஐந்து முகங்களை உடையது[span_35](start_span)[span_35](end_span).",
+    "explanation": "குடமுழா ஐந்து முகங்களை உடையது.",
     "active": true,
     "mockTestId": "VTM10",
     "section": "தமிழ்"
@@ -644,7 +644,7 @@
       "B) நாயக்கர்"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "முவேந்தர்களைப் பாடியது[span_17](start_span)[span_17](end_span)",
+    "explanation": "முவேந்தர்களைப் பாடியது",
     "active": true,
     "mockTestId": "VTM10",
     "section": "தமிழ்"
@@ -800,7 +800,7 @@
       "B) 2, 3 சரி"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "மூன்று கூற்றுகளும் சரி[span_25](start_span)[span_25](end_span)",
+    "explanation": "மூன்று கூற்றுகளும் சரி",
     "active": true,
     "mockTestId": "VTM10",
     "section": "தமிழ்"
@@ -826,7 +826,7 @@
       "C) பின்னுதல்"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "Crafts - கைவினைப்பொருட்கள்[span_40](start_span)[span_40](end_span).",
+    "explanation": "Crafts - கைவினைப்பொருட்கள்.",
     "active": true,
     "mockTestId": "VTM10",
     "section": "தமிழ்"
@@ -930,7 +930,7 @@
       "வண்ணதாசன்"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "எழுத்தாளர் சு.சமுத்திரம் அவர்களின் 'வேரில் பழுத்த பலா' புதினத்திற்குச் சாகித்திய அகாதெமி விருது வழங்கப்பட்டது[span_28](start_span)[span_28](end_span).",
+    "explanation": "எழுத்தாளர் சு.சமுத்திரம் அவர்களின் 'வேரில் பழுத்த பலா' புதினத்திற்குச் சாகித்திய அகாதெமி விருது வழங்கப்பட்டது.",
     "active": true,
     "mockTestId": "VTM10",
     "section": "தமிழ்"
@@ -1164,7 +1164,7 @@
       "D) போற்றார் - பகைவர்"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "அலந்தவர் என்றால் வறியவர், உறவினர் என்பது தவறான இணை[span_51](start_span)[span_51](end_span).",
+    "explanation": "அலந்தவர் என்றால் வறியவர், உறவினர் என்பது தவறான இணை.",
     "active": true,
     "mockTestId": "VTM10",
     "section": "தமிழ்"
@@ -1528,7 +1528,7 @@
       "கூற்று 1, 3 மட்டும் சரி"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "சீனத் தத்துவஞானி லாவோட்சுவின் தாவோ தே ஜிங் கவிதைகளைத் தமிழில் மொழிபெயர்த்தவர் சி.மணி ஆவார்[span_11](start_span)[span_11](end_span).",
+    "explanation": "சீனத் தத்துவஞானி லாவோட்சுவின் தாவோ தே ஜிங் கவிதைகளைத் தமிழில் மொழிபெயர்த்தவர் சி.மணி ஆவார்.",
     "active": true,
     "mockTestId": "VTM10",
     "section": "தமிழ்"
@@ -1658,7 +1658,7 @@
       "C) காவிரி"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "தாமிரபரணி ஆற்றை பொருநை நதி என்றும் அழைப்பர்[span_4](start_span)[span_4](end_span)",
+    "explanation": "தாமிரபரணி ஆற்றை பொருநை நதி என்றும் அழைப்பர்",
     "active": true,
     "mockTestId": "VTM10",
     "section": "தமிழ்"
@@ -2308,7 +2308,7 @@
       "C) குற்றாலக் குறவஞ்சி"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "இவ்வரிகள் இதய ஒலி நூலில் இடம்பெற்றுள்ளன[span_3](start_span)[span_3](end_span)",
+    "explanation": "இவ்வரிகள் இதய ஒலி நூலில் இடம்பெற்றுள்ளன",
     "active": true,
     "mockTestId": "VTM10",
     "section": "தமிழ்"
@@ -2438,7 +2438,7 @@
       "D) 4,3,2,1"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "சரியான பொருத்தம் 1,1,2,4 ஆகும்[span_19](start_span)[span_19](end_span)",
+    "explanation": "சரியான பொருத்தம் 1,1,2,4 ஆகும்",
     "active": true,
     "mockTestId": "VTM10",
     "section": "தமிழ்"
@@ -2516,7 +2516,7 @@
       "C) பாண்டியநாடு"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "சேரநாடு[span_74](start_span)[span_74](end_span).",
+    "explanation": "சேரநாடு.",
     "active": true,
     "mockTestId": "VTM10",
     "section": "தமிழ்"
@@ -2854,7 +2854,7 @@
       "ஆட்கொணர்வு நீதிப்பேராணை (Habeas Corpus)"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "தடையுறுத்தும் நீதிப்பேராணை (Prohibition) ஒரு கீழ்நீதிமன்றம் தனது சட்ட எல்லையைத் தாண்டி செயல்படுவததைத் தடுக்கிறது.[span_10](start_span)[span_10](end_span)",
+    "explanation": "தடையுறுத்தும் நீதிப்பேராணை (Prohibition) ஒரு கீழ்நீதிமன்றம் தனது சட்ட எல்லையைத் தாண்டி செயல்படுவததைத் தடுக்கிறது.",
     "active": true,
     "mockTestId": "VTM10",
     "section": "பொது அறிவு"
@@ -3270,7 +3270,7 @@
       "தமிழ் மொழி, திராவிட பாணி"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "பிரேம் பெஹாரி நரேன் ரைஜடா என்பவரால் இந்திய அரசியலமைப்புச் சட்டம் இத்தாலிய பாணியில் (Italic style), அவரது கைப்பட எழுதப்பட்டது.[span_0](start_span)[span_0](end_span)",
+    "explanation": "பிரேம் பெஹாரி நரேன் ரைஜடா என்பவரால் இந்திய அரசியலமைப்புச் சட்டம் இத்தாலிய பாணியில் (Italic style), அவரது கைப்பட எழுதப்பட்டது.",
     "active": true,
     "mockTestId": "VTM10",
     "section": "பொது அறிவு"
@@ -3348,7 +3348,7 @@
       "நீதி, சமத்துவம், இறையாண்மை"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "1976ஆம் ஆண்டு 42வது அரசியலமைப்பு சட்டத் திருத்தத்தின்படி முகவுரை ஒருமுறை திருத்தப்பட்டு சமதர்மம், சமயச்சார்பின்மை, ஒருமைப்பாடு ஆகிய மூன்று சொற்கள் சேர்க்கப்பட்டன.[span_1](start_span)[span_1](end_span)",
+    "explanation": "1976ஆம் ஆண்டு 42வது அரசியலமைப்பு சட்டத் திருத்தத்தின்படி முகவுரை ஒருமுறை திருத்தப்பட்டு சமதர்மம், சமயச்சார்பின்மை, ஒருமைப்பாடு ஆகிய மூன்று சொற்கள் சேர்க்கப்பட்டன.",
     "active": true,
     "mockTestId": "VTM10",
     "section": "பொது அறிவு"
@@ -4544,7 +4544,7 @@
       "₹ 10,000"
     ],
     "correctAnswerIndex": 3,
-    "explanation": "இச்சட்டத்தின் மூலம் பாதிக்கப்பட்டவர்களுக்கு அதிகபட்ச பராமரிப்புச் செலவாக மாதம் ₹10,000 அளிக்க கட்டாயமாக்கப்பட்டது.[span_12](start_span)[span_12](end_span)",
+    "explanation": "இச்சட்டத்தின் மூலம் பாதிக்கப்பட்டவர்களுக்கு அதிகபட்ச பராமரிப்புச் செலவாக மாதம் ₹10,000 அளிக்க கட்டாயமாக்கப்பட்டது.",
     "active": true,
     "mockTestId": "VTM10",
     "section": "பொது அறிவு"
