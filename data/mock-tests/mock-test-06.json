@@ -72,7 +72,7 @@
       "C) 2, 4"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "இசை 3, இசைக்கருவிகள் 4 வகை[span_62](start_span)[span_62](end_span).",
+    "explanation": "இசை 3, இசைக்கருவிகள் 4 வகை.",
     "active": true,
     "mockTestId": "VTM06",
     "section": "தமிழ்"
@@ -176,7 +176,7 @@
       "B) வ.கீதா"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "சீரங்கராயன்[span_80](start_span)[span_80](end_span).",
+    "explanation": "சீரங்கராயன்.",
     "active": true,
     "mockTestId": "VTM06",
     "section": "தமிழ்"
@@ -410,7 +410,7 @@
       "A) ஸ என்னும் வடமொழி எழுத்து காணப்படுகிறது"
     ],
     "correctAnswerIndex": 3,
-    "explanation": "கல்வெட்டுகளில் ஸ என்னும் வடமொழி எழுத்து காணப்படாது[span_3](start_span)[span_3](end_span)",
+    "explanation": "கல்வெட்டுகளில் ஸ என்னும் வடமொழி எழுத்து காணப்படாது",
     "active": true,
     "mockTestId": "VTM06",
     "section": "தமிழ்"
@@ -774,7 +774,7 @@
       "கூற்று 1, 3 மட்டும் சரி"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "பெரியார் திருக்குறளை மிக உயர்வாக மதித்து, அதனைப் படிப்பவர்கள் சுயமரியாதை உணர்ச்சி பெறுவார்கள் என்றும், மொழி ஒரு போர்க்கருவி என்றும் கூறினார்[span_9](start_span)[span_9](end_span).",
+    "explanation": "பெரியார் திருக்குறளை மிக உயர்வாக மதித்து, அதனைப் படிப்பவர்கள் சுயமரியாதை உணர்ச்சி பெறுவார்கள் என்றும், மொழி ஒரு போர்க்கருவி என்றும் கூறினார்.",
     "active": true,
     "mockTestId": "VTM06",
     "section": "தமிழ்"
@@ -904,7 +904,7 @@
       "D) சுப்புரத்தினம்"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "இதனை எழுதியவர் இரசிகமணி டி.கே.சிதம்பரநாதர்[span_8](start_span)[span_8](end_span)",
+    "explanation": "இதனை எழுதியவர் இரசிகமணி டி.கே.சிதம்பரநாதர்",
     "active": true,
     "mockTestId": "VTM06",
     "section": "தமிழ்"
@@ -1476,7 +1476,7 @@
       "D) உம்மைத்தொகை"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "பேசும் கிளி என்பது வினைத்தொகை ஆகும்[span_7](start_span)[span_7](end_span)",
+    "explanation": "பேசும் கிளி என்பது வினைத்தொகை ஆகும்",
     "active": true,
     "mockTestId": "VTM06",
     "section": "தமிழ்"
@@ -1502,7 +1502,7 @@
       "கூற்று 1, 3 மட்டும் சரி"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "யசோதர காவியம் ஐஞ்சிறு காப்பியங்களுள் ஒன்று, வடமொழி தழுவல் மற்றும் சமண முனிவரால் இயற்றப்பட்டது[span_40](start_span)[span_40](end_span).",
+    "explanation": "யசோதர காவியம் ஐஞ்சிறு காப்பியங்களுள் ஒன்று, வடமொழி தழுவல் மற்றும் சமண முனிவரால் இயற்றப்பட்டது.",
     "active": true,
     "mockTestId": "VTM06",
     "section": "தமிழ்"
@@ -1840,7 +1840,7 @@
       "D) ஒற்றை மேற்கோள்குறி"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "நேர்க்கூற்றுக்கு இரட்டை மேற்கோள்குறி பயன்படும்[span_31](start_span)[span_31](end_span).",
+    "explanation": "நேர்க்கூற்றுக்கு இரட்டை மேற்கோள்குறி பயன்படும்.",
     "active": true,
     "mockTestId": "VTM06",
     "section": "தமிழ்"
@@ -1892,7 +1892,7 @@
       "A) நீலகிரி"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "திருநெல்வேலி வேணுவனம் (மூங்கில் காடு) என அழைக்கப்பட்டது[span_21](start_span)[span_21](end_span)",
+    "explanation": "திருநெல்வேலி வேணுவனம் (மூங்கில் காடு) என அழைக்கப்பட்டது",
     "active": true,
     "mockTestId": "VTM06",
     "section": "தமிழ்"
@@ -1944,7 +1944,7 @@
       "D) கம்பு"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "தமிழில் சொல் என்பதற்கு நெல் என்பது ஒரு பொருளாகும்[span_2](start_span)[span_2](end_span)",
+    "explanation": "தமிழில் சொல் என்பதற்கு நெல் என்பது ஒரு பொருளாகும்",
     "active": true,
     "mockTestId": "VTM06",
     "section": "தமிழ்"
@@ -2048,7 +2048,7 @@
       "A) இயற்கை அன்பு"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "பத்துப்பாட்டு - இயற்கை வாழ்வில்லம்[span_99](start_span)[span_99](end_span).",
+    "explanation": "பத்துப்பாட்டு - இயற்கை வாழ்வில்லம்.",
     "active": true,
     "mockTestId": "VTM06",
     "section": "தமிழ்"
@@ -2100,7 +2100,7 @@
       "பசும்பொன் முத்துராமலிங்கனார்"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "ஐ.என்.ஏ-வின் தூக்குமேடைக்குச் சென்ற வீரர்களில் பெரும்பாலோர் தமிழர்கள் என்பதால் கேப்டன் தில்லான் இவ்வாறு கூறினார்[span_12](start_span)[span_12](end_span).",
+    "explanation": "ஐ.என்.ஏ-வின் தூக்குமேடைக்குச் சென்ற வீரர்களில் பெரும்பாலோர் தமிழர்கள் என்பதால் கேப்டன் தில்லான் இவ்வாறு கூறினார்.",
     "active": true,
     "mockTestId": "VTM06",
     "section": "தமிழ்"
@@ -2178,7 +2178,7 @@
       "D) கூற்று 1, 2, 3 சரி"
     ],
     "correctAnswerIndex": 3,
-    "explanation": "மூன்று கூற்றுகளும் சரியானவை[span_4](start_span)[span_4](end_span)",
+    "explanation": "மூன்று கூற்றுகளும் சரியானவை",
     "active": true,
     "mockTestId": "VTM06",
     "section": "தமிழ்"
@@ -2308,7 +2308,7 @@
       "B) திருப்பத்தூர்"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "திண்டுக்கல்[span_89](start_span)[span_89](end_span).",
+    "explanation": "திண்டுக்கல்.",
     "active": true,
     "mockTestId": "VTM06",
     "section": "தமிழ்"
@@ -2464,7 +2464,7 @@
       "D) வேற்றுமையணி"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "விழி கயல் போன்றது என்ற கருத்தில் உருவக அணியாகக் கொள்ளப்படுகிறது[span_24](start_span)[span_24](end_span)",
+    "explanation": "விழி கயல் போன்றது என்ற கருத்தில் உருவக அணியாகக் கொள்ளப்படுகிறது",
     "active": true,
     "mockTestId": "VTM06",
     "section": "தமிழ்"
@@ -2516,7 +2516,7 @@
       "B) ஈரோடு"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "கரூர்[span_69](start_span)[span_69](end_span).",
+    "explanation": "கரூர்.",
     "active": true,
     "mockTestId": "VTM06",
     "section": "தமிழ்"
