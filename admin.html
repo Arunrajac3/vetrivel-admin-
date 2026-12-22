@@ -1538,8 +1538,7 @@ async function isDuplicateQuestion(text){
 function showDebug(msg){
   const box = document.getElementById('debug-box');
   box.style.display = 'block';
-  box.textContent = (box.textContent ? box.textContent + '
-' : '') + msg;
+  box.textContent = (box.textContent ? box.textContent + '\n' : '') + msg;
 }
 window.addEventListener('error', e => {
   showDebug('JS Error: ' + e.message + ' (line ' + e.lineno + ')');
@@ -1839,14 +1838,12 @@ document.getElementById('export-split-btn')?.addEventListener('click', async () 
 ` +
       `• series-index.json → ${units.length} Tamil units, ${seriesIndex.totalQuestions} Qs
 ` +
-      units.map(u => `• ${u.file} → ${u.count} Q (${u.class})`).join('
-') +
+      units.map(u => `• ${u.file} → ${u.count} Q (${u.class})`).join('\n') +
       (gsUnits.length
         ? `
 • gs-series-index.json → ${gsUnits.length} GS units, ${gsSeriesIndex.totalQuestions} Qs
 ` +
-          gsUnits.map(u => `• ${u.file} → ${u.count} Q (${u.class})`).join('
-')
+          gsUnits.map(u => `• ${u.file} → ${u.count} Q (${u.class})`).join('\n')
         : '') +
       `
 
@@ -2071,8 +2068,7 @@ document.getElementById('export-unit-btn')?.addEventListener('click', async () =
     resultEl.textContent =
       `✅ Multi export done (${seriesSubj})
 ` +
-      lines.join('
-') +
+      lines.join('\n') +
       `
 • ${indexFile} → ${units.length} units, ${seriesIndex.totalQuestions} total Q
 
@@ -2350,8 +2346,7 @@ document.getElementById('exam-export-download-btn')?.addEventListener('click',as
       resultEl.style.color='var(--green)';
       resultEl.textContent=`✅ Export complete
 ${category} / ${examName} / ${sscPyq ? selectedDate+' / '+selectedShift : subject}
-${indexUnits.map(u=>`• ${u.file} → ${u.count} Q (${u.class})`).join('
-')}
+${indexUnits.map(u=>`• ${u.file} → ${u.count} Q (${u.class})`).join('\n')}
 • ${indexFile} → ${indexUnits.length} units, ${total} questions
 
 இந்த JSON files-ஐ GitHub data/ folder-ல் upload/replace செய்யவும்.`;
@@ -3503,8 +3498,7 @@ document.getElementById('bulk-validate-btn').addEventListener('click', async () 
   if(errors.length > 0){
     resultEl.textContent = `❌ ${errors.length} பிழைகள் கண்டுபிடிக்கப்பட்டன:
 
-` + errors.slice(0,15).join('
-') + (errors.length>15 ? `
+` + errors.slice(0,15).join('\n') + (errors.length>15 ? `
 ...மற்றும் ${errors.length-15} மேலும்` : '');
     return;
   }
@@ -4818,8 +4812,7 @@ Same Class + same question text match இல்லை.`;
       `Per class (extra copies):
 ` +
       Object.keys(byClass).sort((a,b)=>a.localeCompare(b,'ta'))
-        .map(c => `• ${c}: ${byClass[c]} extra`).join('
-') +
+        .map(c => `• ${c}: ${byClass[c]} extra`).join('\n') +
       `
 
 Sample (first 15 groups):
@@ -4987,8 +4980,7 @@ document.getElementById('subj-move-run-btn')?.addEventListener('click', async ()
 
 ` +
     `Classes:
-${selected.join('
-')}
+${selected.join('\n')}
 
 உறுதியா?`
   )) return;
@@ -5279,17 +5271,17 @@ document.getElementById('install-admin-app-btn')?.addEventListener('click', asyn
 
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const msg = isIOS
-    ? 'iPhone-ல install:
+    ? `iPhone-ல install:
 
 1. Safari-ல இந்த page open பண்ணுங்க
 2. Share button (□↑) அழுத்துங்க
 3. "Add to Home Screen" select பண்ணுங்க
-4. Add → Home screen-ல VT Admin icon வரும்'
-    : 'Android-ல install:
+4. Add → Home screen-ல VT Admin icon வரும்`
+    : `Android-ல install:
 
 1. Browser menu (⋮) open பண்ணுங்க
 2. "Install app" அல்லது "Add to Home screen" select பண்ணுங்க
-3. Install → Home screen-ல VT Admin icon வரும்';
+3. Install → Home screen-ல VT Admin icon வரும்`;
   alert(msg);
 });
 
