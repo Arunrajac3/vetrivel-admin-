@@ -3476,9 +3476,7 @@ document.getElementById('bulk-validate-btn').addEventListener('click', async () 
   try{
     parsed = JSON.parse(raw);
   }catch(e){
-    resultEl.textContent = '❌ JSON Parse பிழை: ' + e.message + '
-
-சரிபார்க்கவும்: comma, quotes, brackets சரியாக உள்ளதா.';
+    resultEl.textContent = '❌ JSON Parse பிழை: ' + e.message + '\n\nசரிபார்க்கவும்: comma, quotes, brackets சரியாக உள்ளதா.';
     return;
   }
 
@@ -3645,8 +3643,7 @@ document.getElementById('bulk-upload-btn').addEventListener('click', async () =>
     let doneMsg = `✅ வெற்றி! ${successCount} வினாக்கள் Firestore-ல் சேமிக்கப்பட்டன.`;
     if(skippedCount > 0) doneMsg += `
 ⚠️ ${skippedCount} Duplicate வினாக்கள் தவிர்க்கப்பட்டன.`;
-    if(dashboardStatsFailed) doneMsg += '
-⚠️ Dashboard count முழுமையாக update ஆகவில்லை. Dashboard-ல் Refresh Stats செய்யவும்.';
+    if(dashboardStatsFailed) doneMsg += '\n⚠️ Dashboard count முழுமையாக update ஆகவில்லை. Dashboard-ல் Refresh Stats செய்யவும்.';
     resultEl.textContent = doneMsg;
     toast(dashboardStatsFailed ? 'வினாக்கள் சேமிக்கப்பட்டன; Dashboard count refresh செய்யவும்.' : `✅ ${successCount} வினாக்கள் பதிவேற்றப்பட்டன!`, dashboardStatsFailed ? 'warning' : 'success');
     document.getElementById('bulk-json').value = '';
