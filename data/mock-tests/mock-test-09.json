@@ -202,7 +202,7 @@
       "C) வேற்றுமையணி"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "உருவக அணி வேறுபாடின்றி கூறுவது[span_15](start_span)[span_15](end_span)",
+    "explanation": "உருவக அணி வேறுபாடின்றி கூறுவது",
     "active": true,
     "mockTestId": "VTM9",
     "section": "தமிழ்"
@@ -254,7 +254,7 @@
       "உவமையணி"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "இன்சொல்லை விளைநிலமாகவும், ஈகையை வித்தாகவும், வன்சொல்லைக் களையாகவும், வாய்மையை எருவாகவும் உருவகம் செய்துள்ளதால் இது உருவக அணி ஆகும்[span_0](start_span)[span_0](end_span).",
+    "explanation": "இன்சொல்லை விளைநிலமாகவும், ஈகையை வித்தாகவும், வன்சொல்லைக் களையாகவும், வாய்மையை எருவாகவும் உருவகம் செய்துள்ளதால் இது உருவக அணி ஆகும்.",
     "active": true,
     "mockTestId": "VTM9",
     "section": "தமிழ்"
@@ -488,7 +488,7 @@
       "A) மொழிபெயர்ப்பு"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "Punctuation - நிறுத்தக்குறி[span_27](start_span)[span_27](end_span).",
+    "explanation": "Punctuation - நிறுத்தக்குறி.",
     "active": true,
     "mockTestId": "VTM9",
     "section": "தமிழ்"
@@ -774,7 +774,7 @@
       "நேபாளம்"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "இலங்கை யாழ்ப்பாணப் பல்கலைக்கழகத்தில் பேராசிரியர் தனிநாயகம் அடிகள் ஆற்றிய உரை மனித ஆளுமைத் திறனை விளக்குகிறது[span_15](start_span)[span_15](end_span).",
+    "explanation": "இலங்கை யாழ்ப்பாணப் பல்கலைக்கழகத்தில் பேராசிரியர் தனிநாயகம் அடிகள் ஆற்றிய உரை மனித ஆளுமைத் திறனை விளக்குகிறது.",
     "active": true,
     "mockTestId": "VTM9",
     "section": "தமிழ்"
@@ -826,7 +826,7 @@
       "D) சங்க காலம்"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "இக்காலத்தில் பித்தளை, வெண்கலத்தில் செய்கின்றனர்[span_47](start_span)[span_47](end_span).",
+    "explanation": "இக்காலத்தில் பித்தளை, வெண்கலத்தில் செய்கின்றனர்.",
     "active": true,
     "mockTestId": "VTM9",
     "section": "தமிழ்"
@@ -878,7 +878,7 @@
       "1945 மார்ச் 18"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "1944 ஆம் ஆண்டு மார்ச் 18 ஆம் நாள் மணிப்பூர் மொய்ராங் பகுதியில் ஐ.என்.ஏ மூவண்ணக் கொடியை ஏற்றியது[span_27](start_span)[span_27](end_span).",
+    "explanation": "1944 ஆம் ஆண்டு மார்ச் 18 ஆம் நாள் மணிப்பூர் மொய்ராங் பகுதியில் ஐ.என்.ஏ மூவண்ணக் கொடியை ஏற்றியது.",
     "active": true,
     "mockTestId": "VTM9",
     "section": "தமிழ்"
@@ -1268,7 +1268,7 @@
       "B) நூறு"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "பத்து[span_95](start_span)[span_95](end_span).",
+    "explanation": "பத்து.",
     "active": true,
     "mockTestId": "VTM9",
     "section": "தமிழ்"
@@ -1398,7 +1398,7 @@
       "சாக்ரடீஸ்"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "இலத்தீன் நாடகப் புலவரான தெறென்ஸ் (Terence) கூறிய இக்கூற்று உலகளாவிய மனிதநேயச் சிந்தனைக்குச் சான்றாகும்[span_34](start_span)[span_34](end_span).",
+    "explanation": "இலத்தீன் நாடகப் புலவரான தெறென்ஸ் (Terence) கூறிய இக்கூற்று உலகளாவிய மனிதநேயச் சிந்தனைக்குச் சான்றாகும்.",
     "active": true,
     "mockTestId": "VTM9",
     "section": "தமிழ்"
@@ -1866,7 +1866,7 @@
       "C) 1, 3 சரி"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "மூன்று கூற்றுகளும் சரி[span_6](start_span)[span_6](end_span)",
+    "explanation": "மூன்று கூற்றுகளும் சரி",
     "active": true,
     "mockTestId": "VTM9",
     "section": "தமிழ்"
@@ -1892,7 +1892,7 @@
       "D) அனைத்தும்"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "மலைமூங்கில் கைவினைப் பொருட்களுக்கு ஏற்றது[span_37](start_span)[span_37](end_span).",
+    "explanation": "மலைமூங்கில் கைவினைப் பொருட்களுக்கு ஏற்றது.",
     "active": true,
     "mockTestId": "VTM9",
     "section": "தமிழ்"
@@ -2048,7 +2048,7 @@
       "முல்லை"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "தலைவன் பொருள்வயின் பிரிந்த பிரிவைத் தலைவிக்குப் பாங்கி ஆறுதல் கூறும் இப்பகுதி பாலைத் திணையைச் சார்ந்தது[span_24](start_span)[span_24](end_span).",
+    "explanation": "தலைவன் பொருள்வயின் பிரிந்த பிரிவைத் தலைவிக்குப் பாங்கி ஆறுதல் கூறும் இப்பகுதி பாலைத் திணையைச் சார்ந்தது.",
     "active": true,
     "mockTestId": "VTM9",
     "section": "தமிழ்"
@@ -2152,7 +2152,7 @@
       "D) எம்.எஸ்.சுப்புலட்சுமி"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "விஜயலட்சுமி பண்டிட் ஐ.நா. அவையின் முதல் பெண் தலைவர்[span_18](start_span)[span_18](end_span).",
+    "explanation": "விஜயலட்சுமி பண்டிட் ஐ.நா. அவையின் முதல் பெண் தலைவர்.",
     "active": true,
     "mockTestId": "VTM9",
     "section": "தமிழ்"
@@ -2204,7 +2204,7 @@
       "B) சிவகாசி"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "மதுரை[span_87](start_span)[span_87](end_span).",
+    "explanation": "மதுரை.",
     "active": true,
     "mockTestId": "VTM9",
     "section": "தமிழ்"
@@ -2568,7 +2568,7 @@
       "D) புலவர்"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "Ornament - அணிகலன்[span_28](start_span)[span_28](end_span).",
+    "explanation": "Ornament - அணிகலன்.",
     "active": true,
     "mockTestId": "VTM9",
     "section": "தமிழ்"
