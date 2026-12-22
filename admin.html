@@ -3154,9 +3154,7 @@ async function updateQuestionStatsAfterInsert(items){
 document.getElementById('stats-refresh-btn')?.addEventListener('click', async () => {
   const btn = document.getElementById('stats-refresh-btn');
   const original = btn.textContent;
-  if(!confirm('Firestore questions collection முழுவதையும் scan செய்து Dashboard count-ஐ சரியாக rebuild செய்யவா?
-
-இந்த ஒரு refresh-க்கு question documents read ஆகும்.')) return;
+  if(!confirm('Firestore questions collection முழுவதையும் scan செய்து Dashboard count-ஐ சரியாக rebuild செய்யவா?\n\nஇந்த ஒரு refresh-க்கு question documents read ஆகும்.')) return;
   btn.disabled = true;
   btn.textContent = 'Scanning questions...';
   try{
