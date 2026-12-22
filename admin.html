@@ -362,7 +362,8 @@ select option{background:#fff;color:#263f5b;}
       <div class="tab active" data-tab="add">➕ வினா சேர்</div>
       <div class="tab" data-tab="bulk">📦 Bulk Import</div>
       <div class="tab" data-tab="replace">🔁 Topic-wise Replace</div>
-      <div class="tab" data-tab="pdfgen">📄 PDF Generator</div>\n      <div class="tab" data-tab="study-pdf">📚 Study Material PDF</div>
+      <div class="tab" data-tab="pdfgen">📄 PDF Generator</div>
+      <div class="tab" data-tab="study-pdf">📚 Study Material PDF</div>
       <div class="tab" data-tab="browse">📋 அனைத்து வினாக்கள்</div>
       <div class="tab" data-tab="history">🕘 Question History</div>
       <div class="tab" data-tab="ai-upgrade">🤖 AI Question Upgrade</div>
@@ -603,7 +604,8 @@ select option{background:#fff;color:#263f5b;}
       <div class="card"><h3>3. Generate PDFs</h3><div class="helptext" style="margin-bottom:12px;">Question Paper-ல் answers / explanations காட்டப்படாது. Answer PDF-ல் சரியான விடை மற்றும் தமிழ் விளக்கம் காட்டப்படும்.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn" id="pdfgen-question-btn" type="button" disabled>⬇️ Question Paper PDF</button><button class="btn secondary" id="pdfgen-answer-btn" type="button" disabled>⬇️ Answer + Explanation PDF</button><button class="btn green" id="pdfgen-both-btn" type="button" disabled>⬇️ Generate Both PDFs</button></div><div class="helptext" style="margin-top:12px;">A4 portrait · Tamil font · Page numbers · Vetrivel TNPSC branding. பெரிய tests-க்கு page-by-page PDF உருவாக்கப்படும்.</div></div></div>
 
-    <!-- ===== STUDY MATERIAL PDF CREATOR ===== -->\n    <div class="tab-content" id="tab-study-pdf" style="display:none;">
+    <!-- ===== STUDY MATERIAL PDF CREATOR ===== -->
+    <div class="tab-content" id="tab-study-pdf" style="display:none;">
     <div class="card" id="study-material-creator" style="margin-top:16px;">
       <h3>📚 Study Material Creator</h3>
       <div class="helptext">Text box-ல் Study Material type / paste செய்து Vetrivel TNPSC branding உடன் A4 PDF உருவாக்கலாம். இந்த வசதி Question Paper / Answer Key Generator-ஐ மாற்றாது.</div>
@@ -1536,7 +1538,8 @@ async function isDuplicateQuestion(text){
 function showDebug(msg){
   const box = document.getElementById('debug-box');
   box.style.display = 'block';
-  box.textContent = (box.textContent ? box.textContent + '\n' : '') + msg;
+  box.textContent = (box.textContent ? box.textContent + '
+' : '') + msg;
 }
 window.addEventListener('error', e => {
   showDebug('JS Error: ' + e.message + ' (line ' + e.lineno + ')');
@@ -1830,15 +1833,25 @@ document.getElementById('export-split-btn')?.addEventListener('click', async () 
 
     resultEl.style.color = 'var(--green)';
     resultEl.textContent =
-      `✅ Export complete\n` +
-      `• questions-free.json → ${free.length} questions\n` +
-      `• series-index.json → ${units.length} Tamil units, ${seriesIndex.totalQuestions} Qs\n` +
-      units.map(u => `• ${u.file} → ${u.count} Q (${u.class})`).join('\n') +
+      `✅ Export complete
+` +
+      `• questions-free.json → ${free.length} questions
+` +
+      `• series-index.json → ${units.length} Tamil units, ${seriesIndex.totalQuestions} Qs
+` +
+      units.map(u => `• ${u.file} → ${u.count} Q (${u.class})`).join('
+') +
       (gsUnits.length
-        ? `\n• gs-series-index.json → ${gsUnits.length} GS units, ${gsSeriesIndex.totalQuestions} Qs\n` +
-          gsUnits.map(u => `• ${u.file} → ${u.count} Q (${u.class})`).join('\n')
+        ? `
+• gs-series-index.json → ${gsUnits.length} GS units, ${gsSeriesIndex.totalQuestions} Qs
+` +
+          gsUnits.map(u => `• ${u.file} → ${u.count} Q (${u.class})`).join('
+')
         : '') +
-      `\n\nGitHub data/ folder-ல upload பண்ணுங்க.\n` +
+      `
+
+GitHub data/ folder-ல upload பண்ணுங்க.
+` +
       `Browser multiple download block பண்ணினா Allow.`;
     toast(`✅ Free ${free.length} + Tamil ${units.length} + GS ${gsUnits.length} files`, 'success');
   } catch(e) {
@@ -1867,7 +1880,9 @@ document.getElementById('export-free-only-btn')?.addEventListener('click', async
     });
     downloadJsonFile('questions-free.json', free);
     resultEl.style.color = 'var(--green)';
-    resultEl.textContent = `✅ questions-free.json (PYQ only) → ${free.length} Q\n\ndata/ folder-ல replace பண்ணுங்க. Tamil Series unit files-ஐ Full Export மூலம் update செய்யவும்.`;
+    resultEl.textContent = `✅ questions-free.json (PYQ only) → ${free.length} Q
+
+data/ folder-ல replace பண்ணுங்க. Tamil Series unit files-ஐ Full Export மூலம் update செய்யவும்.`;
     toast(`✅ Free ${free.length} exported`, 'success');
   }catch(e){
     resultEl.style.color = 'var(--red)';
@@ -2054,10 +2069,16 @@ document.getElementById('export-unit-btn')?.addEventListener('click', async () =
 
     resultEl.style.color = 'var(--green)';
     resultEl.textContent =
-      `✅ Multi export done (${seriesSubj})\n` +
-      lines.join('\n') +
-      `\n• ${indexFile} → ${units.length} units, ${seriesIndex.totalQuestions} total Q\n\n` +
-      `GitHub data/ folder-ல இந்த files replace பண்ணுங்க.\n` +
+      `✅ Multi export done (${seriesSubj})
+` +
+      lines.join('
+') +
+      `
+• ${indexFile} → ${units.length} units, ${seriesIndex.totalQuestions} total Q
+
+` +
+      `GitHub data/ folder-ல இந்த files replace பண்ணுங்க.
+` +
       `Browser multiple download block பண்ணினா Allow.`;
     toast(`✅ ${okCount} unit file(s) + ${indexFile}`, 'success');
   }catch(e){
@@ -2119,8 +2140,11 @@ document.getElementById('export-gs-index-only-btn')?.addEventListener('click', a
     downloadJsonFile('gs-series-index.json', gsSeriesIndex);
     resultEl.style.color = 'var(--green)';
     resultEl.textContent =
-      '✅ GS index மட்டும் download ஆனது.\n' +
-      '• gs-series-index.json → ' + units.length + ' active topics, ' + gsSeriesIndex.totalQuestions + ' questions\n\n' +
+      '✅ GS index மட்டும் download ஆனது.
+' +
+      '• gs-series-index.json → ' + units.length + ' active topics, ' + gsSeriesIndex.totalQuestions + ' questions
+
+' +
       'Unit JSON files download ஆகவில்லை. GitHub data/ folder-ல் gs-series-index.json மட்டும் replace பண்ணுங்க.';
     toast('✅ GS Index only downloaded', 'success');
   }catch(e){
@@ -2324,7 +2348,13 @@ document.getElementById('exam-export-download-btn')?.addEventListener('click',as
     downloadJsonFile(indexFile,index);
     if(resultEl){
       resultEl.style.color='var(--green)';
-      resultEl.textContent=`✅ Export complete\n${category} / ${examName} / ${sscPyq ? selectedDate+' / '+selectedShift : subject}\n${indexUnits.map(u=>`• ${u.file} → ${u.count} Q (${u.class})`).join('\n')}\n• ${indexFile} → ${indexUnits.length} units, ${total} questions\n\nஇந்த JSON files-ஐ GitHub data/ folder-ல் upload/replace செய்யவும்.`;
+      resultEl.textContent=`✅ Export complete
+${category} / ${examName} / ${sscPyq ? selectedDate+' / '+selectedShift : subject}
+${indexUnits.map(u=>`• ${u.file} → ${u.count} Q (${u.class})`).join('
+')}
+• ${indexFile} → ${indexUnits.length} units, ${total} questions
+
+இந்த JSON files-ஐ GitHub data/ folder-ல் upload/replace செய்யவும்.`;
     }
     toast(`Exported ${total} questions in ${indexUnits.length} unit files`,'success');
   }catch(e){
@@ -2347,7 +2377,8 @@ document.getElementById('export-json-btn')?.addEventListener('click', async () =
     snap.forEach(doc => questions.push(mapQuestionDoc(doc)));
     downloadJsonFile('questions.json', questions);
     resultEl.style.color = 'var(--green)';
-    resultEl.textContent = `✅ ${questions.length} questions → questions.json (legacy single file)\nPrefer "Export Free + Series" for lower quiz load.`;
+    resultEl.textContent = `✅ ${questions.length} questions → questions.json (legacy single file)
+Prefer "Export Free + Series" for lower quiz load.`;
     toast(`✅ ${questions.length} exported`, 'success');
   } catch(e) {
     resultEl.style.color = 'var(--red)';
@@ -2379,9 +2410,16 @@ document.getElementById('export-stats-btn')?.addEventListener('click', async () 
     });
     resultEl.style.color = 'var(--text)';
     resultEl.textContent =
-      `Total active: ${snap.size}\nCached total: ${payload.total}\n\nBy subject:\n` +
+      `Total active: ${snap.size}
+Cached total: ${payload.total}
+
+By subject:
+` +
       JSON.stringify(bySubject, null, 2) +
-      `\n\nGroup 4 series by Class/Year:\n` +
+      `
+
+Group 4 series by Class/Year:
+` +
       JSON.stringify(bySeriesClass, null, 2);
   } catch(e) {
     resultEl.style.color = 'var(--red)';
@@ -2934,9 +2972,19 @@ function renderAllUsersList(){
     btn.addEventListener('click', async () => {
       const email = btn.dataset.email || btn.dataset.uid;
       // Confirm 1
-      if(!confirm(`Delete user "${email}"?\n\nThis removes their profile from the users list.`)) return;
+      if(!confirm(`Delete user "${email}"?
+
+This removes their profile from the users list.`)) return;
       // Confirm 2
-      if(!confirm(`⚠️ Confirm again\n\nReally delete "${email}"?\n\n• Firestore profile will be deleted\n• Removed from any batches\n• Firebase Auth login may still exist (Auth delete needs Console)\n\nThis cannot be undone.`)) return;
+      if(!confirm(`⚠️ Confirm again
+
+Really delete "${email}"?
+
+• Firestore profile will be deleted
+• Removed from any batches
+• Firebase Auth login may still exist (Auth delete needs Console)
+
+This cannot be undone.`)) return;
 
       try{
         const uid = btn.dataset.uid;
@@ -3087,7 +3135,9 @@ async function updateQuestionStatsAfterInsert(items){
 document.getElementById('stats-refresh-btn')?.addEventListener('click', async () => {
   const btn = document.getElementById('stats-refresh-btn');
   const original = btn.textContent;
-  if(!confirm('Firestore questions collection முழுவதையும் scan செய்து Dashboard count-ஐ சரியாக rebuild செய்யவா?\n\nஇந்த ஒரு refresh-க்கு question documents read ஆகும்.')) return;
+  if(!confirm('Firestore questions collection முழுவதையும் scan செய்து Dashboard count-ஐ சரியாக rebuild செய்யவா?
+
+இந்த ஒரு refresh-க்கு question documents read ஆகும்.')) return;
   btn.disabled = true;
   btn.textContent = 'Scanning questions...';
   try{
@@ -3303,7 +3353,9 @@ document.getElementById('add-question-btn').addEventListener('click', async () =
   const isDup = await isDuplicateQuestion(question);
   if(isDup){
     btn.disabled = false; btn.textContent = '✅ வினாவை சேமி';
-    const proceed = confirm('⚠️ இந்த வினா ஏற்கனவே database-ல் உள்ளது (Duplicate)!\n\nஇருந்தும் சேமிக்கவா?');
+    const proceed = confirm('⚠️ இந்த வினா ஏற்கனவே database-ல் உள்ளது (Duplicate)!
+
+இருந்தும் சேமிக்கவா?');
     if(!proceed) return;
   }
 
@@ -3409,7 +3461,9 @@ document.getElementById('bulk-validate-btn').addEventListener('click', async () 
   try{
     parsed = JSON.parse(raw);
   }catch(e){
-    resultEl.textContent = '❌ JSON Parse பிழை: ' + e.message + '\n\nசரிபார்க்கவும்: comma, quotes, brackets சரியாக உள்ளதா.';
+    resultEl.textContent = '❌ JSON Parse பிழை: ' + e.message + '
+
+சரிபார்க்கவும்: comma, quotes, brackets சரியாக உள்ளதா.';
     return;
   }
 
@@ -3447,7 +3501,11 @@ document.getElementById('bulk-validate-btn').addEventListener('click', async () 
   });
 
   if(errors.length > 0){
-    resultEl.textContent = `❌ ${errors.length} பிழைகள் கண்டுபிடிக்கப்பட்டன:\n\n` + errors.slice(0,15).join('\n') + (errors.length>15 ? `\n...மற்றும் ${errors.length-15} மேலும்` : '');
+    resultEl.textContent = `❌ ${errors.length} பிழைகள் கண்டுபிடிக்கப்பட்டன:
+
+` + errors.slice(0,15).join('
+') + (errors.length>15 ? `
+...மற்றும் ${errors.length-15} மேலும்` : '');
     return;
   }
 
@@ -3467,9 +3525,11 @@ document.getElementById('bulk-validate-btn').addEventListener('click', async () 
 
   validatedBulkData = parsed;
   const newCount = parsed.length - dupCount;
-  let msg = `✅ ${parsed.length} வினாக்கள் சரியான வடிவத்தில் உள்ளன.\n`;
+  let msg = `✅ ${parsed.length} வினாக்கள் சரியான வடிவத்தில் உள்ளன.
+`;
   if(dupCount > 0){
-    msg += `⚠️ இதில் ${dupCount} Duplicate வினாக்கள் கண்டறியப்பட்டன (${newCount} புதியவை).\n`;
+    msg += `⚠️ இதில் ${dupCount} Duplicate வினாக்கள் கண்டறியப்பட்டன (${newCount} புதியவை).
+`;
     msg += document.getElementById('bulk-skip-duplicates').checked
       ? 'Duplicate வினாக்கள் upload-ல் தவிர்க்கப்படும்.'
       : 'Duplicate வினாக்களும் upload செய்யப்படும் (checkbox unchecked).';
@@ -3569,8 +3629,10 @@ document.getElementById('bulk-upload-btn').addEventListener('click', async () =>
       resultEl.textContent = `⏳ பதிவேற்றம்... ${successCount}/${toUpload.length}`;
     }
     let doneMsg = `✅ வெற்றி! ${successCount} வினாக்கள் Firestore-ல் சேமிக்கப்பட்டன.`;
-    if(skippedCount > 0) doneMsg += `\n⚠️ ${skippedCount} Duplicate வினாக்கள் தவிர்க்கப்பட்டன.`;
-    if(dashboardStatsFailed) doneMsg += '\n⚠️ Dashboard count முழுமையாக update ஆகவில்லை. Dashboard-ல் Refresh Stats செய்யவும்.';
+    if(skippedCount > 0) doneMsg += `
+⚠️ ${skippedCount} Duplicate வினாக்கள் தவிர்க்கப்பட்டன.`;
+    if(dashboardStatsFailed) doneMsg += '
+⚠️ Dashboard count முழுமையாக update ஆகவில்லை. Dashboard-ல் Refresh Stats செய்யவும்.';
     resultEl.textContent = doneMsg;
     toast(dashboardStatsFailed ? 'வினாக்கள் சேமிக்கப்பட்டன; Dashboard count refresh செய்யவும்.' : `✅ ${successCount} வினாக்கள் பதிவேற்றப்பட்டன!`, dashboardStatsFailed ? 'warning' : 'success');
     document.getElementById('bulk-json').value = '';
@@ -3579,7 +3641,9 @@ document.getElementById('bulk-upload-btn').addEventListener('click', async () =>
     btn.disabled = true;
     loadStats();
   }catch(e){
-    resultEl.textContent += `\n\n❌ பிழை: ${e.message}`;
+    resultEl.textContent += `
+
+❌ பிழை: ${e.message}`;
     toast('பதிவேற்றத்தில் பிழை: ' + e.message, 'error');
   }finally{
     btn.textContent = '⬆️ Upload to Firestore';
@@ -3802,8 +3866,18 @@ document.getElementById('bulk-question-type-btn')?.addEventListener('click', asy
     }
     requestedCount = targets.length;
 
-    const scopeText = `Subject: ${subject}\nClass/Unit contains: ${klass}\nExam Category: ${examCategory || 'All'}\nSpecific Exam: ${examName || 'All'}\nSearch: ${search || 'None'}\nMatching active questions: ${targets.length}\nNew type: ${label}`;
-    if(!confirm(`முழுமையாக fetch செய்யப்பட்ட ${targets.length} questions-க்கு Question Type = ${label} மாற்றவா?\n\n${scopeText}\n\nQuestion content மாற்றப்படாது.`)) return;
+    const scopeText = `Subject: ${subject}
+Class/Unit contains: ${klass}
+Exam Category: ${examCategory || 'All'}
+Specific Exam: ${examName || 'All'}
+Search: ${search || 'None'}
+Matching active questions: ${targets.length}
+New type: ${label}`;
+    if(!confirm(`முழுமையாக fetch செய்யப்பட்ட ${targets.length} questions-க்கு Question Type = ${label} மாற்றவா?
+
+${scopeText}
+
+Question content மாற்றப்படாது.`)) return;
 
     // Validate the cached counter before changing any questions.
     const statsRef = db.collection('settings').doc('questionStats');
@@ -3873,13 +3947,17 @@ document.getElementById('bulk-question-type-btn')?.addEventListener('click', asy
     }
 
     resultEl.style.color = 'var(--green)';
-    resultEl.textContent = `✅ ${completedCount} questions updated.\nQuestion Type: ${label}\nPYQ dashboard count adjusted by ${totalPyqDelta >= 0 ? '+' : ''}${totalPyqDelta}.\nQuestion content and Difficulty were not changed.`;
+    resultEl.textContent = `✅ ${completedCount} questions updated.
+Question Type: ${label}
+PYQ dashboard count adjusted by ${totalPyqDelta >= 0 ? '+' : ''}${totalPyqDelta}.
+Question content and Difficulty were not changed.`;
     toast(`${completedCount} questions → ${label}`, 'success');
     await loadBrowseList();
     loadStats();
   }catch(e){
     resultEl.style.color = 'var(--red)';
-    resultEl.textContent = '❌ Update stopped after ' + completedCount + '/' + requestedCount + ' questions: ' + e.message + '\nCompleted chunks saved question metadata + PYQ count atomically. The current chunk was not partially saved. Stats cache missing/invalid என்று error வந்தால் மட்டும் Export Stats மூலம் rebuild செய்து retry செய்யவும்.';
+    resultEl.textContent = '❌ Update stopped after ' + completedCount + '/' + requestedCount + ' questions: ' + e.message + '
+Completed chunks saved question metadata + PYQ count atomically. The current chunk was not partially saved. Stats cache missing/invalid என்று error வந்தால் மட்டும் Export Stats மூலம் rebuild செய்து retry செய்யவும்.';
     toast('Bulk Question Type update failed: ' + e.message, 'error');
   }finally{
     btn.textContent = originalLabel;
@@ -4719,7 +4797,8 @@ document.getElementById('dedupe-preview-btn')?.addEventListener('click', async (
 
     if(dupGroups.length === 0){
       resultEl.style.color = 'var(--green)';
-      resultEl.textContent = `✅ No duplicates found (${totalDocs} docs scanned).\nSame Class + same question text match இல்லை.`;
+      resultEl.textContent = `✅ No duplicates found (${totalDocs} docs scanned).
+Same Class + same question text match இல்லை.`;
       toast('No duplicates', 'success');
       return;
     }
@@ -4731,17 +4810,29 @@ document.getElementById('dedupe-preview-btn')?.addEventListener('click', async (
     });
 
     let text =
-      `⚠️ ${dupGroups.length} duplicate groups · ${toDelete.length} docs to delete\n` +
-      `Scanned: ${totalDocs}\n\n` +
-      `Per class (extra copies):\n` +
+      `⚠️ ${dupGroups.length} duplicate groups · ${toDelete.length} docs to delete
+` +
+      `Scanned: ${totalDocs}
+
+` +
+      `Per class (extra copies):
+` +
       Object.keys(byClass).sort((a,b)=>a.localeCompare(b,'ta'))
-        .map(c => `• ${c}: ${byClass[c]} extra`).join('\n') +
-      `\n\nSample (first 15 groups):\n`;
+        .map(c => `• ${c}: ${byClass[c]} extra`).join('
+') +
+      `
+
+Sample (first 15 groups):
+`;
 
     dupGroups.slice(0, 15).forEach(g => {
-      text += `\n[${g.count}x] ${g.keep.class}\n  ${g.keep.preview}…\n`;
+      text += `
+[${g.count}x] ${g.keep.class}
+  ${g.keep.preview}…
+`;
     });
-    if(dupGroups.length > 15) text += `\n… +${dupGroups.length - 15} more groups`;
+    if(dupGroups.length > 15) text += `
+… +${dupGroups.length - 15} more groups`;
 
     resultEl.style.color = 'var(--gold)';
     resultEl.textContent = text;
@@ -4766,8 +4857,11 @@ document.getElementById('dedupe-run-btn')?.addEventListener('click', async () =>
   }
 
   if(!confirm(
-    `${dedupeIdsToDelete.length} duplicate questions DELETE ஆகும்.\n` +
-    `Each group-ல 1 question keep.\n\nUndo முடியாது. Continue?`
+    `${dedupeIdsToDelete.length} duplicate questions DELETE ஆகும்.
+` +
+    `Each group-ல 1 question keep.
+
+Undo முடியாது. Continue?`
   )) return;
 
   btn.disabled = true;
@@ -4781,8 +4875,15 @@ document.getElementById('dedupe-run-btn')?.addEventListener('click', async () =>
     dedupeIdsToDelete = [];
     resultEl.style.color = statsUpdated ? 'var(--green)' : 'var(--gold)';
     resultEl.textContent =
-      (statsUpdated ? `✅ Deleted ${n} duplicates.\n\n` : `⚠️ Deleted ${n} duplicates, but dashboard stats need Refresh Stats.\n\n`) +
-      `Next:\n1. Export selected units (or full series)\n2. series-index.json update\n3. GitHub data/ replace`;
+      (statsUpdated ? `✅ Deleted ${n} duplicates.
+
+` : `⚠️ Deleted ${n} duplicates, but dashboard stats need Refresh Stats.
+
+`) +
+      `Next:
+1. Export selected units (or full series)
+2. series-index.json update
+3. GitHub data/ replace`;
     toast(statsUpdated ? `✅ ${n} duplicates removed` : 'Duplicates removed; refresh dashboard stats.', statsUpdated ? 'success' : 'warning');
   }catch(e){
     resultEl.style.color = 'var(--red)';
@@ -4880,9 +4981,16 @@ document.getElementById('subj-move-run-btn')?.addEventListener('click', async ()
 
   const est = selected.reduce((s, c) => s + (subjMoveClassCounts[c] || 0), 0);
   if(!confirm(
-    `${selected.length} class(es) · ~${est} questions\n` +
-    `Subject: "${from}" → "${to}"\n\n` +
-    `Classes:\n${selected.join('\n')}\n\nஉறுதியா?`
+    `${selected.length} class(es) · ~${est} questions
+` +
+    `Subject: "${from}" → "${to}"
+
+` +
+    `Classes:
+${selected.join('
+')}
+
+உறுதியா?`
   )) return;
 
   btn.disabled = true;
@@ -4928,8 +5036,12 @@ document.getElementById('subj-move-run-btn')?.addEventListener('click', async ()
 
     resultEl.style.color = 'var(--green)';
     resultEl.textContent =
-      `✅ Done!\n${toUpdate.length} questions: ${from} → ${to}\n` +
-      `Classes: ${selected.join(', ')}\n\n` +
+      `✅ Done!
+${toUpdate.length} questions: ${from} → ${to}
+` +
+      `Classes: ${selected.join(', ')}
+
+` +
       `Next: Export Free only + Export series units / index → GitHub data/ update.`;
     toast(`✅ ${toUpdate.length} questions moved to ${to}`, 'success');
     // Refresh class list counts
@@ -5167,8 +5279,17 @@ document.getElementById('install-admin-app-btn')?.addEventListener('click', asyn
 
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const msg = isIOS
-    ? 'iPhone-ல install:\n\n1. Safari-ல இந்த page open பண்ணுங்க\n2. Share button (□↑) அழுத்துங்க\n3. "Add to Home Screen" select பண்ணுங்க\n4. Add → Home screen-ல VT Admin icon வரும்'
-    : 'Android-ல install:\n\n1. Browser menu (⋮) open பண்ணுங்க\n2. "Install app" அல்லது "Add to Home screen" select பண்ணுங்க\n3. Install → Home screen-ல VT Admin icon வரும்';
+    ? 'iPhone-ல install:
+
+1. Safari-ல இந்த page open பண்ணுங்க
+2. Share button (□↑) அழுத்துங்க
+3. "Add to Home Screen" select பண்ணுங்க
+4. Add → Home screen-ல VT Admin icon வரும்'
+    : 'Android-ல install:
+
+1. Browser menu (⋮) open பண்ணுங்க
+2. "Install app" அல்லது "Add to Home screen" select பண்ணுங்க
+3. Install → Home screen-ல VT Admin icon வரும்';
   alert(msg);
 });
 
@@ -5184,7 +5305,8 @@ setTimeout(showAdminInstallBtn, 2000);
 
 
 </script>
-<script src="assets/js/admin-pdf-generator.js"></script>\n<script src="assets/js/admin-study-material.js"></script>
+<script src="assets/js/admin-pdf-generator.js"></script>
+<script src="assets/js/admin-study-material.js"></script>
 <script src="assets/js/question-upgrade.js"></script>
 <script src="assets/js/question-replacement.js?v=20261220-2" onerror="var s=document.getElementById('replace-status');if(s){s.style.display='block';s.style.color='var(--red)';s.textContent='❌ Replacement JavaScript load ஆகவில்லை. assets/js/question-replacement.js path / hosting-ஐ சரிபார்க்கவும்.';}"></script>
 <script src="assets/js/instagram-manager.js"></script>
