@@ -2163,11 +2163,8 @@ document.getElementById('export-gs-index-only-btn')?.addEventListener('click', a
     downloadJsonFile('gs-series-index.json', gsSeriesIndex);
     resultEl.style.color = 'var(--green)';
     resultEl.textContent =
-      '✅ GS index மட்டும் download ஆனது.
-' +
-      '• gs-series-index.json → ' + units.length + ' active topics, ' + gsSeriesIndex.totalQuestions + ' questions
-
-' +
+      '✅ GS index மட்டும் download ஆனது.\n' +
+      '• gs-series-index.json → ' + units.length + ' active topics, ' + gsSeriesIndex.totalQuestions + ' questions\n\n' +
       'Unit JSON files download ஆகவில்லை. GitHub data/ folder-ல் gs-series-index.json மட்டும் replace பண்ணுங்க.';
     toast('✅ GS Index only downloaded', 'success');
   }catch(e){
