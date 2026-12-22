@@ -46,7 +46,7 @@
       "கூற்று 1, 3 மட்டும் சரி"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "பெண் விடுதலையை முதன்மையாகக் கருதிய பெரியாரை, யுனெஸ்கோ நிறுவனம் 1970 இல் தெற்கு ஆசியாவின் சாக்ரடீஸ் எனப் பாராட்டியது[span_35](start_span)[span_35](end_span).",
+    "explanation": "பெண் விடுதலையை முதன்மையாகக் கருதிய பெரியாரை, யுனெஸ்கோ நிறுவனம் 1970 இல் தெற்கு ஆசியாவின் சாக்ரடீஸ் எனப் பாராட்டியது.",
     "active": true,
     "mockTestId": "VTM05",
     "section": "தமிழ்"
@@ -202,7 +202,7 @@
       "C) 1, 2, 3 சரி"
     ],
     "correctAnswerIndex": 3,
-    "explanation": "மூன்று கூற்றுகளும் சரி[span_13](start_span)[span_13](end_span)",
+    "explanation": "மூன்று கூற்றுகளும் சரி",
     "active": true,
     "mockTestId": "VTM05",
     "section": "தமிழ்"
@@ -462,7 +462,7 @@
       "C) ஆறு"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "ஐந்து[span_93](start_span)[span_93](end_span).",
+    "explanation": "ஐந்து.",
     "active": true,
     "mockTestId": "VTM05",
     "section": "தமிழ்"
@@ -878,7 +878,7 @@
       "A) தொல்காப்பியம்"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "புறநானூறு[span_73](start_span)[span_73](end_span).",
+    "explanation": "புறநானூறு.",
     "active": true,
     "mockTestId": "VTM05",
     "section": "தமிழ்"
@@ -904,7 +904,7 @@
       "D) எதுவுமில்லை"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "இது செறியிணை[span_36](start_span)[span_36](end_span).",
+    "explanation": "இது செறியிணை.",
     "active": true,
     "mockTestId": "VTM05",
     "section": "தமிழ்"
@@ -1268,7 +1268,7 @@
       "a-3, b-4, c-2, d-1"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "மால்வரை - பெரியமலை, மடுத்து - பாய்ந்து, கொழுநிதி - திரண்டநிதி, மருப்பு - கொம்பு[span_7](start_span)[span_7](end_span).",
+    "explanation": "மால்வரை - பெரியமலை, மடுத்து - பாய்ந்து, கொழுநிதி - திரண்டநிதி, மருப்பு - கொம்பு.",
     "active": true,
     "mockTestId": "VTM05",
     "section": "தமிழ்"
@@ -1918,7 +1918,7 @@
       "C) செங்கடல்"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "வளர்கின்ற, வளர்ந்த, வளரும் தமிழ் என வரும்[span_22](start_span)[span_22](end_span)",
+    "explanation": "வளர்கின்ற, வளர்ந்த, வளரும் தமிழ் என வரும்",
     "active": true,
     "mockTestId": "VTM05",
     "section": "தமிழ்"
@@ -1970,7 +1970,7 @@
       "C) சாலரா"
     ],
     "correctAnswerIndex": 3,
-    "explanation": "சாலரா பாண்டில் எனப்படுகிறது[span_61](start_span)[span_61](end_span).",
+    "explanation": "சாலரா பாண்டில் எனப்படுகிறது.",
     "active": true,
     "mockTestId": "VTM05",
     "section": "தமிழ்"
@@ -2048,7 +2048,7 @@
       "சீத்தலைச் சாத்தனார்"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "நெற்பயிர் விளைந்திருக்கும் காட்சியைப் பெரியோர்களுக்கு உவமையாகக் காட்டி திருத்தக்கத்தேவர் சீவக சிந்தாமணியில் பாடியுள்ளார்[span_41](start_span)[span_41](end_span).",
+    "explanation": "நெற்பயிர் விளைந்திருக்கும் காட்சியைப் பெரியோர்களுக்கு உவமையாகக் காட்டி திருத்தக்கத்தேவர் சீவக சிந்தாமணியில் பாடியுள்ளார்.",
     "active": true,
     "mockTestId": "VTM05",
     "section": "தமிழ்"
@@ -2152,7 +2152,7 @@
       "A) காற்று"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "கஞ்சக்கருவிகள் மோதி இசைக்கப்படுபவை[span_59](start_span)[span_59](end_span).",
+    "explanation": "கஞ்சக்கருவிகள் மோதி இசைக்கப்படுபவை.",
     "active": true,
     "mockTestId": "VTM05",
     "section": "தமிழ்"
@@ -2178,7 +2178,7 @@
       "வஞ்சப்புகழ்ச்சியணி"
     ],
     "correctAnswerIndex": 3,
-    "explanation": "கயவர்களைத் தேவர்களுக்கு ஒப்பானவர்கள் என்று புகழ்வது போல் கூறி, அவர்கள் தங்களுக்குத் தோன்றிய தீமைகளைச் செய்வார்கள் எனப் பழிப்பதால் இது வஞ்சப்புகழ்ச்சியணி ஆகும்[span_33](start_span)[span_33](end_span).",
+    "explanation": "கயவர்களைத் தேவர்களுக்கு ஒப்பானவர்கள் என்று புகழ்வது போல் கூறி, அவர்கள் தங்களுக்குத் தோன்றிய தீமைகளைச் செய்வார்கள் எனப் பழிப்பதால் இது வஞ்சப்புகழ்ச்சியணி ஆகும்.",
     "active": true,
     "mockTestId": "VTM05",
     "section": "தமிழ்"
@@ -2204,7 +2204,7 @@
       "கூற்று 1, 3 மட்டும் சரி"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "சென்னைச் சிறையில் தூக்கிலிடப்பட்ட ஐ.என்.ஏ வீரர்கள் மற்றும் இராமு, அப்துல் காதர் பற்றிய கூற்றுகள் அனைத்தும் உண்மையானவை[span_31](start_span)[span_31](end_span).",
+    "explanation": "சென்னைச் சிறையில் தூக்கிலிடப்பட்ட ஐ.என்.ஏ வீரர்கள் மற்றும் இராமு, அப்துல் காதர் பற்றிய கூற்றுகள் அனைத்தும் உண்மையானவை.",
     "active": true,
     "mockTestId": "VTM05",
     "section": "தமிழ்"
@@ -2568,7 +2568,7 @@
       "B) து.அரங்கன்"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "இவ்வடிகளைத் தொல்காப்பியர் பாடியுள்ளார்[span_5](start_span)[span_5](end_span)",
+    "explanation": "இவ்வடிகளைத் தொல்காப்பியர் பாடியுள்ளார்",
     "active": true,
     "mockTestId": "VTM05",
     "section": "தமிழ்"
@@ -3088,7 +3088,7 @@
       "ஈரோடு"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "தமிழ்நாட்டில் முதன்முதலில் உருவாக்கப்பட்ட நகராட்சி வாலாஜாபேட்டை நகராட்சி ஆகும்[span_1](start_span)[span_1](end_span).",
+    "explanation": "தமிழ்நாட்டில் முதன்முதலில் உருவாக்கப்பட்ட நகராட்சி வாலாஜாபேட்டை நகராட்சி ஆகும்.",
     "active": true,
     "mockTestId": "VTM05",
     "section": "பொது அறிவு"
