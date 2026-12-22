@@ -603,6 +603,47 @@ select option{background:#fff;color:#263f5b;}
       <div class="card"><h3>3. Generate PDFs</h3><div class="helptext" style="margin-bottom:12px;">Question Paper-ல் answers / explanations காட்டப்படாது. Answer PDF-ல் சரியான விடை மற்றும் தமிழ் விளக்கம் காட்டப்படும்.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn" id="pdfgen-question-btn" type="button" disabled>⬇️ Question Paper PDF</button><button class="btn secondary" id="pdfgen-answer-btn" type="button" disabled>⬇️ Answer + Explanation PDF</button><button class="btn green" id="pdfgen-both-btn" type="button" disabled>⬇️ Generate Both PDFs</button></div><div class="helptext" style="margin-top:12px;">A4 portrait · Tamil font · Page numbers · Vetrivel TNPSC branding. பெரிய tests-க்கு page-by-page PDF உருவாக்கப்படும்.</div></div></div>
 
+    <!-- ===== STUDY MATERIAL PDF CREATOR ===== -->
+    <div class="card" id="study-material-creator" style="margin-top:16px;">
+      <h3>📚 Study Material Creator</h3>
+      <div class="helptext">Text box-ல் Study Material type / paste செய்து Vetrivel TNPSC branding உடன் A4 PDF உருவாக்கலாம். இந்த வசதி Question Paper / Answer Key Generator-ஐ மாற்றாது.</div>
+      <div class="row" style="margin-top:14px;">
+        <div class="field"><label for="sm-title">Study Material Title *</label><input id="sm-title" type="text" maxlength="140" placeholder="உதா: இந்திய அரசியலமைப்பு"></div>
+        <div class="field"><label for="sm-subtitle">Subtitle / Unit (optional)</label><input id="sm-subtitle" type="text" maxlength="140" placeholder="உதா: Unit 4 · அரசியல்"></div>
+      </div>
+      <div class="field" style="margin-top:10px;"><label for="sm-topic">Subject / Topic (optional)</label><input id="sm-topic" type="text" maxlength="100" placeholder="உதா: General Studies"></div>
+      <div class="sm-toolbar" role="toolbar" aria-label="Study material formatting" style="display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px;">
+        <button class="btn secondary sm-format" type="button" data-cmd="bold"><b>B</b></button>
+        <button class="btn secondary sm-format" type="button" data-cmd="italic"><i>I</i></button>
+        <button class="btn secondary sm-format" type="button" data-cmd="underline"><u>U</u></button>
+        <button class="btn secondary sm-format" type="button" data-block="H2">Heading</button>
+        <button class="btn secondary sm-format" type="button" data-block="H3">Subheading</button>
+        <button class="btn secondary sm-format" type="button" data-cmd="insertUnorderedList">• Bullet</button>
+        <button class="btn secondary sm-format" type="button" data-cmd="insertOrderedList">1. Number</button>
+        <button class="btn secondary sm-format" type="button" data-cmd="formatBlock" data-value="BLOCKQUOTE">Quote</button>
+        <button class="btn secondary" id="sm-insert-table" type="button">▦ Insert Table</button>
+      </div>
+      <div id="sm-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="உங்கள் Study Material-ஐ இங்கே type அல்லது paste செய்யுங்கள்...&#10;&#10;Heading, bullet points, tables மற்றும் தமிழ் விளக்கங்களைச் சேர்க்கலாம்." style="min-height:280px;max-height:560px;overflow:auto;border:1px solid var(--border);border-radius:12px;padding:16px;background:var(--surface);line-height:1.8;outline:none;"></div>
+      <div class="helptext" style="margin-top:7px;">Formatting: Bold · Italic · Underline · Headings · Bullet / Numbered lists · Tables. Paste செய்யும் content பாதுகாப்பாக clean செய்யப்பட்டு PDF-ல் பயன்படுத்தப்படும்.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <button class="btn secondary" id="sm-clear" type="button">Clear Content</button>
+        <button class="btn secondary" id="sm-preview-btn" type="button">↻ Update Preview</button>
+        <button class="btn green" id="sm-generate" type="button">⬇️ Generate Study Material PDF</button>
+      </div>
+      <div id="sm-status" class="helptext" role="status" style="margin-top:10px;">Title மற்றும் Study Material content சேர்த்து PDF உருவாக்கலாம்.</div>
+      <div class="sm-preview-wrap" style="margin-top:18px;">
+        <h4 style="margin:0 0 10px;">PDF Preview</h4>
+        <div id="sm-preview" style="max-width:794px;min-height:360px;margin:0 auto;background:#fff;color:#172b46;border:1px solid #d8e2ee;border-radius:8px;box-shadow:0 4px 18px rgba(20,45,80,.08);padding:36px 42px;font-family:'Noto Sans Tamil',sans-serif;line-height:1.8;">
+          <div style="display:flex;align-items:center;gap:10px;border-bottom:3px solid #163b70;padding-bottom:12px;"><img src="assets/logo.png" alt="Vetrivel TNPSC" style="width:44px;height:44px;object-fit:contain;"><strong style="color:#163b70;letter-spacing:.4px;">VETRIVEL TNPSC</strong><span style="margin-left:auto;color:#9a7129;font-size:11px;">வேலுடன் வெற்றியை நோக்கி.</span></div>
+          <h2 id="sm-preview-title" style="color:#163b70;margin:22px 0 2px;">Study Material Title</h2>
+          <div id="sm-preview-subtitle" style="color:#9a7129;font-weight:700;font-size:13px;"></div>
+          <hr style="border:0;border-top:1px solid #d8e2ee;margin:14px 0;">
+          <div id="sm-preview-content" style="font-size:13px;">உங்கள் content இங்கே preview ஆகும்.</div>
+          <div style="border-top:1px solid #d8e2ee;margin-top:30px;padding-top:8px;display:flex;justify-content:space-between;color:#31577f;font-size:10px;"><span>www.vetriveltnpsc.in · @vetriveltnpsc</span><span>Vetrivel TNPSC</span></div>
+        </div>
+      </div>
+    </div>
+
     <!-- ===== TAB: QUESTION HISTORY ===== -->
     <div class="tab-content" id="tab-history" style="display:none;">
       <div class="card">
@@ -5143,7 +5184,7 @@ setTimeout(showAdminInstallBtn, 2000);
 
 
 </script>
-<script src="assets/js/admin-pdf-generator.js"></script>
+<script src="assets/js/admin-pdf-generator.js"></script>\n<script src="assets/js/admin-study-material.js"></script>
 <script src="assets/js/question-upgrade.js"></script>
 <script src="assets/js/question-replacement.js?v=20261220-2" onerror="var s=document.getElementById('replace-status');if(s){s.style.display='block';s.style.color='var(--red)';s.textContent='❌ Replacement JavaScript load ஆகவில்லை. assets/js/question-replacement.js path / hosting-ஐ சரிபார்க்கவும்.';}"></script>
 <script src="assets/js/instagram-manager.js"></script>
