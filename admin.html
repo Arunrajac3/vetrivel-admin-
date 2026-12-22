@@ -3972,8 +3972,7 @@ Question content and Difficulty were not changed.`;
     loadStats();
   }catch(e){
     resultEl.style.color = 'var(--red)';
-    resultEl.textContent = '❌ Update stopped after ' + completedCount + '/' + requestedCount + ' questions: ' + e.message + '
-Completed chunks saved question metadata + PYQ count atomically. The current chunk was not partially saved. Stats cache missing/invalid என்று error வந்தால் மட்டும் Export Stats மூலம் rebuild செய்து retry செய்யவும்.';
+    resultEl.textContent = '❌ Update stopped after ' + completedCount + '/' + requestedCount + ' questions: ' + e.message + '\nCompleted chunks saved question metadata + PYQ count atomically. The current chunk was not partially saved. Stats cache missing/invalid என்று error வந்தால் மட்டும் Export Stats மூலம் rebuild செய்து retry செய்யவும்.';
     toast('Bulk Question Type update failed: ' + e.message, 'error');
   }finally{
     btn.textContent = originalLabel;
