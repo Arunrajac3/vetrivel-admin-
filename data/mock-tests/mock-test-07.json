@@ -306,7 +306,7 @@
       "A) 1, 2 சரி"
     ],
     "correctAnswerIndex": 3,
-    "explanation": "இது மலைப்பிரதேசம் அல்ல, சமவெளிப் பகுதி[span_12](start_span)[span_12](end_span)",
+    "explanation": "இது மலைப்பிரதேசம் அல்ல, சமவெளிப் பகுதி",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -332,7 +332,7 @@
       "D) அழித்தல்"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "கல்லணை ஆக்கப்பட்டதால் இது ஆக்கல் வேற்றுமை[span_25](start_span)[span_25](end_span).",
+    "explanation": "கல்லணை ஆக்கப்பட்டதால் இது ஆக்கல் வேற்றுமை.",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -592,7 +592,7 @@
       "a-4, b-2, c-1, d-3"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "மஞ்சள் பூசினாள் (பண்பு), வற்றல் தின்றான் (தொழில்), ஒன்று பெற்றால் (எண்ணல்), இரண்டு கிலோ (எடுத்தல்)[span_50](start_span)[span_50](end_span).",
+    "explanation": "மஞ்சள் பூசினாள் (பண்பு), வற்றல் தின்றான் (தொழில்), ஒன்று பெற்றால் (எண்ணல்), இரண்டு கிலோ (எடுத்தல்).",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -696,7 +696,7 @@
       "a-3, b-4, c-1, d-2"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "நற்றவம் - பண்புத்தொகை, செய்கோலம் - வினைத்தொகை, தேமாங்கனி - உவமைத்தொகை, இறைஞ்சி - வினையெச்சம்[span_30](start_span)[span_30](end_span).",
+    "explanation": "நற்றவம் - பண்புத்தொகை, செய்கோலம் - வினைத்தொகை, தேமாங்கனி - உவமைத்தொகை, இறைஞ்சி - வினையெச்சம்.",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -982,7 +982,7 @@
       "C) 1, 2 சரி"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "மூன்றும் சரியானவை[span_18](start_span)[span_18](end_span)",
+    "explanation": "மூன்றும் சரியானவை",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -1112,7 +1112,7 @@
       "B) 3,4,1,2"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "சரியான பொருத்தம் 1,2,3,4 ஆகும்[span_25](start_span)[span_25](end_span)",
+    "explanation": "சரியான பொருத்தம் 1,2,3,4 ஆகும்",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -1164,7 +1164,7 @@
       "D) தொல்காப்பியம்"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "இது புறநானூற்றில் இடம்பெற்றுள்ளது[span_32](start_span)[span_32](end_span).",
+    "explanation": "இது புறநானூற்றில் இடம்பெற்றுள்ளது.",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -1190,7 +1190,7 @@
       "C) நீலகிரி"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "திண்டுக்கல்[span_79](start_span)[span_79](end_span).",
+    "explanation": "திண்டுக்கல்.",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -1346,7 +1346,7 @@
       "D) குமாரசுவாமி பிள்ளைத்தமிழ்"
     ],
     "correctAnswerIndex": 3,
-    "explanation": "குமாரசுவாமி பிள்ளைத்தமிழ் என்பது குமரகுருபரர் இயற்றிய நூல் அல்ல[span_5](start_span)[span_5](end_span).",
+    "explanation": "குமாரசுவாமி பிள்ளைத்தமிழ் என்பது குமரகுருபரர் இயற்றிய நூல் அல்ல.",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -1424,7 +1424,7 @@
       "A) அஞ்சி"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "குறைவின்றி[span_90](start_span)[span_90](end_span).",
+    "explanation": "குறைவின்றி.",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -1502,7 +1502,7 @@
       "B) முரசு"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "Rite - சடங்கு[span_43](start_span)[span_43](end_span).",
+    "explanation": "Rite - சடங்கு.",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -1554,7 +1554,7 @@
       "A) உருவக அணி"
     ],
     "correctAnswerIndex": 3,
-    "explanation": "கமலம் போன்ற கண் என்று உருவகப்படுத்துவதால் இது உருவகம்[span_10](start_span)[span_10](end_span)",
+    "explanation": "கமலம் போன்ற கண் என்று உருவகப்படுத்துவதால் இது உருவகம்",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -1606,7 +1606,7 @@
       "எட்டாம் நூற்றாண்டு"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "சீவக சிந்தாமணியின் ஆசிரியரான திருத்தக்கதேவர் ஒன்பதாம் நூற்றாண்டைச் சேர்ந்த சமண முனிவர் ஆவார்[span_18](start_span)[span_18](end_span).",
+    "explanation": "சீவக சிந்தாமணியின் ஆசிரியரான திருத்தக்கதேவர் ஒன்பதாம் நூற்றாண்டைச் சேர்ந்த சமண முனிவர் ஆவார்.",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -1814,7 +1814,7 @@
       "B) மனித வாழ்க்கையும் காந்தியடிகளும்"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "தமிழ்த்தென்றல் திரு.வி.க-வின் சிறப்புப் பெயர், நூல் அல்ல[span_24](start_span)[span_24](end_span).",
+    "explanation": "தமிழ்த்தென்றல் திரு.வி.க-வின் சிறப்புப் பெயர், நூல் அல்ல.",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -1970,7 +1970,7 @@
       "B) திருநெல்வேலி"
     ],
     "correctAnswerIndex": 3,
-    "explanation": "ஆலங்குடி சோமு பிறந்த மாவட்டம் திருநெல்வேலி[span_12](start_span)[span_12](end_span).",
+    "explanation": "ஆலங்குடி சோமு பிறந்த மாவட்டம் திருநெல்வேலி.",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -2308,7 +2308,7 @@
       "B) நகரம்"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "துப்பாக்கி தொழிற்சாலை ஈரோட்டில் இல்லை[span_71](start_span)[span_71](end_span).",
+    "explanation": "துப்பாக்கி தொழிற்சாலை ஈரோட்டில் இல்லை.",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -2334,7 +2334,7 @@
       "B) மூன்றாம்"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "'கு' என்பது நான்காம் வேற்றுமை உருபு[span_11](start_span)[span_11](end_span).",
+    "explanation": "'கு' என்பது நான்காம் வேற்றுமை உருபு.",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -2412,7 +2412,7 @@
       "D) மணிமுத்தாறு"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "இரண்டு நகரங்களையும் பிரிப்பது தாமிரபரணி ஆறு[span_9](start_span)[span_9](end_span)",
+    "explanation": "இரண்டு நகரங்களையும் பிரிப்பது தாமிரபரணி ஆறு",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -2568,7 +2568,7 @@
       "A) கம்பர்"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "குலோத்துங்கன் இப்படிக் கூறினார்[span_19](start_span)[span_19](end_span).",
+    "explanation": "குலோத்துங்கன் இப்படிக் கூறினார்.",
     "active": true,
     "mockTestId": "VTM07",
     "section": "தமிழ்"
@@ -3348,7 +3348,7 @@
       "கல்கத்தா"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "1688-இல் உருவாக்கப்பட்ட சென்னை மாநகராட்சிதான் இந்தியாவின் மிக பழமையான உள்ளாட்சி அமைப்பாகும்[span_0](start_span)[span_0](end_span).",
+    "explanation": "1688-இல் உருவாக்கப்பட்ட சென்னை மாநகராட்சிதான் இந்தியாவின் மிக பழமையான உள்ளாட்சி அமைப்பாகும்.",
     "active": true,
     "mockTestId": "VTM07",
     "section": "பொது அறிவு"
