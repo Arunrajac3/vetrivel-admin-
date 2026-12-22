@@ -326,6 +326,33 @@ select option{background:#fff;color:#263f5b;}
   </div>
 </div>
 
+<script>
+/* Early login diagnostics: runs independently before the large admin script. */
+(function () {
+  var box = document.getElementById('debug-box');
+  function report(message) {
+    if (!box) return;
+    box.style.display = 'block';
+    box.textContent = (box.textContent ? box.textContent + '\\n' : '') + message;
+  }
+  window.addEventListener('error', function (event) {
+    report('EARLY JS ERROR: ' + (event.message || 'Script/resource load error') +
+      (event.filename ? ' | ' + event.filename : '') +
+      (event.lineno ? ' | line ' + event.lineno : '') +
+      (event.colno ? ' | column ' + event.colno : ''));
+  }, true);
+  window.addEventListener('unhandledrejection', function (event) {
+    var reason = event.reason;
+    report('UNHANDLED PROMISE: ' + (reason && reason.message ? reason.message : String(reason)));
+  });
+  var button = document.getElementById('login-btn');
+  if (button) button.addEventListener('click', function () {
+    report('Login button tap received by diagnostic layer.');
+  }, true);
+  report('Diagnostic bootstrap loaded. Waiting for admin script.');
+})();
+</script>
+
 <!-- ===================== APP SCREEN ===================== -->
 <div id="app-screen">
   <div class="wrap">
