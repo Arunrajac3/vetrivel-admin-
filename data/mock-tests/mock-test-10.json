@@ -5063,7 +5063,7 @@
       "7/15",
       "3/5"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 0,
     "explanation": "6/15=2/5.",
     "active": true,
     "mockTestId": "VTM10",
