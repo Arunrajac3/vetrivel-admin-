@@ -254,7 +254,7 @@
       "(a)-4, (b)-1, (c)-2, (d)-3"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "Classical Literature - செவ்விலக்கியம், Epic Literature - காப்பிய இலக்கியம், Regional Literature - வட்டார இலக்கியம், Folk Literature - நாட்டுப்புற இலக்கியம். சரியான விடை C ஆகும்.",
+    "explanation": "Classical Literature - செவ்விலக்கியம், Epic Literature - காப்பிய இலக்கியம், Regional Literature - வட்டார இலக்கியம், Folk Literature - நாட்டுப்புற இலக்கியம். சரியான விடை B ஆகும்.",
     "active": true,
     "mockTestId": "VTM08",
     "section": "தமிழ்"
@@ -644,7 +644,7 @@
       "(a)-4, (b)-1, (c)-3, (d)-2"
     ],
     "correctAnswerIndex": 0,
-    "explanation": "Storm - புயல், Tornado - சூறாவளி, Tempest - பெருங்காற்று, Breeze - தென்றல். சரியான விடை C ஆகும்.",
+    "explanation": "Storm - புயல், Tornado - சூறாவளி, Tempest - பெருங்காற்று, Breeze - தென்றல். சரியான விடை A ஆகும்.",
     "active": true,
     "mockTestId": "VTM08",
     "section": "தமிழ்"
@@ -1190,7 +1190,7 @@
       "(a)-3, (b)-4, (c)-1, (d)-2"
     ],
     "correctAnswerIndex": 1,
-    "explanation": "கொத்து - துவரை/அவரை, தாறு - வாழைக்குலை, கதிர் - கேழ்வரகு/சோளம், குரல் - தினை/நெல். சரியான விடை C ஆகும்.",
+    "explanation": "கொத்து - துவரை/அவரை, தாறு - வாழைக்குலை, கதிர் - கேழ்வரகு/சோளம், குரல் - தினை/நெல். சரியான விடை B ஆகும்.",
     "active": true,
     "mockTestId": "VTM08",
     "section": "தமிழ்"
