@@ -480,7 +480,7 @@
     "pyqYear": null,
     "examDate": null,
     "examShift": null,
-    "questionText": "இகரம் எத்தனை மாத்திரை அளவில் ஒலிக்கிறது?",
+    "questionText": "மெய்யெழுத்து எத்தனை மாத்திரை அளவில் ஒலிக்கிறது?",
     "options": [
       "ஒரு",
       "இரண்டு",
@@ -488,7 +488,7 @@
       "மூன்று"
     ],
     "correctAnswerIndex": 2,
-    "explanation": "அரை மாத்திரை.",
+    "explanation": "மெய்யெழுத்து அரை மாத்திரை அளவில் ஒலிக்கும். இகரம் போன்ற உயிர்க்குறில் எழுத்துகள் ஒரு மாத்திரை பெறும்.",
     "active": true,
     "mockTestId": "VTM04",
     "section": "தமிழ்"
