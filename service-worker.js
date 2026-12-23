@@ -1,5 +1,5 @@
 // Vetrivel Exams — network-first app shell; cache version bump expires prior shell.
-const CACHE_NAME = 'vetrivel-tnpsc-v19';
+const CACHE_NAME = 'vetrivel-tnpsc-v20';
 const APP_SHELL = [
   '/', '/practice/tnpsc/', '/practice/', '/exams/', '/exams/tnpsc/', '/mock/', '/mock/tnpsc/', '/data/mock-tests/mock-test-01.json', '/current-affairs/', '/about/',
   '/dashboard/', '/auth/login/', '/auth/register/', '/404.html', '/quiz.html', '/manifest.json',
