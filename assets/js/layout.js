@@ -69,11 +69,16 @@
       navUl.appendChild(document.createElement('li')).appendChild(link(n.href, n.label));
       drawerUl.appendChild(document.createElement('li')).appendChild(link(n.href, n.label));
     });
+    var drawerLogoutItem = document.createElement('li');
+    drawerLogoutItem.className = 've-drawer__logout-item';
+    drawerLogoutItem.hidden = true;
+    drawerLogoutItem.innerHTML = '<button class="ve-drawer__logout" id="ve-drawer-logout-btn" type="button">Logout</button>';
+    drawerUl.appendChild(drawerLogoutItem);
     host.replaceWith(header);
 
-    var logoutBtn = header.querySelector('#ve-logout-btn');
-    logoutBtn.addEventListener('click', async function () {
-      logoutBtn.disabled = true;
+    async function performLogout(button) {
+      if (!window.confirm('நிச்சயமாக Logout செய்ய விரும்புகிறீர்களா?')) return;
+      button.disabled = true;
       try {
         if (window.VE && typeof VE.signOut === 'function') {
           await VE.signOut();
@@ -84,12 +89,16 @@
           throw new Error('Firebase Auth is not ready');
         }
       } catch (error) {
-        logoutBtn.disabled = false;
+        button.disabled = false;
         console.error('Logout failed:', error);
         var detail = (error && (error.code || error.message)) || 'unknown';
         alert('Logout செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும். பிழை விவரம்: ' + detail);
       }
-    });
+    }
+    var logoutBtn = header.querySelector('#ve-logout-btn');
+    var drawerLogoutBtn = header.querySelector('#ve-drawer-logout-btn');
+    logoutBtn.addEventListener('click', function () { performLogout(logoutBtn); });
+    drawerLogoutBtn.addEventListener('click', function () { performLogout(drawerLogoutBtn); });
     var btn = header.querySelector('.ve-menu-btn');
     var drawer = header.querySelector('#ve-drawer');
     function setOpen(open) {
@@ -212,8 +221,10 @@
   window.VE.setAccount = function (label, href, signedIn) {
     var a = document.getElementById('ve-account-link');
     var logout = document.getElementById('ve-logout-btn');
+    var drawerLogout = document.querySelector('.ve-drawer__logout-item');
     if (a) { a.textContent = signedIn ? label : 'Login'; a.href = href; }
     if (logout) logout.style.display = signedIn ? '' : 'none';
+    if (drawerLogout) drawerLogout.hidden = !signedIn;
     var bottom = document.getElementById('ve-account-bottom-link');
     if (bottom) bottom.setAttribute('href', signedIn ? '/dashboard/' : '/auth/login/');
   };
