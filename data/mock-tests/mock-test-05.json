@@ -92,12 +92,12 @@
     "examShift": null,
     "questionText": "உயிர் எழுத்துகள் பிறக்கும் இடம் எது?",
     "options": [
+      "கழுத்து",
       "நாக்கு",
       "தலை",
-      "மூக்கு",
-      "கழுத்து"
+      "மூக்கு"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 0,
     "explanation": "உயிர் எழுத்துகள் கழுத்தை இடமாகப் பிறக்கும்.",
     "active": true,
     "mockTestId": "VTM05",
@@ -198,10 +198,10 @@
     "options": [
       "1, 2 சரி",
       "2, 3 சரி",
-      "1, 3 சரி",
-      "1, 2, 3 சரி"
+      "1, 2, 3 சரி",
+      "1, 3 சரி"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 2,
     "explanation": "மூன்று கூற்றுகளும் சரி",
     "active": true,
     "mockTestId": "VTM05",
