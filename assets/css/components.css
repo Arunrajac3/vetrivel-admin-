@@ -150,6 +150,29 @@ img { max-width: 100%; height: auto; }
   #ve-account-link { max-width: 68px; }
 }
 
+/* Keep logout inside the mobile hamburger drawer; retain desktop header control. */
+@media (max-width: 899px) {
+  #ve-logout-btn { display: none !important; }
+}
+.ve-drawer__logout-item[hidden] { display: none !important; }
+.ve-drawer__logout {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ve-drawer__logout:hover,
+.ve-drawer__logout:focus-visible { background: rgba(255,255,255,.1); }
+.ve-drawer__logout:disabled { opacity: .55; cursor: wait; }
+
 
 /* Keep shared header account controls visually centered, including inherited line-height pages. */
 .ve-header__actions { align-items: center; }
