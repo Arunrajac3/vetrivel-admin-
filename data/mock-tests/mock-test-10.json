@@ -4564,12 +4564,12 @@
     "examShift": null,
     "questionText": "960-இன் 7.5% எவ்வளவு?",
     "options": [
+      "72",
       "68",
       "78",
-      "62",
-      "72"
+      "62"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 0,
     "explanation": "960×7.5/100=72.",
     "active": true,
     "mockTestId": "VTM10",
@@ -4616,12 +4616,12 @@
     "examShift": null,
     "questionText": "₹1,250 அடக்க விலையுள்ள பொருளை 12% இலாபத்தில் விற்றால் விலை?",
     "options": [
-      "₹1,425",
       "₹1,350",
       "₹1,375",
-      "₹1,400"
+      "₹1,400",
+      "₹1,425"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 2,
     "explanation": "இலாபம் ₹150; விற்பனை விலை ₹1,400.",
     "active": true,
     "mockTestId": "VTM10",
@@ -4642,12 +4642,12 @@
     "examShift": null,
     "questionText": "165 கி.மீ தூரத்தை 2 மணி 45 நிமிடங்களில் கடந்தால் சராசரி வேகம்?",
     "options": [
-      "55",
-      "65",
       "50",
-      "60"
+      "60",
+      "55",
+      "65"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 1,
     "explanation": "2.75 மணி; 165/2.75=60 கி.மீ/மணி.",
     "active": true,
     "mockTestId": "VTM10",
@@ -4668,12 +4668,12 @@
     "examShift": null,
     "questionText": "96 மற்றும் 144-ன் மீப்பெரு பொது வகுத்தி?",
     "options": [
+      "48",
       "24",
       "36",
-      "72",
-      "48"
+      "72"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 0,
     "explanation": "இரு எண்களையும் வகுக்கும் மிகப்பெரிய எண் 48.",
     "active": true,
     "mockTestId": "VTM10",
@@ -4720,12 +4720,12 @@
     "examShift": null,
     "questionText": "18 மீ × 11 மீ செவ்வகத்தின் சுற்றளவு?",
     "options": [
-      "54 மீ",
       "62 மீ",
       "48 மீ",
-      "58 மீ"
+      "58 மீ",
+      "54 மீ"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 2,
     "explanation": "2×(18+11)=58 மீ.",
     "active": true,
     "mockTestId": "VTM10",
@@ -4746,12 +4746,12 @@
     "examShift": null,
     "questionText": "A 15 நாட்களிலும் B 10 நாட்களிலும் ஒரு வேலையை முடிப்பர். இருவரும் சேர்ந்து?",
     "options": [
-      "5",
-      "7",
       "8",
-      "6"
+      "6",
+      "5",
+      "7"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 1,
     "explanation": "1/15+1/10=1/6; ஆகவே 6 நாட்கள்.",
     "active": true,
     "mockTestId": "VTM10",
@@ -4772,12 +4772,12 @@
     "examShift": null,
     "questionText": "24 பேர் 18 நாட்களில் செய்யும் வேலையை 27 பேர் எத்தனை நாட்களில் செய்வர்?",
     "options": [
+      "16",
       "18",
       "14",
-      "15",
-      "16"
+      "15"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 0,
     "explanation": "24×18/27=16 நாட்கள்.",
     "active": true,
     "mockTestId": "VTM10",
@@ -4824,12 +4824,12 @@
     "examShift": null,
     "questionText": "₹3,200க்கு 15% தள்ளுபடி அளித்தால் விற்பனை விலை?",
     "options": [
-      "₹2,620",
       "₹2,680",
       "₹2,800",
-      "₹2,720"
+      "₹2,720",
+      "₹2,620"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 2,
     "explanation": "தள்ளுபடி ₹480; விற்பனை விலை ₹2,720.",
     "active": true,
     "mockTestId": "VTM10",
@@ -4850,12 +4850,12 @@
     "examShift": null,
     "questionText": "A:B=5:8; மொத்தம் 91 எனில் B?",
     "options": [
-      "60",
-      "35",
       "40",
-      "56"
+      "56",
+      "60",
+      "35"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 1,
     "explanation": "13 பங்குகள்=91; ஒரு பங்கு=7; B=56.",
     "active": true,
     "mockTestId": "VTM10",
@@ -4876,12 +4876,12 @@
     "examShift": null,
     "questionText": "25% குறைக்கப்பட்ட விலை ₹900 எனில் பழைய விலை?",
     "options": [
+      "₹1,200",
       "₹1,150",
       "₹1,250",
-      "₹1,100",
-      "₹1,200"
+      "₹1,100"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 0,
     "explanation": "900 என்பது 75%; பழைய விலை=900×100/75=₹1,200.",
     "active": true,
     "mockTestId": "VTM10",
@@ -4928,12 +4928,12 @@
     "examShift": null,
     "questionText": "108 கி.மீ/மணி வேகத்தில் 25 வினாடிகளில் கடக்கும் தூரம்?",
     "options": [
-      "800 மீ",
       "650 மீ",
       "700 மீ",
-      "750 மீ"
+      "750 மீ",
+      "800 மீ"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 2,
     "explanation": "108 கி.மீ/மணி=30 மீ/வி; 30×25=750 மீ.",
     "active": true,
     "mockTestId": "VTM10",
@@ -4954,12 +4954,12 @@
     "examShift": null,
     "questionText": "7 செ.மீ ஆரமுள்ள வட்டத்தின் பரப்பளவு (π=22/7)?",
     "options": [
-      "164",
-      "174",
       "144",
-      "154"
+      "154",
+      "164",
+      "174"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 1,
     "explanation": "22/7×7×7=154 ச.செ.மீ.",
     "active": true,
     "mockTestId": "VTM10",
@@ -4980,12 +4980,12 @@
     "examShift": null,
     "questionText": "12,15,18 ஆகியவற்றின் மீச்சிறு பொது மடங்கு?",
     "options": [
+      "180",
       "90",
       "120",
-      "150",
-      "180"
+      "150"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 0,
     "explanation": "LCM=2²×3²×5=180.",
     "active": true,
     "mockTestId": "VTM10",
@@ -5032,12 +5032,12 @@
     "examShift": null,
     "questionText": "ஒரு எண்ணின் 45% =162 எனில் அந்த எண்?",
     "options": [
-      "340",
       "380",
       "320",
-      "360"
+      "360",
+      "340"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 2,
     "explanation": "162×100/45=360.",
     "active": true,
     "mockTestId": "VTM10",
@@ -5058,12 +5058,12 @@
     "examShift": null,
     "questionText": "4 வெள்ளை,6 கருப்பு,5 சிவப்பு பந்துகளில் கருப்பு கிடைக்கும் நிகழ்தகவு?",
     "options": [
-      "2/5",
-      "1/3",
       "7/15",
-      "3/5"
+      "3/5",
+      "2/5",
+      "1/3"
     ],
-    "correctAnswerIndex": 0,
+    "correctAnswerIndex": 2,
     "explanation": "6/15=2/5.",
     "active": true,
     "mockTestId": "VTM10",
@@ -5084,12 +5084,12 @@
     "examShift": null,
     "questionText": "150 மீ ரயில் 250 மீ நடைமேடையை 20 வினாடிகளில் கடக்கிறது. வேகம்?",
     "options": [
+      "72 கி.மீ/மணி",
       "66 கி.மீ/மணி",
       "54 கி.மீ/மணி",
-      "60 கி.மீ/மணி",
-      "72 கி.மீ/மணி"
+      "60 கி.மீ/மணி"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 0,
     "explanation": "மொத்தம் 400 மீ; 400/20=20 மீ/வி=72 கி.மீ/மணி.",
     "active": true,
     "mockTestId": "VTM10",
@@ -5136,12 +5136,12 @@
     "examShift": null,
     "questionText": "₹1,440க்கு விற்றதில் 20% இலாபம் எனில் அடக்க விலை?",
     "options": [
-      "₹1,100",
       "₹1,150",
       "₹1,250",
-      "₹1,200"
+      "₹1,200",
+      "₹1,100"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 2,
     "explanation": "1440×100/120=₹1,200.",
     "active": true,
     "mockTestId": "VTM10",
@@ -5162,12 +5162,12 @@
     "examShift": null,
     "questionText": "A குழாய் 5 மணி, B குழாய் 10 மணியில் தொட்டியை நிரப்பும். சேர்ந்து?",
     "options": [
-      "4 மணி",
-      "3 மணி",
       "3 மணி 30 நிமிடம்",
-      "3 மணி 20 நிமிடம்"
+      "3 மணி 20 நிமிடம்",
+      "4 மணி",
+      "3 மணி"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 1,
     "explanation": "1/5+1/10=3/10; நேரம்=10/3 மணி.",
     "active": true,
     "mockTestId": "VTM10",
@@ -5188,12 +5188,12 @@
     "examShift": null,
     "questionText": "முக்கோணக் கோணங்கள் 2:3:4 விகிதத்தில். பெரிய கோணம்?",
     "options": [
+      "80°",
       "70°",
       "90°",
-      "60°",
-      "80°"
+      "60°"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 0,
     "explanation": "9 பங்குகள்=180°; ஒரு பங்கு=20°; பெரிய கோணம்=80°.",
     "active": true,
     "mockTestId": "VTM10",
