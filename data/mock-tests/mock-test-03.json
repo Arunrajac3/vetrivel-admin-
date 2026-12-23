@@ -4803,8 +4803,8 @@
       "1",
       "3"
     ],
-    "correctAnswerIndex": 1,
-    "explanation": "எண்=5k+3 எனில் இருமடங்கு=10k+6=5(2k+1)+1. மீதி 1.",
+    "correctAnswerIndex": 2,
+    "explanation": "எண்ணை 5k+3 எனக் குறிப்பிடலாம். இருமடங்கு = 10k+6 = 5(2k+1)+1. எனவே 5-ஆல் வகுக்கும்போது மீதி 1.",
     "active": true,
     "mockTestId": "VTM03",
     "section": "கணிதம் / திறனறிவு"
