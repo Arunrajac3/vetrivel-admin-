@@ -14,12 +14,12 @@
     "examShift": null,
     "questionText": "திருக்குறளில் 'ஏழு' என்ற சொல் எத்தனை குறட்பாக்களில் இடம் பெற்றுள்ளது?",
     "options": [
-      "எட்டு",
       "ஏழு",
+      "எட்டு",
       "ஆறு",
       "ஒன்பது"
     ],
-    "correctAnswerIndex": 0,
+    "correctAnswerIndex": 1,
     "explanation": "திருக்குறளில் 'ஏழு' என்ற எண் பெயர் எட்டு குறட்பாக்களில் எடுத்தாளப்பட்டுள்ளது.",
     "active": true,
     "mockTestId": "VTM06",
@@ -67,11 +67,11 @@
     "questionText": "இசை, இசைக்கருவிகள் முறையே எத்தனை வகை?",
     "options": [
       "5, 7",
-      "4, 5",
       "3, 4",
+      "4, 5",
       "2, 4"
     ],
-    "correctAnswerIndex": 2,
+    "correctAnswerIndex": 1,
     "explanation": "இசை 3, இசைக்கருவிகள் 4 வகை.",
     "active": true,
     "mockTestId": "VTM06",
@@ -93,11 +93,11 @@
     "questionText": "\"தேமதுரத் தமிழோசை உலகமெலாம் பரவும் வகை செய்தல் வேண்டும்\" என்ற அடிகளைப் பாடியவர் யார்?",
     "options": [
       "திரு.வி.க",
+      "பாரதியார்",
       "கவிமணி",
-      "பாரதிதாசன்",
-      "பாரதியார்"
+      "பாரதிதாசன்"
     ],
-    "correctAnswerIndex": 3,
+    "correctAnswerIndex": 1,
     "explanation": "தமிழை உலகறியச் செய்ய வேண்டும் என்று பாடியவர் மகாகவி பாரதியார்.",
     "active": true,
     "mockTestId": "VTM06",
