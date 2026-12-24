@@ -8,6 +8,21 @@
 <section id="list"><h1>தமிழில் TNPSC Mock Test Series</h1><p class="muted">தேர்வு நேரம், கேள்வி வழிசெலுத்தல் மற்றும் விடை விளக்கத்துடன் முழுமையான மாதிரித் தேர்வு.</p><div id="testList"></div><p class="muted" id="error" hidden></p></section>
 <section id="exam" hidden><div class="top"><div><b id="examTitle">Mock Test 01</b><div class="muted" id="answeredCount">0 / 200 பதில்கள்</div></div><div class="clock" id="clock">03:00:00</div></div><div class="progress"><i id="fill" style="width:0"></i></div><div class="card"><div class="qrow"><span id="section"></span><span id="qno"></span></div><div class="qtext" id="question"></div><div class="opts" id="options"></div><div class="actions" style="margin-top:16px"><button class="btn alt" id="flag">☆ பின்னர் பார்க்க</button><span><button class="btn alt" id="prev">முந்தையது</button> <button class="btn" id="next">அடுத்தது</button></span></div></div><div class="card"><h2>கேள்வி எண்</h2><div class="nav" id="nav"></div><p class="muted">பச்சை: பதிலளித்தது · அடிக்கோடு: பின்னர் பார்க்கக் குறித்தது</p></div><div class="actions"><button class="btn alt" id="exit">வெளியேறு</button><button class="btn" id="submit">தேர்வைச் சமர்ப்பிக்க</button></div></section>
 <section id="result" hidden><div class="card"><span class="muted">உங்கள் மதிப்பெண்</span><div class="score" id="score"></div><p id="summary"></p><p>சரியானவை: <b id="correct"></b> · தவறானவை: <b id="wrong"></b> · பதிலளிக்காதவை: <b id="blank"></b></p><button class="btn alt" id="back">Mock Test பட்டியலுக்குத் திரும்பு</button></div><div class="card"><h2>விடைகள் மற்றும் விளக்கங்கள்</h2><div id="reviews"></div></div></section></main><div id="ve-footer"></div><script src="/assets/js/layout.js"></script>
+<style id="mock-auth-gate">body{visibility:hidden}</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/assets/js/firebase.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script>
+(function(){
+  if(!window.VE || !VE.auth){location.replace('/auth/login/?next='+encodeURIComponent(location.pathname));return;}
+  VE.auth.onAuthStateChanged(function(user){
+    if(user){document.body.style.visibility='visible';}
+    else{location.replace('/auth/login/?next='+encodeURIComponent(location.pathname));}
+  });
+})();
+</script>
 <script>
 (function(){'use strict';const $=id=>document.getElementById(id),letters=['A','B','C','D'];let qs=[],ans={},flags=new Set(),at=0,left=10800,tick=null,done=false,selectedTest=1;
 function show(id){['list','exam','result'].forEach(x=>$(x).hidden=x!==id)}function clock(){let s=Math.max(0,left);$('clock').textContent=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,'0')).join(':');$('clock').classList.toggle('low',s<=300)}
