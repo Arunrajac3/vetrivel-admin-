@@ -1391,7 +1391,7 @@ async function loadSubjects(){
       note.innerHTML = `
         <div style="font-size:1.35rem;margin-bottom:6px;">🔓</div>
         <div style="font-weight:700;margin-bottom:4px;">அனைத்து PYQ தேர்வுகளும் இலவசம்</div>
-        <div class="helptext">Login செய்து TNPSC Previous Year Questions-ஐ எத்தனை முறை வேண்டுமானாலும் practice செய்யலாம். Tamil Unit-wise Series தற்போது testing-ல் உள்ளது. Access வழங்கப்பட்ட users தொடர்ந்து பயன்படுத்தலாம்.</div>`;
+        <div class="helptext">Login இல்லாமலேயே TNPSC Previous Year Questions-ஐ எத்தனை முறை வேண்டுமானாலும் practice செய்யலாம். Tamil Unit-wise Series தற்போது testing-ல் உள்ளது. Access வழங்கப்பட்ட users தொடர்ந்து பயன்படுத்தலாம்.</div>`;
       grid.appendChild(note);
     }
 
@@ -1839,7 +1839,7 @@ function startQuiz(subj, klass){
     if(subj === 'group4series') showGroup4PaywallModal();
     return;
   }
-  if(isFreePYQPool && !requireLogin('PYQ test attempt செய்ய Login அவசியம்.')) return;
+  // Free PYQ tests are open to guests; account login is optional for saving results.
 
   // Shuffled every attempt — so retrying the same subject/class doesn't show
   // the exact same sequence (helps against answer-position memorization).
@@ -1868,8 +1868,7 @@ async function startQuizWithPool(orderedPool, titleText, subjForRetry, klassForR
     else toast('இந்த test-க்கு access இல்லை.');
     return;
   }
-  // Every free PYQ attempt requires an authenticated account.
-  if(poolIsPYQ && !requireLogin('PYQ test attempt செய்ய Login அவசியம்.')) return;
+  // Guest users can attempt free PYQ tests; only signed-in users get account-based result history.
 
   // Daily limit only for unpaid on mix is optional — unpaid can use mix freely
   if(!isMixMode && !isBookmark){
