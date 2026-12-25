@@ -123,11 +123,51 @@ service cloud.firestore {
     }
 
 
-    // Public leaderboard contains only admin-reviewed display names and scores.
+    // Private one-time lock. The lock and public row must be created atomically.
+    match /leaderboardPublicationLocks/{lockId} {
+      allow get: if isAdmin()
+        || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && lockId == request.auth.uid + '_' + request.resource.data.testId
+        && request.resource.data.keys().hasOnly([
+          'userId', 'testId', 'score', 'displayName', 'entryId', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'userId', 'testId', 'score', 'displayName', 'entryId', 'createdAt'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.testId in ['01','02','03','04','05','06','07','08','09','10']
+        && request.resource.data.score is int
+        && request.resource.data.score >= 140
+        && request.resource.data.score <= 200
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 40
+        && request.resource.data.entryId is string
+        && request.resource.data.entryId.size() > 0
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/mockTestAttempts/$(request.auth.uid + '_' + request.resource.data.testId))
+        && get(/databases/$(database)/documents/mockTestAttempts/$(request.auth.uid + '_' + request.resource.data.testId)).data.userId == request.auth.uid
+        && get(/databases/$(database)/documents/mockTestAttempts/$(request.auth.uid + '_' + request.resource.data.testId)).data.testId == request.resource.data.testId
+        && get(/databases/$(database)/documents/mockTestAttempts/$(request.auth.uid + '_' + request.resource.data.testId)).data.score == request.resource.data.score
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.name == request.resource.data.displayName
+;
+      allow update, delete: if false;
+    }
+
+    // Public leaderboard contains only 140+ scores; no account identifiers are stored.
     // No email, UID, or other account identifiers are stored in this collection.
     match /publicLeaderboard/{entryId} {
       allow read: if true;
       allow create: if isAdmin()
+        || (isSignedIn()
+        && existsAfter(/databases/$(database)/documents/leaderboardPublicationLocks/$(request.auth.uid + '_' + request.resource.data.testId))
+        && getAfter(/databases/$(database)/documents/leaderboardPublicationLocks/$(request.auth.uid + '_' + request.resource.data.testId)).data.userId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/leaderboardPublicationLocks/$(request.auth.uid + '_' + request.resource.data.testId)).data.entryId == entryId
+        && getAfter(/databases/$(database)/documents/leaderboardPublicationLocks/$(request.auth.uid + '_' + request.resource.data.testId)).data.displayName == request.resource.data.displayName
+        && getAfter(/databases/$(database)/documents/leaderboardPublicationLocks/$(request.auth.uid + '_' + request.resource.data.testId)).data.score == request.resource.data.score
+        && getAfter(/databases/$(database)/documents/leaderboardPublicationLocks/$(request.auth.uid + '_' + request.resource.data.testId)).data.testId == request.resource.data.testId)
         && request.resource.data.keys().hasOnly(['displayName', 'testId', 'score', 'createdAt'])
         && request.resource.data.keys().hasAll(['displayName', 'testId', 'score', 'createdAt'])
         && request.resource.data.displayName is string
@@ -135,7 +175,7 @@ service cloud.firestore {
         && request.resource.data.displayName.size() <= 40
         && request.resource.data.testId in ['01','02','03','04','05','06','07','08','09','10']
         && request.resource.data.score is int
-        && request.resource.data.score >= 0
+        && request.resource.data.score >= 140
         && request.resource.data.score <= 200
         && request.resource.data.createdAt == request.time;
       allow update: if isAdmin()
@@ -146,7 +186,7 @@ service cloud.firestore {
         && request.resource.data.displayName.size() <= 40
         && request.resource.data.testId in ['01','02','03','04','05','06','07','08','09','10']
         && request.resource.data.score is int
-        && request.resource.data.score >= 0
+        && request.resource.data.score >= 140
         && request.resource.data.score <= 200
         && request.resource.data.createdAt == request.time;
       allow delete: if isAdmin();

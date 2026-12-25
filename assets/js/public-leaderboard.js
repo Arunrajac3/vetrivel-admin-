@@ -52,7 +52,7 @@
       status.textContent = 'Leaderboard இப்போது கிடைக்கவில்லை. சிறிது நேரம் கழித்து முயற்சிக்கவும்.';
       return;
     }
-    window.VE.db.collection('publicLeaderboard').orderBy('score', 'desc').limit(50).get()
+    window.VE.db.collection('publicLeaderboard').where('score', '>=', 140).orderBy('score', 'desc').limit(50).get()
       .then(render)
       .catch(function (error) {
         console.warn('Public leaderboard unavailable:', error);

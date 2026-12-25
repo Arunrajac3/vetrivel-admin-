@@ -92,8 +92,8 @@
     if (displayName.length < 2 || displayName.length > 40) {
       setStatus('பெயர் 2 முதல் 40 characters வரை இருக்க வேண்டும்.', true); return;
     }
-    if (!/^\d{2}$/.test(testId) || scoreInput.value === '' || !Number.isInteger(score) || score < 0 || score > 200) {
-      setStatus('Test மற்றும் 0–200 வரையிலான முழு மதிப்பெண்ணைச் சரிபார்க்கவும்.', true); return;
+    if (!/^\d{2}$/.test(testId) || scoreInput.value === '' || !Number.isInteger(score) || score < 140 || score > 200) {
+      setStatus('Test மற்றும் 140–200 வரையிலான முழு மதிப்பெண்ணைச் சரிபார்க்கவும்.', true); return;
     }
     if (!window.confirm('இந்த மாணவரின் score-ஐ ஆதாரத்துடன் சரிபார்த்துவிட்டீர்களா?\n\n' + displayName + ' · Test ' + testId + ' · ' + score + '/200\n\nAdmin-reviewed score ஆக publish செய்யவா?')) return;
 
