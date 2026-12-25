@@ -40,7 +40,8 @@
   </section>
   <section style="margin-top:var(--s6)">
     <h2 class="ve-section__title" style="font-size:var(--fs-xl)">Mock test history</h2>
-    <div class="ve-empty"><span class="ve-empty__title">Mock tests coming soon</span><p class="ve-empty__text">Your mock test results will appear here.</p></div>
+    <ul id="mock-history" class="ve-list"></ul>
+    <div id="mock-history-empty" class="ve-empty" hidden><span class="ve-empty__title">No mock test attempts yet</span><p class="ve-empty__text">Your submitted mock test results will appear here.</p><a class="ve-btn ve-btn--primary" href="/mock/tnpsc/">Attend Free Test</a></div>
   </section>
   <div style="margin-top:var(--s6);display:flex;gap:var(--s3);flex-wrap:wrap"><a class="ve-btn ve-btn--secondary" href="/practice/tnpsc/">Bookmarks &amp; review</a><button class="ve-btn ve-btn--ghost" id="signout" type="button">Logout</button></div>
 </div>
@@ -78,6 +79,20 @@
         var left = document.createElement('span'); left.textContent = (r.subject || 'Quiz') + (r.class ? ' · ' + r.class : '');
         var right = document.createElement('span'); right.textContent = (r.scorePercent != null ? r.scorePercent + '%' : '—') + ' · ' + fmtDate(r.submittedAt);
         li.appendChild(left); li.appendChild(right); list.appendChild(li);
+      });
+    }).then(function(){
+      return VE.db.collection('mockTestAttempts').where('userId', '==', user.uid).limit(10).get().then(function(mockSnap){
+        var mockRows = [];
+        mockSnap.forEach(function(d){ mockRows.push(d.data()); });
+        mockRows.sort(function(a,b){ var ta=a.submittedAt&&a.submittedAt.toMillis?a.submittedAt.toMillis():0; var tb=b.submittedAt&&b.submittedAt.toMillis?b.submittedAt.toMillis():0; return tb-ta; });
+        var mockList=document.getElementById('mock-history');
+        if(!mockRows.length){ document.getElementById('mock-history-empty').hidden=false; return; }
+        mockRows.forEach(function(r){
+          var li=document.createElement('li');
+          var left=document.createElement('span'); left.textContent=(r.testTitle||('Mock Test '+r.testId))+' · '+(r.correctCount||0)+' correct';
+          var right=document.createElement('span'); right.textContent=(r.score!=null?r.score+' / '+(r.totalQuestions||200):'—')+' · '+fmtDate(r.submittedAt);
+          li.appendChild(left); li.appendChild(right); mockList.appendChild(li);
+        });
       });
     });
   }).catch(function(e){
