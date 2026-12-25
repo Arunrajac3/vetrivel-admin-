@@ -152,10 +152,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/mockTestAttempts/$(request.auth.uid + '_' + request.resource.data.testId)).data.testId == request.resource.data.testId
         && get(/databases/$(database)/documents/mockTestAttempts/$(request.auth.uid + '_' + request.resource.data.testId)).data.score == request.resource.data.score
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.name == request.resource.data.displayName
-        && existsAfter(/databases/$(database)/documents/publicLeaderboard/$(request.resource.data.entryId))
-        && getAfter(/databases/$(database)/documents/publicLeaderboard/$(request.resource.data.entryId)).data.displayName == request.resource.data.displayName
-        && getAfter(/databases/$(database)/documents/publicLeaderboard/$(request.resource.data.entryId)).data.testId == request.resource.data.testId
-        && getAfter(/databases/$(database)/documents/publicLeaderboard/$(request.resource.data.entryId)).data.score == request.resource.data.score;
+;
       allow update, delete: if false;
     }
 
