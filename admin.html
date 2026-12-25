@@ -394,6 +394,7 @@ select option{background:#fff;color:#263f5b;}
       <div class="tab" data-tab="browse">📋 அனைத்து வினாக்கள்</div>
       <div class="tab" data-tab="history">🕘 Question History</div>
       <div class="tab" data-tab="ai-upgrade">🤖 AI Question Upgrade</div>
+      <div class="tab" data-tab="leaderboard">🏆 Leaderboard</div>
       <div class="tab" data-tab="materials">📚 Study Materials</div>
       <div class="tab" data-tab="reports">🚩 Reports <span id="reports-badge" style="display:none;background:var(--red);color:#fff;border-radius:10px;padding:1px 7px;font-size:.68rem;margin-left:4px;"></span></div>
       <div class="tab" data-tab="feedback">💬 Feedback <span id="feedback-badge" style="display:none;background:var(--blue);color:#fff;border-radius:10px;padding:1px 7px;font-size:.68rem;margin-left:4px;"></span></div>
@@ -972,6 +973,30 @@ select option{background:#fff;color:#263f5b;}
         </div>
         <div id="feedback-list" style="margin-top:14px;"></div>
         <div id="feedback-empty" class="empty" style="display:none;">No feedback yet</div>
+      </div>
+    </div>
+
+
+    <!-- ===== TAB: PUBLIC LEADERBOARD ===== -->
+    <div class="tab-content" id="tab-leaderboard" style="display:none;">
+      <div class="card">
+        <h3>🏆 Public Mock Test Leaderboard</h3>
+        <div class="helptext">மதிப்பெண் மற்றும் பெயரை ஆதாரத்துடன் admin சரிபார்த்த பிறகே இங்கே சேர்க்கவும். இந்தப் பட்டியலில் email சேமிக்கப்படாது. Firebase Spark free plan-க்கு ஏற்ற manual verification workflow.</div>
+        <div class="row" style="margin-top:14px;">
+          <div class="field"><label for="lb-display-name">Student display name *</label><input id="lb-display-name" type="text" maxlength="40" placeholder="பெயர் / Display name"></div>
+          <div class="field"><label for="lb-test-id">Mock Test *</label><select id="lb-test-id"><option value="01">Mock Test 01</option><option value="02">Mock Test 02</option><option value="03">Mock Test 03</option><option value="04">Mock Test 04</option><option value="05">Mock Test 05</option><option value="06">Mock Test 06</option><option value="07">Mock Test 07</option><option value="08">Mock Test 08</option><option value="09">Mock Test 09</option><option value="10">Mock Test 10</option></select></div>
+          <div class="field"><label for="lb-score">Score / 200 *</label><input id="lb-score" type="number" min="0" max="200" step="1" inputmode="numeric" placeholder="உதா: 165"></div>
+        </div>
+        <button class="btn" id="lb-add-btn" type="button">✓ Verified score-ஐ publish செய்</button>
+        <div id="lb-admin-status" class="helptext" role="status" style="margin-top:10px;"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <h3 style="margin:0;">Published entries</h3>
+          <button class="btn secondary" id="lb-refresh-btn" type="button">↻ Refresh</button>
+        </div>
+        <div class="helptext" style="margin:8px 0 12px;">Public-ஆகத் தெரியும் பெயர், test மற்றும் score மட்டும். தவறான entry இருந்தால் Remove செய்யலாம்.</div>
+        <div class="scroll-x"><table><thead><tr><th>Rank</th><th>Name</th><th>Test</th><th>Score</th><th>Action</th></tr></thead><tbody id="lb-admin-list"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
       </div>
     </div>
 
@@ -5318,5 +5343,6 @@ setTimeout(showAdminInstallBtn, 2000);
 <script src="assets/js/question-upgrade.js"></script>
 <script src="assets/js/question-replacement.js?v=20261220-2" onerror="var s=document.getElementById('replace-status');if(s){s.style.display='block';s.style.color='var(--red)';s.textContent='❌ Replacement JavaScript load ஆகவில்லை. assets/js/question-replacement.js path / hosting-ஐ சரிபார்க்கவும்.';}"></script>
 <script src="assets/js/instagram-manager.js"></script>
+<script src="assets/js/admin-leaderboard.js"></script>
 </body>
 </html>
