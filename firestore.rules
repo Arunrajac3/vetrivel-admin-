@@ -62,7 +62,8 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly([
           'reportType', 'questionId', 'questionText', 'subject', 'class',
           'correctionType', 'comment', 'suggestedCorrection',
-          'evidenceReference', 'reportedByUid', 'status', 'createdAt'
+          'evidenceReference', 'reportedByUid', 'status', 'createdAt',
+          'source', 'mockTestId', 'questionNumber'
         ])
         && request.resource.data.keys().hasAll([
           'reportType', 'questionId', 'questionText', 'correctionType',
@@ -88,7 +89,11 @@ service cloud.firestore {
         && (
           request.resource.data.reportedByUid == null
           || (isSignedIn() && request.resource.data.reportedByUid == request.auth.uid)
-        );
+        )
+        && (!('source' in request.resource.data) || request.resource.data.source == 'mock_test')
+        && (!('mockTestId' in request.resource.data) || (request.resource.data.mockTestId is string && request.resource.data.mockTestId in ['01','02','03','04','05','06','07','08','09','10']))
+        && (!('questionNumber' in request.resource.data) || (request.resource.data.questionNumber is int && request.resource.data.questionNumber >= 1 && request.resource.data.questionNumber <= 200))
+        && (!('source' in request.resource.data) || ('mockTestId' in request.resource.data && 'questionNumber' in request.resource.data));
       allow read, update, delete: if isAdmin();
     }
 
