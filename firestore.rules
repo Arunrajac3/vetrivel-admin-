@@ -152,6 +152,49 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // One immutable attempt per signed-in user for each mock test.
+    // Document ID is deterministic: {uid}_{testId}; create-only prevents a second attempt.
+    match /mockTestAttempts/{attemptId} {
+      allow create: if isSignedIn()
+        && attemptId == request.auth.uid + '_' + request.resource.data.testId
+        && request.resource.data.keys().hasOnly([
+          'userId', 'testId', 'testTitle', 'totalQuestions',
+          'correctCount', 'wrongCount', 'unansweredCount',
+          'score', 'scorePercent', 'durationSeconds',
+          'autoSubmitted', 'submittedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'userId', 'testId', 'testTitle', 'totalQuestions',
+          'correctCount', 'wrongCount', 'unansweredCount',
+          'score', 'scorePercent', 'durationSeconds',
+          'autoSubmitted', 'submittedAt'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.testId in ['01','02','03','04','05','06','07','08','09','10']
+        && request.resource.data.testTitle is string
+        && request.resource.data.totalQuestions == 200
+        && request.resource.data.correctCount is int
+        && request.resource.data.wrongCount is int
+        && request.resource.data.unansweredCount is int
+        && request.resource.data.correctCount >= 0
+        && request.resource.data.wrongCount >= 0
+        && request.resource.data.unansweredCount >= 0
+        && request.resource.data.correctCount + request.resource.data.wrongCount + request.resource.data.unansweredCount == 200
+        && request.resource.data.score == request.resource.data.correctCount
+        && request.resource.data.scorePercent is int
+        && request.resource.data.scorePercent >= 0
+        && request.resource.data.scorePercent <= 100
+        && request.resource.data.durationSeconds is int
+        && request.resource.data.durationSeconds >= 0
+        && request.resource.data.durationSeconds <= 10800
+        && request.resource.data.autoSubmitted is bool
+        && request.resource.data.submittedAt == request.time;
+
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow update, delete: if false;
+    }
+
     match /settings/{document=**} {
       allow read: if true;
       allow write: if isAdmin();
