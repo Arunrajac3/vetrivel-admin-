@@ -980,6 +980,32 @@ select option{background:#fff;color:#263f5b;}
     <!-- ===== TAB: PUBLIC LEADERBOARD ===== -->
     <div class="tab-content" id="tab-leaderboard" style="display:none;">
       <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <h3 style="margin:0;">📋 Submitted Mock Test Attempts</h3>
+          <button class="btn secondary" id="mock-attempts-refresh-btn" type="button">↻ Refresh submissions</button>
+        </div>
+        <div class="helptext">Login செய்த users submit செய்த Mock Test results இங்கே Admin-க்கு மட்டும் தெரியும். ஒரு submission-ஐத் தேர்வு செய்து கீழே உள்ள verified leaderboard form-ல் விவரங்களை நிரப்பலாம்.</div>
+        <div class="filters" style="margin-top:12px;">
+          <select id="mock-attempts-test-filter" aria-label="Filter by mock test">
+            <option value="">All Mock Tests</option>
+            <option value="01">Mock Test 01</option><option value="02">Mock Test 02</option>
+            <option value="03">Mock Test 03</option><option value="04">Mock Test 04</option>
+            <option value="05">Mock Test 05</option><option value="06">Mock Test 06</option>
+            <option value="07">Mock Test 07</option><option value="08">Mock Test 08</option>
+            <option value="09">Mock Test 09</option><option value="10">Mock Test 10</option>
+          </select>
+        </div>
+        <div id="mock-attempts-status" class="helptext" role="status" style="margin:8px 0;"></div>
+        <div class="scroll-x">
+          <table>
+            <thead><tr><th>Student</th><th>Email</th><th>Test</th><th>Score</th><th>Submitted</th><th>Action</th></tr></thead>
+            <tbody id="mock-attempts-list"><tr><td colspan="6">Leaderboard tab-ஐத் திறக்கவும்.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="helptext">குறிப்பு: இங்கே உள்ள score என்பது test submission-ல் சேமிக்கப்பட்ட score. Public leaderboard-ல் சேர்ப்பதற்கு முன் admin ஆதாரத்துடன் சரிபார்க்க வேண்டும்.</div>
+      </div>
+
+      <div class="card">
         <h3>🏆 Public Mock Test Leaderboard</h3>
         <div class="helptext">மதிப்பெண் மற்றும் பெயரை ஆதாரத்துடன் admin சரிபார்த்த பிறகே இங்கே சேர்க்கவும். இந்தப் பட்டியலில் email சேமிக்கப்படாது. Firebase Spark free plan-க்கு ஏற்ற manual verification workflow.</div>
         <div class="row" style="margin-top:14px;">
