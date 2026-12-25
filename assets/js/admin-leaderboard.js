@@ -126,4 +126,128 @@
   if (refreshButton) refreshButton.addEventListener('click', loadRows);
   var tab = document.querySelector('[data-tab="leaderboard"]');
   if (tab) tab.addEventListener('click', loadRows);
+
+  
+  // Admin-only submitted mock-test attempts review
+  var attemptsBody = document.getElementById('mock-attempts-list');
+  var attemptsStatus = document.getElementById('mock-attempts-status');
+  var attemptsRefresh = document.getElementById('mock-attempts-refresh-btn');
+  var attemptsFilter = document.getElementById('mock-attempts-test-filter');
+
+  function setAttemptsStatus(message, isError) {
+    if (!attemptsStatus) return;
+    attemptsStatus.textContent = message;
+    attemptsStatus.style.color = isError ? 'var(--red)' : 'var(--muted)';
+  }
+  function formatAttemptDate(timestamp) {
+    try {
+      return timestamp && timestamp.toDate
+        ? timestamp.toDate().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+        : '—';
+    } catch (e) { return '—'; }
+  }
+  function attemptCell(row, value) {
+    var td = document.createElement('td');
+    td.textContent = value == null ? '—' : String(value);
+    row.appendChild(td);
+    return td;
+  }
+  function loadMockAttempts() {
+    if (!attemptsBody) return Promise.resolve();
+    attemptsBody.textContent = '';
+    var loading = document.createElement('tr');
+    var loadingCell = attemptCell(loading, 'Loading submissions...');
+    loadingCell.colSpan = 6;
+    attemptsBody.appendChild(loading);
+    if (attemptsRefresh) attemptsRefresh.disabled = true;
+
+    return db.collection('mockTestAttempts')
+      .orderBy('submittedAt', 'desc')
+      .limit(200)
+      .get()
+      .then(function (snapshot) {
+        var attempts = [];
+        var userIds = [];
+        var seen = {};
+        snapshot.forEach(function (doc) {
+          var data = doc.data() || {};
+          attempts.push({ id: doc.id, data: data });
+          if (data.userId && !seen[data.userId]) {
+            seen[data.userId] = true;
+            userIds.push(data.userId);
+          }
+        });
+        return Promise.all(userIds.map(function (uid) {
+          return db.collection('users').doc(uid).get().then(function (profileDoc) {
+            return { uid: uid, data: profileDoc.exists ? (profileDoc.data() || {}) : {} };
+          }).catch(function () {
+            return { uid: uid, data: {} };
+          });
+        })).then(function (profiles) {
+          var profileMap = {};
+          profiles.forEach(function (profile) { profileMap[profile.uid] = profile.data; });
+          var selectedTest = attemptsFilter ? attemptsFilter.value : '';
+          var visible = attempts.filter(function (entry) {
+            return !selectedTest || String(entry.data.testId || '') === selectedTest;
+          });
+          attemptsBody.textContent = '';
+          if (!visible.length) {
+            var empty = document.createElement('tr');
+            var emptyCell = attemptCell(empty, selectedTest
+              ? 'இந்த Mock Test-க்கு submissions இல்லை.'
+              : 'இதுவரை Mock Test submissions இல்லை.');
+            emptyCell.colSpan = 6;
+            attemptsBody.appendChild(empty);
+          } else {
+            visible.forEach(function (entry) {
+              var data = entry.data;
+              var profile = profileMap[data.userId] || {};
+              var displayName = profile.name || profile.displayName ||
+                (profile.email ? profile.email.split('@')[0] : 'Student ' + String(data.userId || '').slice(-6));
+              var row = document.createElement('tr');
+              attemptCell(row, displayName);
+              attemptCell(row, profile.email || '—');
+              attemptCell(row, 'Mock Test ' + String(data.testId || '—'));
+              attemptCell(row, String(data.score == null ? '—' : data.score) + ' / ' + (data.totalQuestions || 200));
+              attemptCell(row, formatAttemptDate(data.submittedAt));
+              var actionCell = document.createElement('td');
+              var selectButton = document.createElement('button');
+              selectButton.type = 'button';
+              selectButton.className = 'btn secondary';
+              selectButton.textContent = 'Review / Publish';
+              selectButton.addEventListener('click', function () {
+                if (nameInput) nameInput.value = displayName;
+                if (testInput) testInput.value = String(data.testId || '01').padStart(2, '0');
+                if (scoreInput) scoreInput.value = data.score == null ? '' : data.score;
+                setStatus('Submission selected. ஆதாரத்துடன் score சரிபார்த்து publish செய்யவும்.', false);
+                var publishCard = nameInput && nameInput.closest('.card');
+                if (publishCard) publishCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (nameInput) nameInput.focus({ preventScroll: true });
+              });
+              actionCell.appendChild(selectButton);
+              row.appendChild(actionCell);
+              attemptsBody.appendChild(row);
+            });
+          }
+          setAttemptsStatus('மொத்தம் ' + attempts.length + ' submissions-ல் ' + visible.length +
+            ' காட்டப்படுகிறது. சமீபத்திய 200 submissions வரை.', false);
+        });
+      })
+      .catch(function (error) {
+        attemptsBody.textContent = '';
+        var failed = document.createElement('tr');
+        var failedCell = attemptCell(failed, 'Could not load submissions: ' + error.message);
+        failedCell.colSpan = 6;
+        attemptsBody.appendChild(failed);
+        setAttemptsStatus('Firestore permission / query error. Rules மற்றும் index-ஐச் சரிபார்க்கவும்.', true);
+      })
+      .finally(function () {
+        if (attemptsRefresh) attemptsRefresh.disabled = false;
+      });
+  }
+
+  if (attemptsRefresh) attemptsRefresh.addEventListener('click', loadMockAttempts);
+  if (attemptsFilter) attemptsFilter.addEventListener('change', loadMockAttempts);
+  if (tab) tab.addEventListener('click', loadMockAttempts);
+
 })();
