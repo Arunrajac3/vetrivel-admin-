@@ -189,7 +189,7 @@ service cloud.firestore {
         && request.resource.data.displayName.size() <= 40
         && request.resource.data.testId in ['01','02','03','04','05','06','07','08','09','10']
         && request.resource.data.score is int
-        && request.resource.data.score >= 0
+        && request.resource.data.score >= 140
         && request.resource.data.score <= 200
         && request.resource.data.createdAt == request.time;
       allow delete: if isAdmin();
