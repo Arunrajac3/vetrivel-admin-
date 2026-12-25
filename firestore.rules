@@ -122,6 +122,36 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+
+    // Public leaderboard contains only admin-reviewed display names and scores.
+    // No email, UID, or other account identifiers are stored in this collection.
+    match /publicLeaderboard/{entryId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['displayName', 'testId', 'score', 'createdAt'])
+        && request.resource.data.keys().hasAll(['displayName', 'testId', 'score', 'createdAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 40
+        && request.resource.data.testId in ['01','02','03','04','05','06','07','08','09','10']
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= 200
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['displayName', 'testId', 'score', 'createdAt'])
+        && request.resource.data.keys().hasAll(['displayName', 'testId', 'score', 'createdAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 40
+        && request.resource.data.testId in ['01','02','03','04','05','06','07','08','09','10']
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= 200
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isAdmin();
+    }
+
     match /settings/{document=**} {
       allow read: if true;
       allow write: if isAdmin();
