@@ -4615,9 +4615,10 @@ async function loadReports(){
       };
       const types = {answer:'சரியான விடை',question:'கேள்வி',options:'விடைத் தேர்வுகள்',explanation:'விளக்கம்',ambiguity:'தெளிவின்மை',other:'மற்றவை'};
       const isCorrection = r.reportType === 'question_correction';
+      const isMockTestReport = r.source === 'mock_test';
       div.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
-          <div style="font-size:.78rem;color:var(--muted);">${escapeReportHtml(subjectLabelsForReports[r.subject]||r.subject||'')} · ${escapeReportHtml(r.class||'')} · ${escapeReportHtml(dateStr)}</div>
+          <div style="font-size:.78rem;color:var(--muted);">${isMockTestReport ? `Mock Test ${escapeReportHtml(r.mockTestId||'')} · கேள்வி ${escapeReportHtml(r.questionNumber||'')} · ${escapeReportHtml(dateStr)}` : `${escapeReportHtml(subjectLabelsForReports[r.subject]||r.subject||'')} · ${escapeReportHtml(r.class||'')} · ${escapeReportHtml(dateStr)}`}</div>
           ${labels[r.status||'new']||labels.new}
         </div>
         <div style="font-size:.9rem;margin-bottom:8px;"><strong>வினா:</strong> ${escapeReportHtml(r.questionText||'')}</div>
@@ -4628,7 +4629,7 @@ async function loadReports(){
         ` : `<div style="font-size:.88rem;background:var(--card2);border-left:3px solid var(--yellow);border-radius:8px;padding:10px 12px;margin-bottom:10px;"><strong>கருத்து:</strong> ${escapeReportHtml(r.comment||'')}</div>`}
         <div style="font-size:.75rem;color:var(--muted);margin-bottom:10px;">சமர்ப்பித்தவர்: ${escapeReportHtml(r.reportedByEmail||r.reportedByUid||'Guest')}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn secondary edit-from-report" data-qid="${escapeReportHtml(r.questionId||'')}" style="flex:1;font-size:.82rem;">✏️ வினாவைத் திருத்து</button>
+          ${!isMockTestReport ? `<button class="btn secondary edit-from-report" data-qid="${escapeReportHtml(r.questionId||'')}" style="flex:1;font-size:.82rem;">✏️ வினாவைத் திருத்து</button>` : `<span class="helptext" style="flex:1;">JSON: data/mock-tests/mock-test-${escapeReportHtml(r.mockTestId||'')}.json</span>`}
           ${r.status !== 'approved' && r.status !== 'rejected' ? `<button class="btn green approve-report" data-rid="${r.id}" style="flex:1;font-size:.82rem;">✅ ஏற்கவும்</button><button class="btn secondary reject-report" data-rid="${r.id}" style="flex:1;font-size:.82rem;">✖ நிராகரிக்கவும்</button>` : ''}
         </div>
         ${isCorrection && r.status !== 'approved' ? '<div class="helptext" style="margin-top:8px;">ஏற்றுக்கொள்வது feedback-ஐ மட்டும் அங்கீகரிக்கும்; live question தானாக மாறாது. வினாவைத் திருத்தி தனியாகச் சேமிக்கவும்.</div>' : ''}
