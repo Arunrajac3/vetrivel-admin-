@@ -1,0 +1,33 @@
+name: Vetrivel TNPSC Daily Telegram Quiz
+
+on:
+  schedule:
+    # 07:00 Asia/Kolkata (UTC+05:30) = 01:30 UTC
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vetrivel-telegram-daily-quiz
+  cancel-in-progress: false
+
+jobs:
+  post-daily-quiz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Post 10-question quiz to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: "@vetriveltnpscchannel"
+        run: python scripts/telegram_daily_quiz.py
