@@ -115,6 +115,38 @@
     });
   }
 
+  // Promote the free daily Telegram quiz across all shared-layout pages.
+  function buildTelegramBanner() {
+    if (document.querySelector('.ve-telegram-banner')) return;
+    var banner = document.createElement('section');
+    banner.className = 've-telegram-banner';
+    banner.setAttribute('aria-label', 'Vetrivel TNPSC free daily Telegram quiz');
+    banner.innerHTML =
+      '<div class="ve-telegram-banner__inner">' +
+        '<div class="ve-telegram-banner__copy">' +
+          '<span class="ve-telegram-banner__eyebrow">FREE DAILY QUIZ · VETRIVEL TNPSC</span>' +
+          '<strong>தினமும் 10 வினாக்கள்! உங்கள் TNPSC தயாரிப்பை மேம்படுத்துங்கள்.</strong>' +
+          '<span>Group 2/2A &amp; Group 4 · தினமும் காலை 7 மணிக்கு</span>' +
+        '</div>' +
+        '<a class="ve-telegram-banner__cta" href="https://t.me/vetriveltnpscchannel" target="_blank" rel="noopener noreferrer" aria-label="Join Vetrivel TNPSC Telegram daily quiz">Join Telegram <span aria-hidden="true">→</span></a>' +
+      '</div>';
+    var style = document.createElement('style');
+    style.textContent =
+      '.ve-telegram-banner{width:100%;box-sizing:border-box;padding:12px 16px;background:linear-gradient(110deg,#eaf3ff 0%,#f4f8ff 58%,#e2efff 100%);border-bottom:1px solid #d5e5f8}' +
+      '.ve-telegram-banner__inner{max-width:1160px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}' +
+      '.ve-telegram-banner__copy{display:flex;flex-direction:column;gap:3px;min-width:0;color:#173f70}' +
+      '.ve-telegram-banner__eyebrow{font:800 10px/1.4 system-ui,sans-serif;letter-spacing:.09em;color:#1766b1}' +
+      '.ve-telegram-banner__copy strong{font:750 15px/1.45 system-ui,sans-serif;color:#123d70}' +
+      '.ve-telegram-banner__copy>span:last-child{font:500 12px/1.4 system-ui,sans-serif;color:#426487}' +
+      '.ve-telegram-banner__cta{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 18px;border-radius:999px;background:#1675d1;color:#fff;text-decoration:none;font:750 13px/1 system-ui,sans-serif;box-shadow:0 3px 10px rgba(22,117,209,.18);transition:background .2s ease,transform .2s ease}' +
+      '.ve-telegram-banner__cta:hover{background:#105da9;transform:translateY(-1px)}' +
+      '@media(max-width:560px){.ve-telegram-banner{padding:11px 14px}.ve-telegram-banner__inner{align-items:flex-start;flex-direction:column;gap:10px}.ve-telegram-banner__copy strong{font-size:14px}.ve-telegram-banner__cta{min-height:40px;padding:0 16px}}';
+    document.head.appendChild(style);
+    var header = document.querySelector('.ve-header');
+    if (header && header.parentNode) header.insertAdjacentElement('afterend', banner);
+    else document.body.insertBefore(banner, document.body.firstChild);
+  }
+
   function buildBottomBar() {
     var bar = document.createElement('nav');
     bar.className = 've-bottombar';
@@ -212,6 +244,7 @@
   function init() {
     document.body.classList.add('ve-body');
     buildHeader();
+    buildTelegramBanner();
     buildFooter();
     buildBottomBar();
     buildPwaInstallButton();
