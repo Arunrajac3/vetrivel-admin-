@@ -147,6 +147,7 @@
             '<li><a href="mailto:admin.vetrilveltnpsc@gmail.com">admin.vetrilveltnpsc@gmail.com</a></li>' +
             '<li><a href="tel:+918344092651">+91 83440 92651</a></li>' +
             '<li><a href="https://www.instagram.com/vetriveltnpsc/" target="_blank" rel="noopener noreferrer" aria-label="Follow Vetrivel TNPSC on Instagram">Instagram · @vetriveltnpsc</a></li>' +
+            '<li><a href="https://t.me/vetriveltnpscchannel" target="_blank" rel="noopener noreferrer" aria-label="Join Vetrivel TNPSC Telegram channel">Telegram · Daily Free Quiz</a></li>' +
           '</ul></div>' +
         '</div>' +
         '<div class="ve-footer__legal"><span>© 2026 Vetrivel Exams. All rights reserved.</span>' +
