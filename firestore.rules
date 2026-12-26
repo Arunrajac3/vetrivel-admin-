@@ -288,7 +288,7 @@ service cloud.firestore {
         && request.resource.data.score is int
         && request.resource.data.score >= 140
         && request.resource.data.score <= 200
-        && request.resource.data.createdAt == request.resource.data.createdAt;
+        && request.resource.data.createdAt == request.time;
       allow delete: if isAdmin();
     }
 
