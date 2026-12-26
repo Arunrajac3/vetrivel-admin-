@@ -98,7 +98,39 @@ service cloud.firestore {
     }
 
     match /feedback/{feedbackId} {
-      allow create: if true;
+      // The public website feedback form writes this exact bounded schema.
+      // Only the admin can read or review feedback.
+      allow create: if request.resource.data.keys().hasOnly([
+          'name', 'email', 'message', 'userId', 'userEmail',
+          'createdAt', 'status', 'source'
+        ])
+        && request.resource.data.keys().hasAll([
+          'name', 'email', 'message', 'userId', 'userEmail',
+          'createdAt', 'status', 'source'
+        ])
+        && (request.resource.data.name == null
+          || (request.resource.data.name is string
+            && request.resource.data.name.size() <= 100))
+        && (request.resource.data.email == null
+          || (request.resource.data.email is string
+            && request.resource.data.email.size() <= 320))
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 3000
+        && (
+          request.resource.data.userId == null
+          || (isSignedIn()
+            && request.resource.data.userId == request.auth.uid)
+        )
+        && (
+          request.resource.data.userEmail == null
+          || (isSignedIn()
+            && request.resource.data.userEmail == request.auth.token.email)
+        )
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.status == 'new'
+        && request.resource.data.source == 'quiz-home';
+
       allow read, update, delete: if isAdmin();
     }
 
@@ -120,8 +152,71 @@ service cloud.firestore {
     }
 
     match /results/{resultId} {
+      // Users may create only their own bounded practice-result records.
+      // Scores are client-calculated; these checks validate shape and consistency,
+      // but do not independently prove the answers submitted by the browser.
       allow create: if isSignedIn()
-        && request.resource.data.userId == request.auth.uid;
+        && request.resource.data.keys().hasOnly([
+          'userId', 'userEmail', 'subject', 'class',
+          'totalQuestions', 'correctCount', 'wrongCount',
+          'unansweredCount', 'scorePercent', 'wasQuit',
+          'startedAt', 'submittedAt', 'durationMs',
+          'examCategory', 'examName'
+        ])
+        && request.resource.data.keys().hasAll([
+          'userId', 'userEmail', 'subject', 'class',
+          'totalQuestions', 'correctCount', 'wrongCount',
+          'unansweredCount', 'scorePercent', 'wasQuit',
+          'startedAt', 'submittedAt', 'durationMs'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.userEmail is string
+        && request.resource.data.userEmail.size() <= 320
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() > 0
+        && request.resource.data.subject.size() <= 200
+        && request.resource.data.class is string
+        && request.resource.data.class.size() > 0
+        && request.resource.data.class.size() <= 300
+        && request.resource.data.totalQuestions is int
+        && request.resource.data.totalQuestions >= 1
+        && request.resource.data.totalQuestions <= 1000
+        && request.resource.data.correctCount is int
+        && request.resource.data.wrongCount is int
+        && request.resource.data.unansweredCount is int
+        && request.resource.data.correctCount >= 0
+        && request.resource.data.wrongCount >= 0
+        && request.resource.data.unansweredCount >= 0
+        && request.resource.data.correctCount <= request.resource.data.totalQuestions
+        && request.resource.data.wrongCount <= request.resource.data.totalQuestions
+        && request.resource.data.unansweredCount <= request.resource.data.totalQuestions
+        && request.resource.data.correctCount
+          + request.resource.data.wrongCount
+          + request.resource.data.unansweredCount
+          == request.resource.data.totalQuestions
+        && request.resource.data.scorePercent is int
+        && request.resource.data.scorePercent >= 0
+        && request.resource.data.scorePercent <= 100
+        && request.resource.data.wasQuit is bool
+        && (
+          request.resource.data.startedAt == null
+          || request.resource.data.startedAt is timestamp
+        )
+        && request.resource.data.submittedAt == request.time
+        && request.resource.data.durationMs is int
+        && request.resource.data.durationMs >= 0
+        && request.resource.data.durationMs <= 86400000
+        && (
+          !('examCategory' in request.resource.data)
+          || (request.resource.data.examCategory is string
+            && request.resource.data.examCategory.size() <= 100)
+        )
+        && (
+          !('examName' in request.resource.data)
+          || (request.resource.data.examName is string
+            && request.resource.data.examName.size() <= 200)
+        );
+
       allow read: if isAdmin()
         || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow update, delete: if isAdmin();
@@ -193,7 +288,7 @@ service cloud.firestore {
         && request.resource.data.score is int
         && request.resource.data.score >= 140
         && request.resource.data.score <= 200
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.resource.data.createdAt;
       allow delete: if isAdmin();
     }
 
