@@ -1834,6 +1834,7 @@ function startExamAutosave(){
 }
 async function clearExamSession(){
   clearInterval(examAutosaveTimer);examAutosaveTimer=null;
+  while(examSessionSaving) await new Promise(resolve=>setTimeout(resolve,100));
   if(!auth.currentUser)return;
   const ref=examSessionRef();
   try{
@@ -1886,6 +1887,7 @@ async function resumeExamSession(){
     quizEndTimestamp=Date.now()+remaining*1000;
     document.getElementById('quiz-title-label').textContent=p.title||'📝 Exam Mode';
     document.getElementById('q-nav-panel').style.display='none';
+    document.getElementById('exam-pause-btn').style.display='inline-block';
     showScreen('quiz');renderQuestion();startTimer(quizQuestions.length,remaining);
     startExamAutosave();
   }catch(e){toast(e.message||'Resume செய்ய முடியவில்லை.');}
@@ -1893,13 +1895,14 @@ async function resumeExamSession(){
 }
 async function pauseExamAndLogout(){
   const btn=document.getElementById('exam-pause-btn');btn.disabled=true;
+  const capturedRemaining=examRemainingSeconds();
   stopTimer();clearInterval(examAutosaveTimer);examAutosaveTimer=null;
   try{
     while(examSessionSaving) await new Promise(resolve=>setTimeout(resolve,100));
     await saveExamSession('paused');
     alert('Exam Mode தேர்வு சேமிக்கப்பட்டது. இப்போது மற்றொரு device-ல் Login செய்து தொடரலாம்.');
     await VE.signOut();
-  }catch(e){toast('தேர்வைச் சேமிக்க முடியவில்லை. Logout செய்யப்படவில்லை: '+e.message);startTimer(quizQuestions.length,examRemainingSeconds());startExamAutosave();}
+  }catch(e){toast('தேர்வைச் சேமிக்க முடியவில்லை. Logout செய்யப்படவில்லை: '+e.message);startTimer(quizQuestions.length,capturedRemaining);startExamAutosave();}
   finally{btn.disabled=false;}
 }
 function startQuiz(subj, klass){
