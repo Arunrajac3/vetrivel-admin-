@@ -81,7 +81,7 @@
         li.appendChild(left); li.appendChild(right); list.appendChild(li);
       });
     }).then(function(){
-      return VE.db.collection('mockTestAttempts').where('userId', '==', user.uid).limit(10).get().then(function(mockSnap){
+      return VE.db.collection('mockTestAttempts').where('userId', '==', user.uid).orderBy('submittedAt', 'desc').limit(10).get().then(function(mockSnap){
         var mockRows = [];
         mockSnap.forEach(function(d){ mockRows.push(d.data()); });
         mockRows.sort(function(a,b){ var ta=a.submittedAt&&a.submittedAt.toMillis?a.submittedAt.toMillis():0; var tb=b.submittedAt&&b.submittedAt.toMillis?b.submittedAt.toMillis():0; return tb-ta; });
