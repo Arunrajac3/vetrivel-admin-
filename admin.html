@@ -2947,6 +2947,8 @@ function renderAllUsersList(){
           ${tamil.active ? `<button class="btn danger user-revoke-tamil-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">Revoke Tamil</button>` : ''}
           ${gs.active ? `<button class="btn danger user-revoke-gs-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">Revoke GS</button>` : ''}
           <button class="btn secondary user-perf-btn" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">📊 Results</button>
+          <button class="btn ${u.isTestUser === true ? 'green' : 'secondary'} user-test-toggle-btn" data-uid="${u.uid}" data-enabled="${u.isTestUser === true ? 'true' : 'false'}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">${u.isTestUser === true ? '✓ Test User ON' : 'Test User OFF'}</button>
+          <button class="btn alt user-device-unlock-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">🔓 Unlock Device</button>
           <button class="btn danger user-delete-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">🗑️ Delete</button>
         </div>
       </div>
@@ -3028,6 +3030,46 @@ function renderAllUsersList(){
         toast('GS Series access revoked', 'success');
         await loadAllUsers();
       }catch(e){ toast('GS revoke failed: ' + e.message, 'error'); }
+    });
+  });
+
+  listEl.querySelectorAll('.user-test-toggle-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const uid = btn.dataset.uid;
+      const email = btn.dataset.email || uid;
+      const enable = btn.dataset.enabled !== 'true';
+      const action = enable ? 'enable unlimited Mock Test attempts for' : 'disable unlimited Mock Test attempts for';
+      if(!confirm(`Are you sure you want to ${action} ${email}? Existing attempt history will be preserved. Tamil/GS access will not change.`)) return;
+      btn.disabled = true;
+      try{
+        if(!enable){
+          const activeExam = await db.collection('examSessions').doc(uid).get();
+          if(activeExam.exists && activeExam.data().mode === 'mock' && ['active','paused'].includes(activeExam.data().status)){
+            throw new Error('இந்த user-ன் Mock Test இன்னும் முடிக்கப்படவில்லை. அவர் தேர்வை submit செய்த பிறகு Test User OFF செய்யவும்.');
+          }
+        }
+        await db.collection(USERS_COLLECTION).doc(uid).set({ isTestUser: enable }, { merge:true });
+        toast(enable ? 'Test User access enabled' : 'Test User access disabled', 'success');
+        await loadAllUsers();
+      }catch(e){
+        btn.disabled = false;
+        toast('Test User update failed: ' + e.message, 'error');
+      }
+    });
+  });
+
+  listEl.querySelectorAll('.user-device-unlock-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const uid=btn.dataset.uid, email=btn.dataset.email||uid;
+      if(!confirm(`Release the active device lock for ${email}? This may allow a new device to sign in.`)) return;
+      btn.disabled=true;
+      try{
+        await db.collection('activeSessions').doc(uid).delete();
+        toast('Device lock released. The user can sign in again.', 'success');
+      }catch(e){
+        btn.disabled=false;
+        toast('Device unlock failed: '+e.message, 'error');
+      }
     });
   });
 

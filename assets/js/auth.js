@@ -30,7 +30,20 @@
     return new Promise(function (resolve) {
       var unsub = VE.auth.onAuthStateChanged(function (user) {
         if (typeof unsub === 'function') unsub();
-        if (user) resolve(user);
+        if (user) {
+          if(window.VE && typeof VE.ensureDeviceSession === 'function'){
+            VE.ensureDeviceSession(user).then(function(allowed){
+              if(allowed) resolve(user);
+              else VE.auth.signOut().then(function(){
+                window.location.replace('/auth/login/?session=locked');
+              });
+            }).catch(function(){
+              VE.auth.signOut().then(function(){
+                window.location.replace('/auth/login/?session=error');
+              });
+            });
+          }else resolve(user);
+        }
         else {
           var next = encodeURIComponent(window.location.pathname + window.location.search);
           window.location.replace('/auth/login/?next=' + next);
@@ -39,8 +52,13 @@
     });
   }
 
-  function signOut() {
-    return VE.auth.signOut().then(function () { window.location.replace('/'); });
+  async function signOut() {
+    var user = VE.auth.currentUser;
+    if (user && window.VE && typeof VE.releaseDeviceSession === 'function') {
+      await VE.releaseDeviceSession(user);
+    }
+    await VE.auth.signOut();
+    window.location.replace('/');
   }
 
   // Keep header / bottom bar in sync on every page that loads this file.
