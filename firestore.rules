@@ -386,6 +386,23 @@ service cloud.firestore {
         && request.resource.data.remainingSeconds >= 0
         && request.resource.data.remainingSeconds <= 10800;
       allow delete: if isOwner(userId) || isAdmin();
+
+      // Question payload is stored in small chunks to stay below Firestore's
+      // document-size limit. Each chunk belongs to the current parent session.
+      match /chunks/{chunkId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['sessionId', 'chunkIndex', 'questions'])
+          && request.resource.data.sessionId is string
+          && request.resource.data.sessionId == get(/databases/$(database)/documents/examSessions/$(userId)).data.sessionId
+          && request.resource.data.chunkIndex is int
+          && request.resource.data.chunkIndex >= 0
+          && request.resource.data.chunkIndex <= 20
+          && request.resource.data.questions is list
+          && request.resource.data.questions.size() > 0
+          && request.resource.data.questions.size() <= 25;
+        allow delete: if isOwner(userId) || isAdmin();
+      }
     }
 
     match /settings/{document=**} {
