@@ -3042,6 +3042,12 @@ function renderAllUsersList(){
       if(!confirm(`Are you sure you want to ${action} ${email}? Existing attempt history will be preserved. Tamil/GS access will not change.`)) return;
       btn.disabled = true;
       try{
+        if(!enable){
+          const activeExam = await db.collection('examSessions').doc(uid).get();
+          if(activeExam.exists && activeExam.data().mode === 'mock' && ['active','paused'].includes(activeExam.data().status)){
+            throw new Error('இந்த user-ன் Mock Test இன்னும் முடிக்கப்படவில்லை. அவர் தேர்வை submit செய்த பிறகு Test User OFF செய்யவும்.');
+          }
+        }
         await db.collection(USERS_COLLECTION).doc(uid).set({ isTestUser: enable }, { merge:true });
         toast(enable ? 'Test User access enabled' : 'Test User access disabled', 'success');
         await loadAllUsers();
