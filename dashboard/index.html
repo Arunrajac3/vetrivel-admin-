@@ -81,10 +81,11 @@
         li.appendChild(left); li.appendChild(right); list.appendChild(li);
       });
     }).then(function(){
-      return VE.db.collection('mockTestAttempts').where('userId', '==', user.uid).orderBy('submittedAt', 'desc').limit(10).get().then(function(mockSnap){
+      return VE.db.collection('mockTestAttempts').where('userId', '==', user.uid).get().then(function(mockSnap){
         var mockRows = [];
         mockSnap.forEach(function(d){ mockRows.push(d.data()); });
         mockRows.sort(function(a,b){ var ta=a.submittedAt&&a.submittedAt.toMillis?a.submittedAt.toMillis():0; var tb=b.submittedAt&&b.submittedAt.toMillis?b.submittedAt.toMillis():0; return tb-ta; });
+        mockRows = mockRows.slice(0, 10);
         var mockList=document.getElementById('mock-history');
         if(!mockRows.length){ document.getElementById('mock-history-empty').hidden=false; return; }
         mockRows.forEach(function(r){

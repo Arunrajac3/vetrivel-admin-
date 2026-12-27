@@ -339,7 +339,11 @@ service cloud.firestore {
         && request.resource.data.autoSubmitted is bool
         && request.resource.data.submittedAt == request.time;
 
-      allow read: if isAdmin()
+      // Permit owner-only get for deterministic and Test User attempt IDs,
+      // including a first-time lookup where the document does not exist yet.
+      allow get: if isAdmin()
+        || (isSignedIn() && attemptId.matches('^' + request.auth.uid + '_.*$'));
+      allow list: if isAdmin()
         || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow update, delete: if false;
     }
