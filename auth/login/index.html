@@ -48,8 +48,20 @@
   });
 
   // If a valid session already exists, do not show a second login form.
-  VE.auth.onAuthStateChanged(function(user){
-    if(user) window.location.replace(next());
+  VE.auth.onAuthStateChanged(async function(user){
+    if(!user) return;
+    try{
+      var allowed = typeof VE.ensureDeviceSession === 'function'
+        ? await VE.ensureDeviceSession(user) : true;
+      if(allowed) window.location.replace(next());
+      else{
+        await VE.auth.signOut();
+        showError('இந்த account ஏற்கனவே வேறு device-ல் login ஆகியுள்ளது. முதலில் அந்த device-ல் Logout செய்யவும்.');
+      }
+    }catch(e){
+      await VE.auth.signOut().catch(function(){});
+      showError('Device session சரிபார்க்க முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.');
+    }
   });
 
   form.addEventListener('submit', function(e){
