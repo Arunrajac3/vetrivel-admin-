@@ -296,52 +296,14 @@ service cloud.firestore {
     // Document ID is deterministic: {uid}_{testId}; create-only prevents a second attempt.
     match /mockTestAttempts/{attemptId} {
       allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
         && (
           attemptId == request.auth.uid + '_' + request.resource.data.testId
           || (
             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isTestUser == true
-            && attemptId.matches('^' + request.auth.uid + '_' + request.resource.data.testId + '_[0-9]+_[a-z0-9]+
-          'correctCount', 'wrongCount', 'unansweredCount',
-          'score', 'scorePercent', 'durationSeconds',
-          'autoSubmitted', 'submittedAt'
-        ])
-        && request.resource.data.keys().hasAll([
-          'userId', 'testId', 'testTitle', 'totalQuestions',
-          'correctCount', 'wrongCount', 'unansweredCount',
-          'score', 'scorePercent', 'durationSeconds',
-          'autoSubmitted', 'submittedAt'
-        ])
-        && request.resource.data.userId == request.auth.uid
-        && request.resource.data.testId in ['01','02','03','04','05','06','07','08','09','10']
-        && request.resource.data.testTitle is string
-        && request.resource.data.totalQuestions == 200
-        && request.resource.data.correctCount is int
-        && request.resource.data.wrongCount is int
-        && request.resource.data.unansweredCount is int
-        && request.resource.data.correctCount >= 0
-        && request.resource.data.wrongCount >= 0
-        && request.resource.data.unansweredCount >= 0
-        && request.resource.data.correctCount + request.resource.data.wrongCount + request.resource.data.unansweredCount == 200
-        && request.resource.data.score == request.resource.data.correctCount
-        && request.resource.data.scorePercent is int
-        && request.resource.data.scorePercent >= 0
-        && request.resource.data.scorePercent <= 100
-        && request.resource.data.durationSeconds is int
-        && request.resource.data.durationSeconds >= 0
-        && request.resource.data.durationSeconds <= 10800
-        && request.resource.data.autoSubmitted is bool
-        && request.resource.data.submittedAt == request.time;
-
-      allow read: if isAdmin()
-        || (isSignedIn() && resource.data.userId == request.auth.uid);
-      allow update, delete: if false;
-    }
-
-    // One active browser/device lock per ordinary account.
-    // Admin accounts bypass this collection in the shared client guard.
-    match /activeSessions/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow create: if isOwner(userId)
+            && attemptId.matches('^' + request.auth.uid + '_' + request.resource.data.testId + '_[0-9]+_[a-z0-9]+$')
+          )
+        )
         && request.resource.data.keys().hasOnly([
           'userId', 'deviceId', 'active', 'createdAt', 'lastSeenAt',
           'releasedAt'
