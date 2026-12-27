@@ -72,9 +72,17 @@
         return VE.auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
       })
       .then(function(){ return VE.auth.signInWithEmailAndPassword(email, password); })
-      .then(function(cred){
+      .then(async function(cred){
         if(!VE.auth.currentUser || VE.auth.currentUser.uid !== cred.user.uid) {
           throw new Error('Login session could not be confirmed. Please try again.');
+        }
+        // Wait for the Firestore device lock before navigating to protected pages.
+        if(typeof VE.ensureDeviceSession === 'function'){
+          var deviceAllowed = await VE.ensureDeviceSession(cred.user);
+          if(!deviceAllowed){
+            await VE.auth.signOut();
+            throw new Error('இந்த account ஏற்கனவே வேறு device-ல் login ஆகியுள்ளது. முதலில் அந்த device-ல் Logout செய்யவும்.');
+          }
         }
 
         // Fire-and-forget metadata: a slow/offline Firestore write must never block login.
