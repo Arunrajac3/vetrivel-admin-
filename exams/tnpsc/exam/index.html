@@ -1950,6 +1950,26 @@ async function startQuizWithPool(orderedPool, titleText, subjForRetry, klassForR
   // Every free PYQ attempt requires an authenticated account.
   if(poolIsPYQ && !requireLogin('PYQ test attempt செய்ய Login அவசியம்.')) return;
 
+  // Do not overwrite a paused/active Exam or Mock session with a new quiz.
+  // Practice Mode is intentionally unaffected.
+  if(IS_EXAM_MODE && auth.currentUser){
+    try{
+      const savedSession = await db.collection('examSessions').doc(auth.currentUser.uid).get();
+      if(savedSession.exists && ['active','paused'].includes(savedSession.data().status)){
+        const savedMode = savedSession.data().mode;
+        toast(savedMode === 'mock'
+          ? 'உங்கள் Mock Test இன்னும் முடிக்கப்படவில்லை. Mock Test பக்கத்திற்குச் சென்று Resume செய்யவும்.'
+          : 'உங்களிடம் ஏற்கனவே தொடர வேண்டிய Exam உள்ளது. முதலில் Resume செய்து முடிக்கவும்.');
+        checkExamSession();
+        return;
+      }
+    }catch(sessionCheckError){
+      console.warn('Existing exam session check failed:',sessionCheckError);
+      toast('முந்தைய தேர்வு நிலையைச் சரிபார்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.');
+      return;
+    }
+  }
+
   // Daily limit only for unpaid on mix is optional — unpaid can use mix freely
   if(!isMixMode && !isBookmark){
     const allowed = await canStartAnotherQuiz();
