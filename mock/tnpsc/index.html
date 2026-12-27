@@ -18,8 +18,12 @@
 (function(){
   if(!window.VE || !VE.auth){location.replace('/auth/login/?next='+encodeURIComponent(location.pathname));return;}
   VE.auth.onAuthStateChanged(function(user){
-    if(user){document.body.style.visibility='visible';}
-    else{location.replace('/auth/login/?next='+encodeURIComponent(location.pathname));}
+    if(user){
+      document.body.style.visibility='visible';
+      if(typeof checkSavedSession === 'function') checkSavedSession();
+    }else{
+      location.replace('/auth/login/?next='+encodeURIComponent(location.pathname));
+    }
   });
 })();
 </script>
