@@ -1793,18 +1793,8 @@ async function saveExamSession(status){
     const user=auth.currentUser;
     const ref=examSessionRef();
     examSessionId=examSessionId||('exam-'+user.uid+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,10));
-    if(examChunksSavedSessionId!==examSessionId){
-      const chunks=db.collection('examSessions').doc(user.uid).collection('chunks');
-      for(let start=0;start<quizQuestions.length;start+=25){
-        const part=quizQuestions.slice(start,start+25).map(q=>JSON.parse(JSON.stringify(q)));
-        await chunks.doc(String(Math.floor(start/25)).padStart(3,'0')).set({
-          sessionId:examSessionId,chunkIndex:Math.floor(start/25),questions:part
-        });
-      }
-      examChunksSavedSessionId=examSessionId;
-    }
     const totalSeconds=Math.round((quizQuestions.length/TNPSC_BASE_QUESTIONS)*TNPSC_BASE_MINUTES*60);
-    await ref.set({
+    const sessionData={
       userId:user.uid,status:status||'active',mode:'exam',sessionId:examSessionId,
       remainingSeconds:examRemainingSeconds(),
       payload:{
@@ -1815,7 +1805,24 @@ async function saveExamSession(status){
         totalSeconds:totalSeconds,startedElapsedSeconds:Math.max(0,totalSeconds-examRemainingSeconds())
       },
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-    },{merge:true});
+    };
+    if(examChunksSavedSessionId!==examSessionId){
+      // Commit parent metadata and its question chunks atomically. Firestore
+      // Rules use getAfter() so chunk writes are authorized by this same batch.
+      const batch=db.batch();
+      batch.set(ref,sessionData,{merge:true});
+      const chunks=ref.collection('chunks');
+      for(let start=0;start<quizQuestions.length;start+=25){
+        const part=quizQuestions.slice(start,start+25).map(q=>JSON.parse(JSON.stringify(q)));
+        batch.set(chunks.doc(String(Math.floor(start/25)).padStart(3,'0')),{
+          sessionId:examSessionId,chunkIndex:Math.floor(start/25),questions:part
+        });
+      }
+      await batch.commit();
+      examChunksSavedSessionId=examSessionId;
+    }else{
+      await ref.set(sessionData,{merge:true});
+    }
   })();
   try{await examSessionPromise;}finally{examSessionSaving=false;}
 }
