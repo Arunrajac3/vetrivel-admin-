@@ -97,7 +97,13 @@ async function start(testNo){selectedTest=testNo;let b=document.querySelector('[
 async function finish(auto){if(done)return;done=true;clearInterval(tick);let c=0,w=0,u=0;qs.forEach((q,i)=>{if(ans[i]===undefined)u++;else if(ans[i]===q.correctAnswerIndex)c++;else w++});$('score').textContent=c+' / 200';$('correct').textContent=c;$('wrong').textContent=w;$('blank').textContent=u;$('summary').textContent=auto?'நேரம் முடிந்ததால் தேர்வு தானாகச் சமர்ப்பிக்கப்பட்டது.':'தேர்வு சமர்ப்பிக்கப்பட்டது.';$('saveStatus').textContent='மதிப்பெண் சேமிக்கப்படுகிறது...';$('saveStatus').className='muted';try{let user=VE.auth.currentUser;if(!user)throw Error('Login session கிடைக்கவில்லை.');let testId=String(selectedTest).padStart(2,'0');let attemptRef=VE.db.collection('mockTestAttempts').doc(activeAttemptId|| (user.uid+'_'+testId));await attemptRef.set({userId:user.uid,testId:testId,testTitle:'Mock Test '+testId,totalQuestions:qs.length,correctCount:c,wrongCount:w,unansweredCount:u,score:c,scorePercent:Math.round(c/qs.length*100),durationSeconds:Math.max(0,10800-left),autoSubmitted:!!auto,submittedAt:firebase.firestore.FieldValue.serverTimestamp()});
 clearInterval(sessionSaveTimer);sessionSaveTimer=null;await sessionRef().delete().catch(e=>console.warn('Completed session cleanup failed:',e));
 let leaderboardMessage='';
-if(c>=140){
+const isFirstAttempt=activeAttemptId===(user.uid+'_'+testId);
+const isAdminUser=String(user.email||'').toLowerCase()==='arunrajac3sac@gmail.com';
+if(!isFirstAttempt){
+  leaderboardMessage=' இந்த முயற்சி உங்கள் History-ல் மட்டும் சேமிக்கப்படும். முதல் Attempt score மட்டுமே Leaderboard-க்கு பரிசீலிக்கப்படும்.';
+}else if(isAdminUser){
+  leaderboardMessage=' Admin கணக்குகளின் மதிப்பெண்கள் Public Leaderboard-ல் சேர்க்கப்படாது.';
+}else if(c>=140){
   try{
     const profileSnap=await VE.db.collection('users').doc(user.uid).get();
     const profile=profileSnap.exists?(profileSnap.data()||{}):{};
@@ -119,7 +125,7 @@ if(c>=140){
     leaderboardMessage=' Leaderboard-ல் சேர்க்க முடியவில்லை; உங்கள் Mock Test score History-ல் சேமிக்கப்பட்டுள்ளது.';
   }
 }else{
-  leaderboardMessage=' 140 மதிப்பெண்ணுக்கு குறைவாக இருப்பதால் Leaderboard-ல் இடம்பெறாது.';
+  leaderboardMessage=' முதல் Attempt-ல் 140 மதிப்பெண்ணுக்கு குறைவாக இருப்பதால் பின்னர் எழுதும் Attempts Leaderboard eligibility-ஐ மாற்றாது.';
 }
 $('saveStatus').textContent='உங்கள் மதிப்பெண் Mock Test History-ல் சேமிக்கப்பட்டது.'+leaderboardMessage;$('saveStatus').className='good'}catch(e){$('saveStatus').textContent='மதிப்பெண் சேமிக்கப்படவில்லை. தயவுசெய்து Support-ஐ தொடர்புகொள்ளவும். ('+(e.code||'save-error')+')';$('saveStatus').className='bad'}$('reviews').innerHTML='';qs.forEach((q,i)=>{let a=document.createElement('article'),meta=document.createElement('p'),h=document.createElement('h3'),mine=document.createElement('p'),right=document.createElement('p'),exp=document.createElement('p'),v=ans[i];a.className='review';meta.className='muted';meta.textContent='கேள்வி '+(i+1)+' · '+(q.section||'')+' · '+(q.difficulty||'');h.textContent=q.questionText;mine.textContent='உங்கள் விடை: '+(v===undefined?'பதிலளிக்கவில்லை':letters[v]+'. '+q.options[v]);mine.className=v===q.correctAnswerIndex?'good':v===undefined?'muted':'bad';right.className='good';right.textContent='சரியான விடை: '+letters[q.correctAnswerIndex]+'. '+q.options[q.correctAnswerIndex];exp.textContent='விளக்கம்: '+(q.explanation||'விளக்கம் இல்லை');a.append(meta,h,mine,right,exp);$('reviews').append(a)});show('result');window.scrollTo(0,0)}
 
