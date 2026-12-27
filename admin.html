@@ -2948,6 +2948,7 @@ function renderAllUsersList(){
           ${gs.active ? `<button class="btn danger user-revoke-gs-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">Revoke GS</button>` : ''}
           <button class="btn secondary user-perf-btn" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">📊 Results</button>
           <button class="btn ${u.isTestUser === true ? 'green' : 'secondary'} user-test-toggle-btn" data-uid="${u.uid}" data-enabled="${u.isTestUser === true ? 'true' : 'false'}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">${u.isTestUser === true ? '✓ Test User ON' : 'Test User OFF'}</button>
+          <button class="btn alt user-device-unlock-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">🔓 Unlock Device</button>
           <button class="btn danger user-delete-btn" data-uid="${u.uid}" data-email="${(u.email||'').replace(/"/g,'&quot;')}" style="font-size:.75rem;padding:6px 10px;">🗑️ Delete</button>
         </div>
       </div>
@@ -3047,6 +3048,21 @@ function renderAllUsersList(){
       }catch(e){
         btn.disabled = false;
         toast('Test User update failed: ' + e.message, 'error');
+      }
+    });
+  });
+
+  listEl.querySelectorAll('.user-device-unlock-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const uid=btn.dataset.uid, email=btn.dataset.email||uid;
+      if(!confirm(`Release the active device lock for ${email}? This may allow a new device to sign in.`)) return;
+      btn.disabled=true;
+      try{
+        await db.collection('activeSessions').doc(uid).delete();
+        toast('Device lock released. The user can sign in again.', 'success');
+      }catch(e){
+        btn.disabled=false;
+        toast('Device unlock failed: '+e.message, 'error');
       }
     });
   });
