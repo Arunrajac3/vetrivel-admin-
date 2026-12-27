@@ -1785,7 +1785,7 @@ function examSessionRef(){
 function examRemainingSeconds(){
   return Math.max(0,Math.floor(((quizEndTimestamp||Date.now())-Date.now())/1000));
 }
-async function saveExamSession(status){
+async function saveExamSession(status, remainingOverride){
   if(!IS_EXAM_MODE || !auth.currentUser || !quizQuestions.length || !quizEndTimestamp) return;
   if(examSessionSaving){await examSessionPromise;return;}
   examSessionSaving=true;
@@ -1794,15 +1794,18 @@ async function saveExamSession(status){
     const ref=examSessionRef();
     examSessionId=examSessionId||('exam-'+user.uid+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,10));
     const totalSeconds=Math.round((quizQuestions.length/TNPSC_BASE_QUESTIONS)*TNPSC_BASE_MINUTES*60);
+    const remainingSeconds=Number.isFinite(remainingOverride)
+      ? Math.max(0,Math.min(totalSeconds,Math.floor(remainingOverride)))
+      : examRemainingSeconds();
     const sessionData={
       userId:user.uid,status:status||'active',mode:'exam',sessionId:examSessionId,
-      remainingSeconds:examRemainingSeconds(),
+      remainingSeconds:remainingSeconds,
       payload:{
         questionCount:quizQuestions.length,orderQueue:orderQueue,currentQIndex:currentQIndex,
         qStatus:qStatus,qSelectedAnswer:qSelectedAnswer,
         subject:currentSubjectForRetry,className:currentClassForRetry,
         title:document.getElementById('quiz-title-label').textContent,
-        totalSeconds:totalSeconds,startedElapsedSeconds:Math.max(0,totalSeconds-examRemainingSeconds())
+        totalSeconds:totalSeconds,startedElapsedSeconds:Math.max(0,totalSeconds-remainingSeconds)
       },
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
     };
@@ -1899,7 +1902,7 @@ async function pauseExamAndLogout(){
   stopTimer();clearInterval(examAutosaveTimer);examAutosaveTimer=null;
   try{
     while(examSessionSaving) await new Promise(resolve=>setTimeout(resolve,100));
-    await saveExamSession('paused');
+    await saveExamSession('paused',capturedRemaining);
     alert('Exam Mode தேர்வு சேமிக்கப்பட்டது. இப்போது மற்றொரு device-ல் Login செய்து தொடரலாம்.');
     await VE.signOut();
   }catch(e){toast('தேர்வைச் சேமிக்க முடியவில்லை. Logout செய்யப்படவில்லை: '+e.message);startTimer(quizQuestions.length,capturedRemaining);startExamAutosave();}
