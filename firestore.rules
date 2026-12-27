@@ -394,7 +394,7 @@ service cloud.firestore {
         allow create, update: if isOwner(userId)
           && request.resource.data.keys().hasOnly(['sessionId', 'chunkIndex', 'questions'])
           && request.resource.data.sessionId is string
-          && request.resource.data.sessionId == get(/databases/$(database)/documents/examSessions/$(userId)).data.sessionId
+          && request.resource.data.sessionId == getAfter(/databases/$(database)/documents/examSessions/$(userId)).data.sessionId
           && request.resource.data.chunkIndex is int
           && request.resource.data.chunkIndex >= 0
           && request.resource.data.chunkIndex <= 20
