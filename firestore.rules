@@ -339,7 +339,103 @@ service cloud.firestore {
         && request.resource.data.autoSubmitted is bool
         && request.resource.data.submittedAt == request.time;
 
-      allow read: if isAdmin()
+      // A user's own deterministic or Test User attempt document must be readable
+      // even before it exists; resource.data is unavailable for a missing document.
+      allow get: if isAdmin()
+        || (isSignedIn() && attemptId.matches('^' + request.auth.uid + '_.*
+    }
+
+    // One active browser/device lock per ordinary account.
+    // Admin accounts bypass this collection in the shared client guard.
+    match /activeSessions/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'userId', 'deviceId', 'active', 'createdAt', 'lastSeenAt', 'releasedAt'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.deviceId is string
+        && request.resource.data.deviceId.size() >= 12
+        && request.resource.data.deviceId.size() <= 100
+        && request.resource.data.active == true;
+      allow update: if isOwner(userId)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.deviceId is string
+        && request.resource.data.deviceId.size() >= 12
+        && request.resource.data.deviceId.size() <= 100
+        && (
+          resource.data.deviceId == request.resource.data.deviceId
+          || resource.data.active == false
+        )
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'userId', 'deviceId', 'active', 'lastSeenAt', 'releasedAt'
+        ]);
+      allow delete: if isAdmin();
+    }
+
+    // One saved paused/active session per user. Practice Mode never uses it.
+    match /examSessions/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'userId', 'status', 'mode', 'sessionId', 'payload',
+          'remainingSeconds', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status in ['active', 'paused']
+        && request.resource.data.mode in ['exam', 'mock']
+        && request.resource.data.sessionId is string
+        && request.resource.data.sessionId.size() >= 8
+        && request.resource.data.sessionId.size() <= 120
+        && request.resource.data.payload is map
+        && request.resource.data.remainingSeconds is int
+        && request.resource.data.remainingSeconds >= 0
+        && request.resource.data.remainingSeconds <= 10800;
+      allow delete: if isOwner(userId) || isAdmin();
+
+      // Question payload chunks are committed with the parent session in one batch.
+      match /chunks/{chunkId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['sessionId', 'chunkIndex', 'questions'])
+          && request.resource.data.sessionId is string
+          && request.resource.data.sessionId == getAfter(/databases/$(database)/documents/examSessions/$(userId)).data.sessionId
+          && request.resource.data.chunkIndex is int
+          && request.resource.data.chunkIndex >= 0
+          && request.resource.data.chunkIndex <= 20
+          && request.resource.data.questions is list
+          && request.resource.data.questions.size() > 0
+          && request.resource.data.questions.size() <= 25;
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+    }
+
+    match /settings/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /materials/{materialId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /batches/{batchId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /questionUpgradeDrafts/{draftId} {
+      // Upgrade drafts are isolated from the live question bank.
+      // Only the existing verified admin can read or write them.
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    match /instagramBatches/{runId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}));
+      allow list: if isAdmin()
         || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow update, delete: if false;
     }
