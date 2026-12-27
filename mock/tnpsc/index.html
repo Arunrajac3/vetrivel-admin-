@@ -175,5 +175,17 @@ function openQuestionReportModal(q){
   };
 }
 
-function renderTestList(){$('testList').innerHTML='';Array.from({length:10},(_,i)=>i+1).forEach(n=>{let card=document.createElement('div'),info=document.createElement('div'),h=document.createElement('h2'),p=document.createElement('p'),b=document.createElement('button');card.className='card test';info.style.flex='1';h.textContent='Mock Test '+String(n).padStart(2,'0')+' – Full Length';p.textContent='தமிழ் 100 · பொது அறிவு 75 · கணிதம் 25 · 200 கேள்விகள் · 180 நிமிடங்கள்';b.className='btn';b.dataset.test=String(n);b.textContent='தேர்வைத் தொடங்கு';b.onclick=()=>start(n);info.append(h,p);card.append(info,b);$('testList').append(card)})}renderTestList();checkSavedSession();$('resumeSaved').onclick=resumeSavedSession;$('pause').onclick=pauseMock;$('prev').onclick=()=>{if(at){at--;render()}};$('next').onclick=()=>{if(at<qs.length-1){at++;render()}};$('flag').onclick=()=>{flags.has(at)?flags.delete(at):flags.add(at);render()};$('reportQuestion').onclick=()=>openQuestionReportModal(qs[at]);$('submit').onclick=()=>{let n=qs.length-Object.keys(ans).length;if(confirm('தேர்வைச் சமர்ப்பிக்கவா? பதிலளிக்காதவை: '+n))finish(false)};$('exit').onclick=()=>{if(confirm('வெளியேறினால் இந்த முயற்சி முடிவடையும். தொடரவா?')){clearInterval(tick);clearInterval(sessionSaveTimer);sessionSaveTimer=null;show('list');renderTestList();checkSavedSession()}};$('back').onclick=()=>{show('list');renderTestList();checkSavedSession()};
+function renderTestList(){$('testList').innerHTML='';Array.from({length:10},(_,i)=>i+1).forEach(n=>{let card=document.createElement('div'),info=document.createElement('div'),h=document.createElement('h2'),p=document.createElement('p'),b=document.createElement('button');card.className='card test';info.style.flex='1';h.textContent='Mock Test '+String(n).padStart(2,'0')+' – Full Length';p.textContent='தமிழ் 100 · பொது அறிவு 75 · கணிதம் 25 · 200 கேள்விகள் · 180 நிமிடங்கள்';b.className='btn';b.dataset.test=String(n);b.textContent='தேர்வைத் தொடங்கு';b.onclick=()=>start(n);info.append(h,p);card.append(info,b);$('testList').append(card)})}renderTestList();checkSavedSession();$('resumeSaved').onclick=resumeSavedSession;$('pause').onclick=pauseMock;$('prev').onclick=()=>{if(at){at--;render()}};$('next').onclick=()=>{if(at<qs.length-1){at++;render()}};$('flag').onclick=()=>{flags.has(at)?flags.delete(at):flags.add(at);render()};$('reportQuestion').onclick=()=>openQuestionReportModal(qs[at]);$('submit').onclick=()=>{let n=qs.length-Object.keys(ans).length;if(confirm('தேர்வைச் சமர்ப்பிக்கவா? பதிலளிக்காதவை: '+n))finish(false)};$('exit').onclick=async()=>{
+  if(!confirm('தேர்வை தற்காலிகமாக நிறுத்தி பட்டியலுக்குத் திரும்பவா? உங்கள் பதில்கள் சேமிக்கப்படும்.'))return;
+  const exitButton=$('exit');exitButton.disabled=true;
+  clearInterval(tick);tick=null;clearInterval(sessionSaveTimer);sessionSaveTimer=null;
+  try{
+    while(sessionSaving)await new Promise(resolve=>setTimeout(resolve,100));
+    await saveSession('paused');
+    show('list');renderTestList();await checkSavedSession();
+  }catch(e){
+    startMockTimer();
+    alert('தேர்வு நிலையைச் சேமிக்க முடியவில்லை. தேர்வு தொடர்கிறது. '+e.message);
+  }finally{exitButton.disabled=false;}
+};$('back').onclick=()=>{show('list');renderTestList();checkSavedSession()};
 })();</script></body></html>
