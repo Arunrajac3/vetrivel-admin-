@@ -39,8 +39,13 @@
     });
   }
 
-  function signOut() {
-    return VE.auth.signOut().then(function () { window.location.replace('/'); });
+  async function signOut() {
+    var user = VE.auth.currentUser;
+    if (user && window.VE && typeof VE.releaseDeviceSession === 'function') {
+      await VE.releaseDeviceSession(user);
+    }
+    await VE.auth.signOut();
+    window.location.replace('/');
   }
 
   // Keep header / bottom bar in sync on every page that loads this file.
