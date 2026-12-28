@@ -1855,19 +1855,41 @@ async function clearExamSession(){
 }
 async function checkExamSession(){
   if(!IS_EXAM_MODE || !auth.currentUser)return;
+  const card=document.getElementById('exam-resume-card');
+  const info=document.getElementById('exam-resume-info');
+  const btn=document.getElementById('exam-resume-btn');
   try{
     const snap=await examSessionRef().get();
-    if(snap.exists && snap.data().mode==='exam' && ['paused','active'].includes(snap.data().status)){
-      const card=document.getElementById('exam-resume-card');
-      card.hidden=false;
-      document.getElementById('exam-resume-info').textContent='உங்கள் '+(snap.data().payload&&snap.data().payload.questionCount||'')+' கேள்விகள் கொண்ட தேர்வு சேமிக்கப்பட்டுள்ளது.';
+    const data=snap.exists?(snap.data()||{}):{};
+    if(!snap.exists || !['paused','active'].includes(data.status)){
+      card.hidden=true;
+      return;
     }
-  }catch(e){console.warn('Exam session check failed:',e);}
+    card.hidden=false;
+    btn.disabled=false;
+    if(data.mode==='mock'){
+      info.textContent='உங்கள் Mock Test '+String(data.payload&&data.payload.testNo||'').padStart(2,'0')+' நிலுவையில் உள்ளது. முதலில் அதைத் தொடரவும் அல்லது முடிக்கவும்.';
+      btn.textContent='Mock Test-ஐ தொடரவும்';
+    }else if(data.mode==='exam'){
+      info.textContent='உங்கள் '+(data.payload&&data.payload.questionCount||'')+' கேள்விகள் கொண்ட Exam Mode தேர்வு சேமிக்கப்பட்டுள்ளது.';
+      btn.textContent='தேர்வைத் தொடரவும்';
+    }else{
+      info.textContent='முந்தைய தேர்வு நிலுவையில் உள்ளது. புதிய தேர்வைத் தொடங்க முடியாது. Admin உதவியைத் தொடர்புகொள்ளவும்.';
+      btn.textContent='தேர்வு விவரத்தைச் சரிபார்க்கவும்';
+      btn.disabled=true;
+    }
+  }catch(e){
+    console.warn('Exam session check failed:',e);
+    card.hidden=false;
+    info.textContent='முந்தைய தேர்வு நிலையைச் சரிபார்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+    btn.disabled=true;
+  }
 }
 async function resumeExamSession(){
   const btn=document.getElementById('exam-resume-btn');btn.disabled=true;
   try{
     const user=auth.currentUser;if(!user)throw new Error('Login செய்து தொடரவும்.');
+    if(window.VE && VE.ensureDeviceSession && !await VE.ensureDeviceSession(user))throw new Error('இந்த Account வேறு Device-ல் பயன்படுத்தப்படுகிறது. அங்கு Test Pause செய்து வெளியேறிய பிறகு முயற்சிக்கவும்.');
     const ref=examSessionRef(),snap=await ref.get();if(!snap.exists)throw new Error('சேமித்த தேர்வு கிடைக்கவில்லை.');
     const meta=snap.data(),p=meta.payload||{};
     if(meta.mode!=='exam'||!['paused','active'].includes(meta.status))throw new Error('தொடர வேண்டிய Exam Mode session இல்லை.');
@@ -1903,6 +1925,7 @@ async function pauseExamAndExit(){
   try{
     while(examSessionSaving) await new Promise(resolve=>setTimeout(resolve,100));
     await saveExamSession('paused',capturedRemaining);
+    if(window.VE && VE.releaseDeviceSession) await VE.releaseDeviceSession(auth.currentUser);
     showScreen('home');
     await checkExamSession();
     window.scrollTo(0,0);
@@ -1969,6 +1992,10 @@ async function startQuizWithPool(orderedPool, titleText, subjForRetry, klassForR
           ? 'உங்கள் Mock Test இன்னும் முடிக்கப்படவில்லை. Mock Test பக்கத்திற்குச் சென்று Resume செய்யவும்.'
           : 'உங்களிடம் ஏற்கனவே தொடர வேண்டிய Exam உள்ளது. முதலில் Resume செய்து முடிக்கவும்.');
         checkExamSession();
+        return;
+      }
+      if(window.VE && VE.ensureDeviceSession && !await VE.ensureDeviceSession(auth.currentUser)){
+        toast('இந்த Account வேறு Device-ல் பயன்படுத்தப்படுகிறது. அங்கு Test Pause செய்து வெளியேறிய பிறகு முயற்சிக்கவும்.');
         return;
       }
     }catch(sessionCheckError){
@@ -2565,7 +2592,28 @@ document.getElementById('skip-q-btn').addEventListener('click', () => {
 });
 
 document.getElementById('exam-pause-btn').addEventListener('click', pauseExamAndExit);
-document.getElementById('exam-resume-btn').addEventListener('click', resumeExamSession);
+document.getElementById('exam-resume-btn').addEventListener('click', async () => {
+  const btn=document.getElementById('exam-resume-btn');
+  btn.disabled=true;
+  try{
+    const snap=await examSessionRef().get();
+    if(!snap.exists)throw new Error('தொடர வேண்டிய தேர்வு இல்லை.');
+    const data=snap.data()||{};
+    if(!['paused','active'].includes(data.status))throw new Error('நிலுவையில் உள்ள தேர்வு இல்லை.');
+    if(data.mode==='mock'){
+      window.location.href='/mock/tnpsc/';
+      return;
+    }
+    if(data.mode==='exam'){
+      await resumeExamSession();
+      return;
+    }
+    throw new Error('தேர்வு வகையை அடையாளம் காண முடியவில்லை. Admin உதவியைத் தொடர்புகொள்ளவும்.');
+  }catch(e){
+    toast(e.message||'தேர்வைத் தொடர முடியவில்லை.');
+    btn.disabled=false;
+  }
+});
 document.getElementById('quit-quiz-btn').addEventListener('click', () => {
   showQuitSummary();
 });
@@ -2659,9 +2707,9 @@ function jumpToQuestion(qIdx){
   renderQuestion();
 }
 
-function finishQuiz(){
+async function finishQuiz(){
   stopTimer();
-  if(IS_EXAM_MODE) clearExamSession();
+  if(IS_EXAM_MODE) await clearExamSession();
   document.getElementById('progress-fill').style.width = '100%';
   const total = quizQuestions.length;
 

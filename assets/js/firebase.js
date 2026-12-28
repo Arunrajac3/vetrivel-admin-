@@ -107,7 +107,17 @@
             var ref = window.VE.db.collection('activeSessions').doc(user.uid);
             var snap = await ref.get();
             var data = snap.exists ? snap.data() : {};
-            if(!snap.exists || data.active !== true || data.deviceId !== token){
+            if(!snap.exists){
+              clearInterval(heartbeatTimer); heartbeatTimer = null;
+              await window.VE.auth.signOut();
+              if(window.location.pathname !== '/auth/login/') window.location.replace('/auth/login/?session=locked');
+              return;
+            }
+            // A paused test deliberately releases the device lock so the user
+            // can resume on another device. Stay signed in while the lock is
+            // inactive; sign out only if another device has claimed it.
+            if(data.active !== true) return;
+            if(data.deviceId !== token){
               clearInterval(heartbeatTimer); heartbeatTimer = null;
               await window.VE.auth.signOut();
               if(window.location.pathname !== '/auth/login/') window.location.replace('/auth/login/?session=locked');
