@@ -1985,10 +1985,6 @@ async function startQuizWithPool(orderedPool, titleText, subjForRetry, klassForR
   // Practice Mode is intentionally unaffected.
   if(IS_EXAM_MODE && auth.currentUser){
     try{
-      if(window.VE && VE.ensureDeviceSession && !await VE.ensureDeviceSession(auth.currentUser)){
-        toast('இந்த Account வேறு Device-ல் பயன்படுத்தப்படுகிறது. அங்கு Test Pause செய்து வெளியேறிய பிறகு முயற்சிக்கவும்.');
-        return;
-      }
       const savedSession = await db.collection('examSessions').doc(auth.currentUser.uid).get();
       if(savedSession.exists && ['active','paused'].includes(savedSession.data().status)){
         const savedMode = savedSession.data().mode;
@@ -1996,6 +1992,10 @@ async function startQuizWithPool(orderedPool, titleText, subjForRetry, klassForR
           ? 'உங்கள் Mock Test இன்னும் முடிக்கப்படவில்லை. Mock Test பக்கத்திற்குச் சென்று Resume செய்யவும்.'
           : 'உங்களிடம் ஏற்கனவே தொடர வேண்டிய Exam உள்ளது. முதலில் Resume செய்து முடிக்கவும்.');
         checkExamSession();
+        return;
+      }
+      if(window.VE && VE.ensureDeviceSession && !await VE.ensureDeviceSession(auth.currentUser)){
+        toast('இந்த Account வேறு Device-ல் பயன்படுத்தப்படுகிறது. அங்கு Test Pause செய்து வெளியேறிய பிறகு முயற்சிக்கவும்.');
         return;
       }
     }catch(sessionCheckError){
