@@ -1889,6 +1889,7 @@ async function resumeExamSession(){
   const btn=document.getElementById('exam-resume-btn');btn.disabled=true;
   try{
     const user=auth.currentUser;if(!user)throw new Error('Login செய்து தொடரவும்.');
+    if(window.VE && VE.ensureDeviceSession && !await VE.ensureDeviceSession(user))throw new Error('இந்த Account வேறு Device-ல் பயன்படுத்தப்படுகிறது. அங்கு Test Pause செய்து வெளியேறிய பிறகு முயற்சிக்கவும்.');
     const ref=examSessionRef(),snap=await ref.get();if(!snap.exists)throw new Error('சேமித்த தேர்வு கிடைக்கவில்லை.');
     const meta=snap.data(),p=meta.payload||{};
     if(meta.mode!=='exam'||!['paused','active'].includes(meta.status))throw new Error('தொடர வேண்டிய Exam Mode session இல்லை.');
@@ -1924,6 +1925,7 @@ async function pauseExamAndExit(){
   try{
     while(examSessionSaving) await new Promise(resolve=>setTimeout(resolve,100));
     await saveExamSession('paused',capturedRemaining);
+    if(window.VE && VE.releaseDeviceSession) await VE.releaseDeviceSession(auth.currentUser);
     showScreen('home');
     await checkExamSession();
     window.scrollTo(0,0);
@@ -1983,6 +1985,10 @@ async function startQuizWithPool(orderedPool, titleText, subjForRetry, klassForR
   // Practice Mode is intentionally unaffected.
   if(IS_EXAM_MODE && auth.currentUser){
     try{
+      if(window.VE && VE.ensureDeviceSession && !await VE.ensureDeviceSession(auth.currentUser)){
+        toast('இந்த Account வேறு Device-ல் பயன்படுத்தப்படுகிறது. அங்கு Test Pause செய்து வெளியேறிய பிறகு முயற்சிக்கவும்.');
+        return;
+      }
       const savedSession = await db.collection('examSessions').doc(auth.currentUser.uid).get();
       if(savedSession.exists && ['active','paused'].includes(savedSession.data().status)){
         const savedMode = savedSession.data().mode;
