@@ -25,7 +25,6 @@
     var DEVICE_KEY = 'vetrivel_device_session_v1';
     var deviceId = null;
     var claimPromises = {};
-    var deviceSessionReleased = {};
     function getDeviceId(){
       if(deviceId) return deviceId;
       try{
@@ -64,7 +63,6 @@
           tx.set(ref,{userId:user.uid,deviceId:token,active:true,lastSeenAt:now},{merge:true});
           return true;
         });
-        if(ok) deviceSessionReleased[user.uid] = false;
         return ok;
       })();
       claimPromises[user.uid] = task;
@@ -81,7 +79,6 @@
         var data = snap.data() || {};
         if(data.deviceId !== token || data.active !== true) return true;
         tx.update(ref,{active:false,lastSeenAt:firebase.firestore.FieldValue.serverTimestamp(),releasedAt:firebase.firestore.FieldValue.serverTimestamp()});
-        deviceSessionReleased[user.uid] = true;
         return true;
       });
     };
