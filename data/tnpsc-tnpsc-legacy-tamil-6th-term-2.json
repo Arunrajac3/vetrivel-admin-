@@ -1836,7 +1836,7 @@
     "pyqYear": null,
     "examDate": null,
     "examShift": null,
-    "questionText": "பட்டியல் I உடன் பட்டியல் II ஐ பொருத்துக (கலைச்சொற்கள்). (a) Welcome, (b) Sculpture, (c) Gallary, (d) Paddy",
+    "questionText": "பட்டியல் I உடன் பட்டியல் II ஐ பொருத்துக (கலைச்சொற்கள்). (a) Welcome, (b) Sculpture, (c) Gallary, (d) Paddy\nபட்டியல் II:\n1) நல்வரவு\n2) சிற்பம்\n3) கலைக்கூடம்\n4) நெல்",
     "options": [
       "1, 2, 3, 4",
       "3, 4, 1, 2",
@@ -1908,7 +1908,7 @@
     "pyqYear": null,
     "examDate": null,
     "examShift": null,
-    "questionText": "பட்டியல் I உடன் பட்டியல் II ஐ பொருத்துக (கலைச்சொற்கள்). (a) Merchant, (b) Voyage, (c) Heritage, (d) Consumer",
+    "questionText": "பட்டியல் I உடன் பட்டியல் II ஐ பொருத்துக (கலைச்சொற்கள்). (a) Merchant, (b) Voyage, (c) Heritage, (d) Consumer\nபட்டியல் II:\n1) வணிகர்\n2) கடற்பயணம்\n3) பாரம்பரியம்\n4) நுகர்வோர்",
     "options": [
       "4, 3, 2, 1",
       "1, 2, 3, 4",
@@ -1932,7 +1932,7 @@
     "pyqYear": null,
     "examDate": null,
     "examShift": null,
-    "questionText": "பட்டியல் I உடன் பட்டியல் II ஐ பொருத்துக (சொற்பொருள்). (a) தூற்றும்படி, (b) மூத்தோர், (c) மேதைகள், (d) மாற்றார்",
+    "questionText": "பட்டியல் I உடன் பட்டியல் II ஐ பொருத்துக (சொற்பொருள்). (a) தூற்றும்படி, (b) மூத்தோர், (c) மேதைகள், (d) மாற்றார்\nபட்டியல் II:\n1) அறிஞர்கள்\n2) மற்றவர்\n3) இகழும்படி\n4) பெரியோர்",
     "options": [
       "4, 3, 2, 1",
       "2, 1, 4, 3",
@@ -2052,7 +2052,7 @@
     "pyqYear": null,
     "examDate": null,
     "examShift": null,
-    "questionText": "பட்டியல் I உடன் பட்டியல் II ஐ பொருத்துக (இலக்கண வகை). (a) அவன், (b) அவ்வானம், (c) அந்த வீடு, (d) எது",
+    "questionText": "பட்டியல் I உடன் பட்டியல் II ஐ பொருத்துக (இலக்கண வகை). (a) அவன், (b) அவ்வானம், (c) அந்த வீடு, (d) எது\nபட்டியல் II:\n1) அகச்சுட்டு\n2) புறச்சுட்டு\n3) சுட்டுத்திரிபு\n4) அகவினா",
     "options": [
       "2, 1, 4, 3",
       "1, 2, 3, 4",
