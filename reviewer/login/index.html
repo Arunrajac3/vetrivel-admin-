@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reviewer Login — Vetrivel TNPSC</title><meta name="description" content="Sign in to the Vetrivel TNPSC reviewer portal.">
+<link rel="icon" href="/assets/img/logo/logo.png"><link rel="stylesheet" href="/assets/css/tokens.css"><link rel="stylesheet" href="/assets/css/components.css"><link rel="stylesheet" href="/assets/css/pages.css"></head>
+<body><div id="ve-header"></div><main id="main"><div class="ve-container"><section class="ve-auth" aria-labelledby="reviewer-login-title">
+<h1 id="reviewer-login-title">Reviewer Login</h1><p>Test User accounts only · Vetrivel TNPSC</p>
+<div id="reviewer-login-error" class="ve-alert ve-alert--error" role="alert" hidden></div>
+<form id="reviewer-login-form" novalidate>
+<div class="ve-field"><label for="reviewer-email">Email · மின்னஞ்சல்</label><input class="ve-input" id="reviewer-email" type="email" autocomplete="username" required></div>
+<div class="ve-field"><label for="reviewer-password">Password · கடவுச்சொல்</label><input class="ve-input" id="reviewer-password" type="password" autocomplete="current-password" required></div>
+<button class="ve-btn ve-btn--primary ve-btn--block" id="reviewer-login-btn" type="submit">Reviewer Login</button>
+</form><p class="ve-auth__switch"><a href="/auth/login/">Regular user login</a></p>
+</section></div></main><div id="ve-footer"></div>
+<script src="/assets/js/layout.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="/assets/js/firebase.js"></script>
+<script>
+(function(){
+ const form=document.getElementById('reviewer-login-form'),err=document.getElementById('reviewer-login-error'),btn=document.getElementById('reviewer-login-btn');
+ function showError(msg){err.textContent=msg;err.hidden=false;}
+ async function routeIfReviewer(user){
+  if(!user)return false;
+  try{const doc=await VE.db.collection('users').doc(user.uid).get();if(doc.exists&&doc.data().isTestUser===true){location.replace('/reviewer/');return true;}await VE.auth.signOut();showError('Reviewer access இல்லை. Admin-ஐ தொடர்புகொண்டு Test User access enable செய்யவும்.');return false;}
+  catch(e){await VE.auth.signOut().catch(()=>{});showError('Access check failed: '+e.message);return false;}
+ }
+ VE.auth.onAuthStateChanged(user=>{if(user)routeIfReviewer(user);});
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();err.hidden=true;btn.disabled=true;btn.textContent='Signing in…';
+  try{await VE.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const cred=await VE.auth.signInWithEmailAndPassword(document.getElementById('reviewer-email').value.trim(),document.getElementById('reviewer-password').value);await routeIfReviewer(cred.user);}
+  catch(error){showError(VE.errorText?VE.errorText(error):error.message);}
+  finally{btn.disabled=false;btn.textContent='Reviewer Login';}
+ });
+})();
+</script></body></html>

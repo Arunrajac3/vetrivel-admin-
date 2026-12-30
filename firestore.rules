@@ -56,6 +56,33 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    function isTestUserReviewer() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isTestUser == true;
+    }
+
+    // Reviewer submissions are separate from public question reports.
+    match /reviewerSubmissions/{submissionId} {
+      allow create: if isTestUserReviewer()
+        && request.resource.data.keys().hasOnly(['questionId','correctionType','subject','className','questionText','suggestedCorrection','reason','evidenceReference','reviewerUid','reviewerEmail','reviewerName','status','createdAt'])
+        && request.resource.data.keys().hasAll(['questionId','correctionType','questionText','suggestedCorrection','reason','evidenceReference','reviewerUid','reviewerEmail','reviewerName','status','createdAt'])
+        && request.resource.data.questionId is string && request.resource.data.questionId.size()>0 && request.resource.data.questionId.size()<=200
+        && request.resource.data.correctionType in ['answer','question','options','explanation','ambiguity','other']
+        && request.resource.data.questionText is string && request.resource.data.questionText.size()>0 && request.resource.data.questionText.size()<=5000
+        && request.resource.data.suggestedCorrection is string && request.resource.data.suggestedCorrection.size()>0 && request.resource.data.suggestedCorrection.size()<=5000
+        && request.resource.data.reason is string && request.resource.data.reason.size()>0 && request.resource.data.reason.size()<=2000
+        && request.resource.data.evidenceReference is string && request.resource.data.evidenceReference.size()<=1000
+        && request.resource.data.reviewerUid==request.auth.uid
+        && request.resource.data.reviewerEmail==request.auth.token.email
+        && request.resource.data.reviewerName is string && request.resource.data.reviewerName.size()<=120
+        && request.resource.data.status=='pending' && request.resource.data.createdAt==request.time
+        && (!('subject' in request.resource.data) || (request.resource.data.subject is string && request.resource.data.subject.size()<=100))
+        && (!('className' in request.resource.data) || (request.resource.data.className is string && request.resource.data.className.size()<=150));
+      allow read: if isAdmin() || (isTestUserReviewer() && resource.data.reviewerUid==request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
     match /reports/{reportId} {
       // Public/guest question-correction submissions are accepted only as bounded pending reports.
       // Only the admin can read, review, approve, reject, update or delete submissions.
