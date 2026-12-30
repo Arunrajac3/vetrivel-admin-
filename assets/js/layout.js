@@ -123,30 +123,22 @@
     banner.setAttribute('aria-label', 'Vetrivel TNPSC free daily Telegram quiz');
     banner.innerHTML =
       '<div class="ve-telegram-banner__inner">' +
-        '<div class="ve-telegram-banner__copy">' +
-          '<span class="ve-telegram-banner__eyebrow">FREE DAILY QUIZ · VETRIVEL TNPSC</span>' +
-          '<strong>தினமும் TNPSC Quiz &amp; preparation</strong>' +
-        '</div>' +
         '<div class="ve-social-banner__actions">' +
-        '<a class="ve-telegram-banner__cta" href="https://t.me/vetriveltnpscchannel" target="_blank" rel="noopener noreferrer" aria-label="Join Vetrivel TNPSC Telegram channel">Join Telegram <span aria-hidden="true">→</span></a>' +
-        '<a class="ve-instagram-banner__cta" href="https://www.instagram.com/vetriveltnpsc/" target="_blank" rel="noopener noreferrer" aria-label="Follow Vetrivel TNPSC on Instagram">Follow Instagram <span aria-hidden="true">↗</span></a>' +
-      '</div>';
+          '<a class="ve-telegram-banner__cta" href="https://t.me/vetriveltnpscchannel" target="_blank" rel="noopener noreferrer" aria-label="Join Vetrivel TNPSC Telegram channel">Join Telegram <span aria-hidden="true">→</span></a>' +
+          '<a class="ve-instagram-banner__cta" href="https://www.instagram.com/vetriveltnpsc/" target="_blank" rel="noopener noreferrer" aria-label="Follow Vetrivel TNPSC on Instagram">Follow Instagram <span aria-hidden="true">↗</span></a>' +
+        '</div>' +
       '</div>';
     var style = document.createElement('style');
     style.textContent =
-      '.ve-telegram-banner{width:100%;box-sizing:border-box;padding:12px 16px;background:linear-gradient(110deg,#eaf3ff 0%,#f4f8ff 58%,#e2efff 100%);border-bottom:1px solid #d5e5f8}' +
-      '.ve-telegram-banner__inner{max-width:1160px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}' +
-      '.ve-telegram-banner__copy{display:flex;flex-direction:column;gap:3px;min-width:0;color:#173f70}' +
-      '.ve-telegram-banner__eyebrow{font:800 10px/1.4 system-ui,sans-serif;letter-spacing:.09em;color:#1766b1}' +
-      '.ve-telegram-banner__copy strong{font:750 15px/1.45 system-ui,sans-serif;color:#123d70}' +
-      '.ve-telegram-banner__copy>span:last-child{font:500 12px/1.4 system-ui,sans-serif;color:#426487}' +
-      '.ve-social-banner__actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:9px;flex:none}' +
-      '.ve-telegram-banner__cta,.ve-instagram-banner__cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 17px;border-radius:999px;color:#fff;text-decoration:none;font:750 13px/1 system-ui,sans-serif;transition:filter .2s ease,transform .2s ease}' +
-      '.ve-telegram-banner__cta{background:#1675d1;box-shadow:0 3px 10px rgba(22,117,209,.18)}' +
+      '.ve-telegram-banner{width:100%;box-sizing:border-box;padding:5px 12px;background:linear-gradient(110deg,#eaf3ff 0%,#f4f8ff 58%,#e2efff 100%);border-bottom:1px solid #d5e5f8}' +
+      '.ve-telegram-banner__inner{max-width:1160px;margin:0 auto}' +
+      '.ve-social-banner__actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}' +
+      '.ve-telegram-banner__cta,.ve-instagram-banner__cta{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 15px;border-radius:999px;color:#fff;text-decoration:none;font:750 12px/1 system-ui,sans-serif;transition:filter .2s ease,transform .2s ease}' +
+      '.ve-telegram-banner__cta{background:#1675d1;box-shadow:0 2px 7px rgba(22,117,209,.16)}' +
       '.ve-telegram-banner__cta:hover{background:#105da9;transform:translateY(-1px)}' +
-      '.ve-instagram-banner__cta{background:linear-gradient(115deg,#833ab4 0%,#c13584 48%,#f77737 100%);box-shadow:0 3px 10px rgba(193,53,132,.2)}' +
+      '.ve-instagram-banner__cta{background:linear-gradient(115deg,#833ab4 0%,#c13584 48%,#f77737 100%);box-shadow:0 2px 7px rgba(193,53,132,.16)}' +
       '.ve-instagram-banner__cta:hover{filter:brightness(.93);transform:translateY(-1px)}' +
-      '@media(max-width:560px){.ve-telegram-banner{padding:11px 14px}.ve-telegram-banner__inner{align-items:flex-start;flex-direction:column;gap:10px}.ve-telegram-banner__copy strong{font-size:14px}.ve-social-banner__actions{width:100%;justify-content:flex-start}.ve-telegram-banner__cta,.ve-instagram-banner__cta{min-height:40px;padding:0 15px}}';
+      '@media(max-width:560px){.ve-telegram-banner{padding:5px 8px}.ve-social-banner__actions{gap:7px}.ve-telegram-banner__cta,.ve-instagram-banner__cta{min-height:34px;padding:0 12px;font-size:11px}}';
     document.head.appendChild(style);
     var header = document.querySelector('.ve-header');
     if (header && header.parentNode) header.insertAdjacentElement('afterend', banner);
