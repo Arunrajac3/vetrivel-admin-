@@ -173,11 +173,11 @@
             '<p>A focused preparation platform for TNPSC aspirants.</p></div>' +
           '<div><h2>Exams</h2><ul id="ve-f-exams"></ul></div>' +
           '<div><h2>Learn</h2><ul id="ve-f-learn"></ul></div>' +
-          '<div><h2>Contact</h2><ul>' +
-            '<li><a href="mailto:admin.vetrilveltnpsc@gmail.com">admin.vetrilveltnpsc@gmail.com</a></li>' +
-            '<li><a href="tel:+918344092651">+91 83440 92651</a></li>' +
-            '<li><a href="https://www.instagram.com/vetriveltnpsc/" target="_blank" rel="noopener noreferrer" aria-label="Follow Vetrivel TNPSC on Instagram">Instagram · @vetriveltnpsc</a></li>' +
-            '<li><a href="https://t.me/vetriveltnpscchannel" target="_blank" rel="noopener noreferrer" aria-label="Join Vetrivel TNPSC Telegram channel">Telegram · Daily Free Quiz</a></li>' +
+          '<div><h2>Contact</h2><ul class="ve-footer__contact-actions">' +
+            '<li><a class="ve-footer__contact-btn ve-footer__email-btn" href="mailto:admin.vetriveltnpsc@gmail.com">Email Us <span aria-hidden="true">↗</span></a></li>' +
+            '<li><a class="ve-footer__contact-btn ve-footer__phone-btn" href="tel:+918344092651">Call Us <span aria-hidden="true">↗</span></a></li>' +
+            '<li><a class="ve-footer__contact-btn ve-footer__instagram-btn" href="https://www.instagram.com/vetriveltnpsc/" target="_blank" rel="noopener noreferrer" aria-label="Follow Vetrivel TNPSC on Instagram">Follow Instagram <span aria-hidden="true">↗</span></a></li>' +
+            '<li><a class="ve-footer__contact-btn ve-footer__telegram-btn" href="https://t.me/vetriveltnpscchannel" target="_blank" rel="noopener noreferrer" aria-label="Join Vetrivel TNPSC Telegram channel">Join Telegram <span aria-hidden="true">→</span></a></li>' +
           '</ul></div>' +
         '</div>' +
         '<div class="ve-footer__legal"><span>© 2026 Vetrivel Exams. All rights reserved.</span>' +
