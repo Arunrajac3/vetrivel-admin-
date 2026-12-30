@@ -125,8 +125,7 @@
       '<div class="ve-telegram-banner__inner">' +
         '<div class="ve-telegram-banner__copy">' +
           '<span class="ve-telegram-banner__eyebrow">FREE DAILY QUIZ · VETRIVEL TNPSC</span>' +
-          '<strong>தினமும் இருவேளை TNPSC வினாக்கள்! உங்கள் தயாரிப்பை மேம்படுத்துங்கள்.</strong>' +
-          '<span>Group 2/2A &amp; Group 4 · தினமும் இரண்டு முறை இலவசப் பயிற்சி</span>' +
+          '<strong>தினமும் TNPSC Quiz &amp; preparation</strong>' +
         '</div>' +
         '<div class="ve-social-banner__actions">' +
         '<a class="ve-telegram-banner__cta" href="https://t.me/vetriveltnpscchannel" target="_blank" rel="noopener noreferrer" aria-label="Join Vetrivel TNPSC Telegram channel">Join Telegram <span aria-hidden="true">→</span></a>' +
