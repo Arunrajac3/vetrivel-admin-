@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reviewer Dashboard — Vetrivel TNPSC</title>
+<meta name="description" content="Vetrivel TNPSC question reviewer dashboard.">
+<link rel="icon" href="/assets/img/logo/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/tokens.css"><link rel="stylesheet" href="/assets/css/components.css"><link rel="stylesheet" href="/assets/css/pages.css">
+<style>
+.rv-wrap{max-width:920px;margin:24px auto;padding:0 16px 48px}.rv-card{background:var(--card,#fff);border:1px solid var(--border,#ddd);border-radius:16px;padding:18px;margin:14px 0}.rv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rv-field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.rv-field input,.rv-field textarea,.rv-field select{width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--border,#ccc);border-radius:9px;background:var(--bg,#fff);color:var(--text,inherit);font:inherit}.rv-field textarea{min-height:100px;resize:vertical}.rv-actions{display:flex;gap:10px;flex-wrap:wrap}.rv-muted{color:var(--muted,#666);font-size:.86rem}.rv-alert{padding:10px 12px;border-radius:9px;margin:10px 0;background:var(--card2,#f4f6f8)}.rv-history{border-top:1px solid var(--border,#ddd);padding:12px 0}.rv-history pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:6px 0}@media(max-width:640px){.rv-grid{grid-template-columns:1fr}.rv-card{padding:14px}}
+</style>
+</head>
+<body>
+<div id="ve-header"></div>
+<main class="rv-wrap">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div><h1 style="margin:0">Question Reviewer</h1><p class="rv-muted">Vetrivel TNPSC · கேள்வித் திருத்தப் பரிந்துரைகள்</p></div>
+    <button id="reviewer-logout" class="ve-btn ve-btn--secondary" type="button">Logout</button>
+  </div>
+  <div id="reviewer-status" class="rv-alert" role="status">Checking reviewer access…</div>
+  <section id="reviewer-content" hidden>
+    <div class="rv-card">
+      <h2 style="margin-top:0">Submit a correction</h2>
+      <p class="rv-muted">கேள்வியில் உள்ள பிழையை மட்டும் தெளிவாகக் குறிப்பிடவும். உங்கள் submission Admin review செய்த பிறகே ஏற்கப்படும்.</p>
+      <form id="reviewer-form">
+        <div class="rv-grid">
+          <label class="rv-field">Question ID *
+            <input id="rv-question-id" maxlength="200" required placeholder="உதா: VTM6-T-013">
+          </label>
+          <label class="rv-field">Correction type *
+            <select id="rv-type" required>
+              <option value="answer">சரியான விடை</option><option value="question">கேள்வி</option><option value="options">விடைத் தேர்வுகள்</option><option value="explanation">விளக்கம்</option><option value="ambiguity">தெளிவின்மை</option><option value="other">மற்றவை</option>
+            </select>
+          </label>
+          <label class="rv-field">Subject
+            <input id="rv-subject" maxlength="100" placeholder="தமிழ் / அறிவியல் / வரலாறு">
+          </label>
+          <label class="rv-field">Class / Unit / Test
+            <input id="rv-class" maxlength="150" placeholder="Unit 1 / Mock Test 06">
+          </label>
+        </div>
+        <label class="rv-field">Current question (as shown on website) *
+          <textarea id="rv-question-text" maxlength="5000" required placeholder="தற்போதைய கேள்வியை இங்கே paste செய்யவும்"></textarea>
+        </label>
+        <label class="rv-field">Suggested correction *
+          <textarea id="rv-correction" maxlength="5000" required placeholder="சரியான கேள்வி / விடை / விளக்கம்"></textarea>
+        </label>
+        <label class="rv-field">Reason for correction *
+          <textarea id="rv-reason" maxlength="2000" required placeholder="ஏன் இந்தத் திருத்தம் தேவை?"></textarea>
+        </label>
+        <label class="rv-field">Reference / source (optional)
+          <input id="rv-reference" maxlength="1000" placeholder="Book name, page number, official link">
+        </label>
+        <div class="rv-actions"><button id="rv-submit" class="ve-btn ve-btn--primary" type="submit">Submit for Admin Review</button></div>
+        <div id="rv-form-message" class="rv-muted" role="status" style="margin-top:10px"></div>
+      </form>
+    </div>
+    <div class="rv-card">
+      <h2 style="margin-top:0">My submissions</h2>
+      <div id="rv-history"><p class="rv-muted">Loading…</p></div>
+    </div>
+  </section>
+</main>
+<div id="ve-footer"></div>
+<script src="/assets/js/layout.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/assets/js/firebase.js"></script>
+<script>
+(function(){
+  const statusEl=document.getElementById('reviewer-status');
+  const content=document.getElementById('reviewer-content');
+  const form=document.getElementById('reviewer-form');
+  const submit=document.getElementById('rv-submit');
+  const message=document.getElementById('rv-form-message');
+  let currentUser=null;
+  function safe(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function showStatus(msg){statusEl.textContent=msg;}
+  async function verifyReviewer(user){
+    if(!user){location.replace('/reviewer/login/');return false;}
+    const profile=await VE.db.collection('users').doc(user.uid).get();
+    if(!profile.exists || profile.data().isTestUser!==true){
+      showStatus('இந்த account-க்கு Reviewer access இல்லை. Admin Panel-ல் Test User ON செய்ய வேண்டும்.');
+      await VE.auth.signOut();
+      return false;
+    }
+    currentUser=user;showStatus('Reviewer access active · '+(user.displayName||user.email||'Reviewer'));
+    content.hidden=false;await loadHistory();return true;
+  }
+  async function loadHistory(){
+    const host=document.getElementById('rv-history');
+    host.innerHTML='<p class="rv-muted">Loading…</p>';
+    try{
+      const snap=await VE.db.collection('reviewerSubmissions').where('reviewerUid','==',currentUser.uid).limit(100).get();
+      const rows=[];snap.forEach(doc=>rows.push({id:doc.id,...doc.data()}));
+      rows.sort((a,b)=>(b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0)-(a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0));
+      if(!rows.length){host.innerHTML='<p class="rv-muted">இன்னும் submissions இல்லை.</p>';return;}
+      host.innerHTML=rows.map(r=>'<div class="rv-history"><strong>'+safe(r.questionId)+'</strong> · '+safe(r.status||'pending')+'<div class="rv-muted">'+safe(r.correctionType)+' · '+safe(r.createdAt&&r.createdAt.toDate?r.createdAt.toDate().toLocaleString('ta-IN'):'')+'</div><pre>'+safe(r.suggestedCorrection)+'</pre>'+(r.adminNote?'<div class="rv-muted">Admin note: '+safe(r.adminNote)+'</div>':'')+'</div>').join('');
+    }catch(e){host.innerHTML='<p class="rv-muted">History load failed: '+safe(e.message)+'</p>';}
+  }
+  VE.auth.onAuthStateChanged(async user=>{
+    try{await verifyReviewer(user);}catch(e){showStatus('Reviewer access check failed: '+e.message);}
+  });
+  document.getElementById('reviewer-logout').addEventListener('click',async()=>{await VE.auth.signOut();location.replace('/reviewer/login/');});
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();if(!currentUser)return;
+    submit.disabled=true;submit.textContent='Submitting…';message.textContent='';
+    const payload={
+      questionId:document.getElementById('rv-question-id').value.trim(),
+      correctionType:document.getElementById('rv-type').value,
+      subject:document.getElementById('rv-subject').value.trim(),
+      className:document.getElementById('rv-class').value.trim(),
+      questionText:document.getElementById('rv-question-text').value.trim(),
+      suggestedCorrection:document.getElementById('rv-correction').value.trim(),
+      reason:document.getElementById('rv-reason').value.trim(),
+      evidenceReference:document.getElementById('rv-reference').value.trim(),
+      reviewerUid:currentUser.uid,
+      reviewerEmail:currentUser.email||'',
+      reviewerName:currentUser.displayName||'',
+      status:'pending',
+      createdAt:VE.FieldValue.serverTimestamp()
+    };
+    try{
+      if(!payload.questionId||!payload.questionText||!payload.suggestedCorrection||!payload.reason)throw new Error('Required fields-ஐ நிரப்பவும்.');
+      await VE.db.collection('reviewerSubmissions').add(payload);
+      form.reset();message.textContent='Submission Admin review-க்கு அனுப்பப்பட்டது.';
+      await loadHistory();
+    }catch(err){message.textContent='Submission failed: '+err.message;}
+    finally{submit.disabled=false;submit.textContent='Submit for Admin Review';}
+  });
+})();
+</script>
+</body></html>
