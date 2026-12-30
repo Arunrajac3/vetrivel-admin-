@@ -397,6 +397,7 @@ select option{background:#fff;color:#263f5b;}
       <div class="tab" data-tab="leaderboard">🏆 Leaderboard</div>
       <div class="tab" data-tab="materials">📚 Study Materials</div>
       <div class="tab" data-tab="reports">🚩 Reports <span id="reports-badge" style="display:none;background:var(--red);color:#fff;border-radius:10px;padding:1px 7px;font-size:.68rem;margin-left:4px;"></span></div>
+      <div class="tab" data-tab="reviewer-submissions">📝 Reviewer Submissions <span id="reviewer-submissions-badge" style="display:none;background:var(--blue);color:#fff;border-radius:10px;padding:1px 7px;font-size:.68rem;margin-left:4px;"></span></div>
       <div class="tab" data-tab="feedback">💬 Feedback <span id="feedback-badge" style="display:none;background:var(--blue);color:#fff;border-radius:10px;padding:1px 7px;font-size:.68rem;margin-left:4px;"></span></div>
       <div class="tab" data-tab="about">ℹ️ About</div>
       <div class="tab" data-tab="export">📤 Export JSON</div>
@@ -956,6 +957,20 @@ select option{background:#fff;color:#263f5b;}
         </div>
         <div id="reports-list" style="margin-top:14px;"></div>
         <div id="reports-empty" class="empty" style="display:none;">Reports எதுவும் இல்லை 🎉</div>
+      </div>
+    </div>
+
+    <!-- ===== TAB: REVIEWER SUBMISSIONS ===== -->
+    <div class="tab-content" id="tab-reviewer-submissions" style="display:none;">
+      <div class="card">
+        <h3>📝 Reviewer Question Corrections</h3>
+        <div class="helptext">Test User reviewers சமர்ப்பித்த கேள்வித் திருத்தங்கள். Approve / Reject செய்தால் review status மட்டும் மாறும்; live question தானாக மாற்றப்படாது.</div>
+        <div class="filters" style="margin-top:12px;">
+          <select id="reviewer-submissions-status-filter"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="">All submissions</option></select>
+          <button class="btn secondary" id="reviewer-submissions-refresh-btn" type="button">🔄 Refresh</button>
+        </div>
+        <div id="reviewer-submissions-list" style="margin-top:14px;"></div>
+        <div id="reviewer-submissions-empty" class="empty" style="display:none;">Reviewer submissions இல்லை.</div>
       </div>
     </div>
 
@@ -1713,6 +1728,7 @@ document.querySelectorAll('.tab').forEach(tab => {
     if(tab.dataset.tab === 'browse'){ loadBrowseList(); }
     if(tab.dataset.tab === 'history'){ loadQuestionHistory(true); }
     if(tab.dataset.tab === 'reports'){ loadReports(); }
+    if(tab.dataset.tab === 'reviewer-submissions'){ loadReviewerSubmissions(); loadReviewerSubmissionsBadge(); }
     if(tab.dataset.tab === 'feedback'){ loadFeedback(); }
     if(tab.dataset.tab === 'about'){ loadAboutSettings(); }
     if(tab.dataset.tab === 'batches'){ loadBatches(); loadAllUsers(); }
@@ -4702,6 +4718,53 @@ async function loadReports(){
 
 document.getElementById('reports-refresh-btn').addEventListener('click', () => { loadReports(); loadReportsBadge(); });
 document.getElementById('reports-status-filter').addEventListener('change', loadReports);
+
+// ============================================================
+// REVIEWER SUBMISSIONS — Test User question correction portal
+// ============================================================
+function escapeReviewerHtml(value){
+  return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+async function loadReviewerSubmissionsBadge(){
+  const badge=document.getElementById('reviewer-submissions-badge'); if(!badge)return;
+  try{const snap=await db.collection('reviewerSubmissions').where('status','==','pending').limit(100).get();badge.textContent=snap.size;badge.style.display=snap.size?'inline-block':'none';}catch(e){console.error(e);}
+}
+async function loadReviewerSubmissions(){
+  const host=document.getElementById('reviewer-submissions-list'),empty=document.getElementById('reviewer-submissions-empty'),filter=document.getElementById('reviewer-submissions-status-filter');
+  if(!host||!empty||!filter)return;host.innerHTML='<div class="loading">Loading reviewer submissions…</div>';empty.style.display='none';
+  try{
+    const snap=await db.collection('reviewerSubmissions').orderBy('createdAt','desc').limit(200).get();let rows=[];snap.forEach(d=>rows.push({id:d.id,...d.data()}));
+    if(filter.value)rows=rows.filter(r=>r.status===filter.value);host.innerHTML='';
+    if(!rows.length){empty.style.display='block';return;}
+    rows.forEach(r=>{
+      const card=document.createElement('div');card.className='card';card.style.cssText='margin-bottom:12px;padding:14px;';
+      const date=r.createdAt&&r.createdAt.toDate?r.createdAt.toDate().toLocaleString('ta-IN'):'';
+      const types={answer:'சரியான விடை',question:'கேள்வி',options:'விடைத் தேர்வுகள்',explanation:'விளக்கம்',ambiguity:'தெளிவின்மை',other:'மற்றவை'};
+      card.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>Question ID: ${escapeReviewerHtml(r.questionId)}</strong><span class="badge">${escapeReviewerHtml(r.status)}</span></div>
+      <div class="helptext">${escapeReviewerHtml(r.subject||'')} · ${escapeReviewerHtml(r.className||'')} · ${escapeReviewerHtml(date)}</div>
+      <p><strong>Current question:</strong><br>${escapeReviewerHtml(r.questionText)}</p>
+      <p><strong>Type:</strong> ${escapeReviewerHtml(types[r.correctionType]||r.correctionType)}</p>
+      <div style="white-space:pre-wrap;background:var(--card2);padding:10px;border-radius:8px"><strong>Suggested correction:</strong><br>${escapeReviewerHtml(r.suggestedCorrection)}</div>
+      <p style="white-space:pre-wrap"><strong>Reason:</strong> ${escapeReviewerHtml(r.reason)}</p>
+      ${r.evidenceReference?`<p class="helptext">Reference: ${escapeReviewerHtml(r.evidenceReference)}</p>`:''}
+      <p class="helptext">Reviewer: ${escapeReviewerHtml(r.reviewerName||r.reviewerEmail||r.reviewerUid)}</p>
+      ${r.adminNote?`<p class="helptext">Admin note: ${escapeReviewerHtml(r.adminNote)}</p>`:''}
+      ${r.status==='pending'?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn green reviewer-approve-btn" data-id="${escapeReviewerHtml(r.id)}">✅ Approve</button><button class="btn secondary reviewer-reject-btn" data-id="${escapeReviewerHtml(r.id)}">✖ Reject</button></div>`:''}`;
+      host.appendChild(card);
+    });
+    async function decide(btn,status){
+      const note=status==='rejected'?(prompt('Rejection reason (optional):')||''):'';
+      if(!confirm(status==='approved'?'Approve this correction suggestion? Live question will not change automatically.':'Reject this correction?'))return;
+      btn.disabled=true;
+      try{await db.collection('reviewerSubmissions').doc(btn.dataset.id).update({status,adminNote:note.slice(0,1000),reviewedByUid:auth.currentUser.uid,reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});toast('Reviewer submission '+status,'success');await loadReviewerSubmissions();await loadReviewerSubmissionsBadge();}
+      catch(e){btn.disabled=false;toast('Review update failed: '+e.message,'error');}
+    }
+    host.querySelectorAll('.reviewer-approve-btn').forEach(b=>b.addEventListener('click',()=>decide(b,'approved')));
+    host.querySelectorAll('.reviewer-reject-btn').forEach(b=>b.addEventListener('click',()=>decide(b,'rejected')));
+  }catch(e){host.innerHTML='<div class="empty" style="color:var(--red)">Load failed: '+escapeReviewerHtml(e.message)+'</div>';}
+}
+document.getElementById('reviewer-submissions-refresh-btn')?.addEventListener('click',()=>{loadReviewerSubmissions();loadReviewerSubmissionsBadge();});
+document.getElementById('reviewer-submissions-status-filter')?.addEventListener('change',loadReviewerSubmissions);
 
 // ============================================================
 // WEBSITE FEEDBACK (quiz home form → feedback collection)
