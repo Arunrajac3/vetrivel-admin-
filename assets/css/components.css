@@ -179,3 +179,22 @@ img { max-width: 100%; height: auto; }
 .ve-btn-login { align-items: center; justify-content: center; align-self: center; line-height: 1; box-sizing: border-box; }
 #ve-account-link { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; line-height: 1; }
 #ve-logout-btn { align-items: center; justify-content: center; line-height: 1; }
+
+/* Compact footer contact actions, matching the shared social ribbon. */
+.ve-footer__contact-actions { display: flex !important; flex-wrap: wrap; align-items: center; gap: 8px !important; }
+.ve-footer__contact-actions li { margin: 0; }
+.ve-footer .ve-footer__contact-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 34px; padding: 0 12px; border-radius: 999px; color: #fff;
+  text-decoration: none; font: 700 11px/1 system-ui,sans-serif; white-space: nowrap;
+  transition: filter .2s ease, transform .2s ease;
+}
+.ve-footer .ve-footer__contact-btn:hover { color: #fff; text-decoration: none; filter: brightness(.93); transform: translateY(-1px); }
+.ve-footer .ve-footer__email-btn { background: #315f9b; }
+.ve-footer .ve-footer__phone-btn { background: #287f79; }
+.ve-footer .ve-footer__instagram-btn { background: linear-gradient(115deg,#833ab4 0%,#c13584 48%,#f77737 100%); }
+.ve-footer .ve-footer__telegram-btn { background: #1675d1; }
+@media (max-width: 560px) {
+  .ve-footer__contact-actions { gap: 7px !important; }
+  .ve-footer .ve-footer__contact-btn { min-height: 32px; padding: 0 10px; font-size: 10px; }
+}
