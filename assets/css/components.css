@@ -191,7 +191,7 @@ img { max-width: 100%; height: auto; }
 }
 .ve-footer .ve-footer__contact-btn:hover { color: #fff; text-decoration: none; filter: brightness(.93); transform: translateY(-1px); }
 .ve-footer .ve-footer__email-btn { background: #315f9b; }
-.ve-footer .ve-footer__phone-btn { background: #287f79; }
+.ve-footer .ve-footer__whatsapp-btn { background: #25D366; color: #fff; }
 .ve-footer .ve-footer__instagram-btn { background: linear-gradient(115deg,#833ab4 0%,#c13584 48%,#f77737 100%); }
 .ve-footer .ve-footer__telegram-btn { background: #1675d1; }
 @media (max-width: 560px) {
